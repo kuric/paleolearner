@@ -1,0 +1,23 @@
+import { createRouter, createWebHistory } from 'vue-router';
+import HomePage from 'src/pages/HomePage.vue';
+import MapPage from 'src/pages/MapPage.vue';
+import ReviewPage from 'src/pages/ReviewPage.vue';
+import TextsPage from 'src/pages/TextsPage.vue';
+import ProfilePage from 'src/pages/ProfilePage.vue';
+import PacksPage from 'src/pages/PacksPage.vue';
+import LessonRunnerPage from 'src/pages/LessonRunnerPage.vue';
+
+const routes = [
+  { path: '/', component: HomePage },
+  { path: '/map', component: MapPage },
+  { path: '/review', component: ReviewPage },
+  { path: '/texts', component: TextsPage },
+  { path: '/profile', component: ProfilePage },
+  { path: '/packs', component: PacksPage },
+  { path: '/lesson/:id', component: LessonRunnerPage },
+  { path: '/:catchAll(.*)*', redirect: '/' },
+];
+
+export const router = createRouter({ history: createWebHistory(), routes });
+
+export default router;

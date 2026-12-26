@@ -1,0 +1,19 @@
+{
+  "productName": "PaleoQuest",
+  "version": "0.1.0",
+  "identifier": "com.paleoquest.app",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:9000",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist/spa"
+  },
+  "app": {
+    "windows": [{ "title": "PaleoQuest", "width": 420, "height": 800 }],
+    "security": {
+      "csp": "default-src 'self' asset: http://asset.localhost; media-src 'self' asset: http://asset.localhost blob: data:; img-src 'self' asset: http://asset.localhost blob: data:",
+      "assetProtocol": { "enable": true, "scope": ["$APPDATA/**", "$RESOURCE/**"] }
+    }
+  },
+  "bundle": { "resources": ["resources/ainu.sqlite"] }
+}

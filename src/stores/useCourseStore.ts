@@ -1,0 +1,135 @@
+import { defineStore } from "pinia";
+import { computed, ref } from "vue";
+import { initUserDatabase } from "src/boot/database";
+import { getStats, listLessonRows } from "src/services/CourseDatabaseService";
+import type { CorpusStats, LessonRow } from "src/types/models";
+
+export interface CourseLevelGroup {
+  level: string;
+  lessons: LessonRow[];
+}
+
+export const LEVEL_ORDER = [
+  "Foundations",
+  "Beginner",
+  "Elementary",
+  "Intermediate",
+];
+
+export const useCourseStore = defineStore("course", () => {
+  const lessons = ref<LessonRow[]>([]);
+  const stats = ref<CorpusStats | null>(null);
+  const completedStars = ref<Record<string, number>>({});
+  const loading = ref(false);
+  const loadedLang = ref<string | null>(null);
+
+  const levels = computed<CourseLevelGroup[]>(() => {
+    const map = new Map<string, LessonRow[]>();
+    for (const l of lessons.value) {
+      const key = l.level || "Other";
+      if (!map.has(key)) map.set(key, []);
+      map.get(key)!.push(l);
+    }
+    const keys = [...map.keys()].sort((a, b) => {
+      const ia = LEVEL_ORDER.indexOf(a);
+      const ib = LEVEL_ORDER.indexOf(b);
+      if (ia === -1) return 1;
+      if (ib === -1) return -1;
+      return ia - ib;
+    });
+    return keys.map((level) => ({ level, lessons: map.get(level)! }));
+  });
+
+  const totalLessonsCount = computed(() => lessons.value.length);
+  const completedLessonIds = computed(
+    () => new Set(Object.keys(completedStars.value)),
+  );
+  const completionPercentage = computed(() => {
+    if (!totalLessonsCount.value) return 0;
+    return Math.round(
+      (completedLessonIds.value.size / totalLessonsCount.value) * 100,
+    );
+  });
+  const totalStars = computed(() =>
+    Object.values(completedStars.value).reduce(
+      (s, n) => s + (Number(n) || 0),
+      0,
+    ),
+  );
+  const totalVocab = computed(() =>
+    lessons.value.reduce((s, l) => s + ((l as any)._vocabCount || 0), 0),
+  );
+
+  async function loadCourseMap(langCode: string) {
+    loading.value = true;
+    try {
+      const [rows, st] = await Promise.all([
+        listLessonRows(langCode),
+        getStats(langCode),
+      ]);
+      lessons.value = rows;
+      stats.value = st;
+
+      const userDb = await initUserDatabase();
+      const done = await userDb.select<any[]>(
+        "SELECT lesson_id, stars FROM user_lessons WHERE lang_code = ?",
+        [langCode],
+      );
+      const stars: Record<string, number> = {};
+      for (const d of done) stars[String(d.lesson_id)] = Number(d.stars) || 0;
+      completedStars.value = stars;
+      loadedLang.value = langCode;
+    } finally {
+      loading.value = false;
+    }
+  }
+
+  function isCompleted(lessonId: string): boolean {
+    return lessonId in completedStars.value;
+  }
+
+  /** Доступ до уроку: перший урок і наступний після завершеного. */
+  function isUnlocked(index: number): boolean {
+    if (index <= 0) return true;
+    const prev = lessons.value[index - 1];
+    return !!prev && isCompleted(prev.id);
+  }
+
+  function nextLesson(): LessonRow | null {
+    return lessons.value.find((l) => !isCompleted(l.id)) || null;
+  }
+
+  function levelProgress(level: CourseLevelGroup): {
+    done: number;
+    total: number;
+    percent: number;
+  } {
+    const done = level.lessons.filter((l) => isCompleted(l.id)).length;
+    return {
+      done,
+      total: level.lessons.length,
+      percent: level.lessons.length
+        ? Math.round((done / level.lessons.length) * 100)
+        : 0,
+    };
+  }
+
+  return {
+    lessons,
+    stats,
+    completedStars,
+    loading,
+    loadedLang,
+    levels,
+    totalLessonsCount,
+    completedLessonIds,
+    completionPercentage,
+    totalStars,
+    totalVocab,
+    loadCourseMap,
+    isCompleted,
+    isUnlocked,
+    nextLesson,
+    levelProgress,
+  };
+});

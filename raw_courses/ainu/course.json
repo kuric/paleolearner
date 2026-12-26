@@ -1,0 +1,14 @@
+{
+  "meta": { "code": "ainu", "name_uk": "Айну", "name_en": "Ainu", "native_name": "Aynu itak" },
+  "terms": [
+    { "key": "hello", "target_text": "Irankarapte", "transcription": "іранкарапте", "translation_uk": "Привіт", "translation_en": "Hello", "audio": "audio/irankarapte.ogg", "image": "images/greeting.png", "part_of_speech": "phrase" },
+    { "key": "water", "target_text": "Wakka", "transcription": "вакка", "translation_uk": "вода", "translation_en": "water", "audio": "audio/wakka.ogg", "image": "images/water.png", "part_of_speech": "noun" }
+  ],
+  "categories": [
+    { "title_uk": "Привіт", "title_en": "Hello", "icon": "images/cat_hello.png", "lessons": [
+      { "title_uk": "Базові вітання", "title_en": "Basic Greetings", "type": "regular", "exercises": [
+        { "type": "match_images", "term_keys": ["hello", "water"] }
+      ] }
+    ] }
+  ]
+}

@@ -1,0 +1,169 @@
+// Генератор вправ уроку.
+// Двомовний: підказки, переклади та варіанти беруться з полів uk або en залежно від локалі UI.
+
+import type { LessonContent, LessonVocabularyItem } from "src/types/models";
+
+export type ExerciseType =
+  | "translate_choice"
+  | "ainu_choice"
+  | "fill_blank"
+  | "sentence_build"
+  | "open";
+
+export interface GeneratedExercise {
+  id: string;
+  type: ExerciseType;
+  prompt: string;
+  /** Варіанти відповідей для choice/build / опційний контекст для fill_blank */
+  options?: string[];
+  /** Правильна відповідь (у т.ч. для build — масив слів у правильному порядку) */
+  correct?: string | string[];
+  hint?: string;
+  explanation?: string;
+  /** Для open-вправ: еталонна відповідь */
+  answer?: string;
+  /** Ключ леми для збереження у SRS / learnedTermIds */
+  termKey?: string;
+  vocab?: LessonVocabularyItem;
+}
+
+type Locale = "uk-UA" | "en-US";
+
+function isUk(locale: string): boolean {
+  return locale === "uk-UA";
+}
+
+function pickText(
+  locale: string,
+  uk: string | undefined | null,
+  en: string | undefined | null,
+): string {
+  if (isUk(locale)) return (uk && uk.trim()) || en || uk || "";
+  return (en && en.trim()) || uk || en || "";
+}
+
+function shuffle<T>(arr: T[]): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+export function vocabMeaning(v: LessonVocabularyItem, locale: string): string {
+  return pickText(locale, v.meaningUk, v.meaning);
+}
+
+function termKeyOf(v: LessonVocabularyItem): string {
+  return v.ainu.trim().toLowerCase();
+}
+
+/**
+ * Генерує вправи з контенту уроку.
+ * Джерела:
+ *  - vocabulary: вибір перекладу (ainu->cr) та зворотний вибір (cr->ainu);
+ *  - exercises (відкриті питання з БД): показуються як вправи з самоперевіркою;
+ *  - sentence_build: з речень тексту (якщо передані приклади) або з фрази vocabulary.
+ */
+export function generateExercises(
+  langCode: string,
+  lesson: LessonContent,
+  locale: string,
+  opts?: {
+    exampleSentences?: {
+      tokens: string[];
+      uk?: string | null;
+      en?: string | null;
+    }[];
+  },
+): GeneratedExercise[] {
+  const vocab = lesson.vocabulary || [];
+  const out: GeneratedExercise[] = [];
+
+  // 1. Вибір перекладу з лексикону уроку (ainu -> uk/en)
+  const pool = shuffle(vocab).slice(0, 8);
+  for (const v of pool) {
+    const meaning = vocabMeaning(v, locale);
+    if (!meaning) continue;
+    const distractors = shuffle(
+      vocab
+        .filter(
+          (o) => vocabMeaning(o, locale) && vocabMeaning(o, locale) !== meaning,
+        )
+        .map((o) => vocabMeaning(o, locale)),
+    )
+      .filter((s, i, arr) => arr.indexOf(s) === i)
+      .slice(0, 3);
+    if (distractors.length < 2) continue;
+    out.push({
+      id: `match-${termKeyOf(v)}`,
+      type: "translate_choice",
+      prompt: v.ainu,
+      options: shuffle([meaning, ...distractors]),
+      correct: meaning,
+      termKey: termKeyOf(v),
+      vocab: v,
+    });
+  }
+
+  // 2. Зворотний вибір (uk/en -> ainu) для частини слів
+  for (const v of pool.slice(0, 4)) {
+    const meaning = vocabMeaning(v, locale);
+    if (!meaning) continue;
+    const distractors = shuffle(
+      vocab.filter((o) => o.ainu !== v.ainu).map((o) => o.ainu),
+    ).slice(0, 3);
+    if (distractors.length < 2) continue;
+    out.push({
+      id: `ainu-${termKeyOf(v)}`,
+      type: "ainu_choice",
+      prompt: meaning,
+      options: shuffle([v.ainu, ...distractors]),
+      correct: v.ainu,
+      termKey: termKeyOf(v),
+      vocab: v,
+    });
+  }
+
+  // 3. Відкриті вправи з БД (self-check)
+  (lesson.exercises || []).forEach((ex, i) => {
+    const prompt = pickText(locale, ex.promptUk, ex.prompt);
+    const answer = pickText(locale, ex.answerUk, ex.answer);
+    const hint = pickText(locale, ex.hintUk, ex.hint);
+    const explanation = pickText(locale, ex.explanationUk, ex.explanation);
+    if (!prompt) return;
+    out.push({
+      id: `open-${i}`,
+      type: "open",
+      prompt,
+      answer,
+      hint,
+      explanation,
+    });
+  });
+
+  // 4. Складання речення (якщо є приклади)
+  if (opts?.exampleSentences?.length) {
+    for (const s of opts.exampleSentences.slice(0, 2)) {
+      const translation = isUk(locale) ? s.uk : s.en;
+      const tokens = s.tokens.filter(Boolean);
+      if (!translation || tokens.length < 3) continue;
+      out.push({
+        id: `build-${out.length}`,
+        type: "sentence_build",
+        prompt: translation,
+        options: shuffle(tokens),
+        correct: tokens,
+      });
+    }
+  }
+
+  // Перемішуємо порядок вправ, щоб open-вправи були впереміш, але перша — завжди переклад
+  return out;
+}
+
+/** Чи є слово з речення перекладом прикладу (helper для юніт-тестів / майбутніх вправ). */
+export function normalize(s: string): string {
+  return s.trim().toLowerCase().normalize("NFC");
+}

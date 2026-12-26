@@ -1,0 +1,37 @@
+import { convertFileSrc } from "@tauri-apps/api/core";
+import { appDataDir, join } from "@tauri-apps/api/path";
+import { isTauriRuntime } from "src/boot/database";
+
+export function useMedia() {
+  async function getPackAssetUrl(
+    langCode: string,
+    relativePath: string,
+  ): Promise<string> {
+    if (!relativePath) return "";
+    if (!isTauriRuntime()) {
+      // У веб-режимі повертаємо відносний шлях (для картинок/аудіо у /packs/...)
+      return `/${relativePath}`;
+    }
+    const base = await appDataDir();
+    const fullPath = await join(base, "packs", langCode, relativePath);
+    return convertFileSrc(fullPath);
+  }
+
+  async function playPackAudio(
+    langCode: string,
+    relativePath: string,
+    enabled = true,
+  ) {
+    if (!enabled || !relativePath) return;
+    try {
+      const url = await getPackAssetUrl(langCode, relativePath);
+      if (!url) return;
+      const audio = new Audio(url);
+      await audio.play().catch((e) => console.warn("Audio play blocked:", e));
+    } catch (e) {
+      console.warn("playPackAudio:", e);
+    }
+  }
+
+  return { getPackAssetUrl, playPackAudio };
+}

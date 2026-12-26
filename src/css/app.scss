@@ -1,0 +1,12 @@
+:root {
+  --bg-gradient: linear-gradient(180deg, #4a148c 0%, #311b92 50%, #1a0e42 100%);
+  --card-surface: rgba(255, 255, 255, 0.12);
+  --card-surface-hover: rgba(255, 255, 255, 0.18);
+  --accent-pink: #e91e63;
+  --accent-green: #00e676;
+  --accent-gold: #ffd54f;
+  --text-main: #ffffff;
+  --text-muted: rgba(255, 255, 255, 0.72);
+}
+body { background: var(--bg-gradient); color: var(--text-main); font-family: 'Inter', 'Roboto', sans-serif; user-select: none; overflow-x: hidden; }
+.glass-card { background: var(--card-surface); backdrop-filter: blur(12px); border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.15); }

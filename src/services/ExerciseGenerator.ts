@@ -1,14 +1,17 @@
 // Генератор вправ уроку.
 // Двомовний: підказки, переклади та варіанти беруться з полів uk або en залежно від локалі UI.
 
-import type { LessonContent, LessonVocabularyItem } from "src/types/models";
+import type { LessonContent, LessonVocabularyItem } from 'src/types/models';
+import { IMAGE_WORDS, imageForLemma } from 'src/components/lesson/assetRegistry';
 
 export type ExerciseType =
-  | "translate_choice"
-  | "ainu_choice"
-  | "fill_blank"
-  | "sentence_build"
-  | "open";
+  'translate_choice' | 'ainu_choice' | 'image_choice' | 'fill_blank' | 'sentence_build' | 'open';
+
+export interface ImageChoiceCard {
+  key: string;
+  ainu: string;
+  translation?: string;
+}
 
 export interface GeneratedExercise {
   id: string;
@@ -25,12 +28,14 @@ export interface GeneratedExercise {
   /** Ключ леми для збереження у SRS / learnedTermIds */
   termKey?: string;
   vocab?: LessonVocabularyItem;
+  /** Для image_choice: варіанти-картинки та правильний ключ */
+  cards?: ImageChoiceCard[];
+  correctKey?: string;
+  transcription?: string;
 }
 
-type Locale = "uk-UA" | "en-US";
-
 function isUk(locale: string): boolean {
-  return locale === "uk-UA";
+  return locale === 'uk-UA';
 }
 
 function pickText(
@@ -38,8 +43,8 @@ function pickText(
   uk: string | undefined | null,
   en: string | undefined | null,
 ): string {
-  if (isUk(locale)) return (uk && uk.trim()) || en || uk || "";
-  return (en && en.trim()) || uk || en || "";
+  if (isUk(locale)) return (uk && uk.trim()) || en || uk || '';
+  return (en && en.trim()) || uk || en || '';
 }
 
 function shuffle<T>(arr: T[]): T[] {
@@ -67,7 +72,7 @@ function termKeyOf(v: LessonVocabularyItem): string {
  *  - sentence_build: з речень тексту (якщо передані приклади) або з фрази vocabulary.
  */
 export function generateExercises(
-  langCode: string,
+  _langCode: string,
   lesson: LessonContent,
   locale: string,
   opts?: {
@@ -88,9 +93,7 @@ export function generateExercises(
     if (!meaning) continue;
     const distractors = shuffle(
       vocab
-        .filter(
-          (o) => vocabMeaning(o, locale) && vocabMeaning(o, locale) !== meaning,
-        )
+        .filter((o) => vocabMeaning(o, locale) && vocabMeaning(o, locale) !== meaning)
         .map((o) => vocabMeaning(o, locale)),
     )
       .filter((s, i, arr) => arr.indexOf(s) === i)
@@ -98,7 +101,7 @@ export function generateExercises(
     if (distractors.length < 2) continue;
     out.push({
       id: `match-${termKeyOf(v)}`,
-      type: "translate_choice",
+      type: 'translate_choice',
       prompt: v.ainu,
       options: shuffle([meaning, ...distractors]),
       correct: meaning,
@@ -111,13 +114,14 @@ export function generateExercises(
   for (const v of pool.slice(0, 4)) {
     const meaning = vocabMeaning(v, locale);
     if (!meaning) continue;
-    const distractors = shuffle(
-      vocab.filter((o) => o.ainu !== v.ainu).map((o) => o.ainu),
-    ).slice(0, 3);
+    const distractors = shuffle(vocab.filter((o) => o.ainu !== v.ainu).map((o) => o.ainu)).slice(
+      0,
+      3,
+    );
     if (distractors.length < 2) continue;
     out.push({
       id: `ainu-${termKeyOf(v)}`,
-      type: "ainu_choice",
+      type: 'ainu_choice',
       prompt: meaning,
       options: shuffle([v.ainu, ...distractors]),
       correct: v.ainu,
@@ -135,13 +139,38 @@ export function generateExercises(
     if (!prompt) return;
     out.push({
       id: `open-${i}`,
-      type: "open",
+      type: 'open',
       prompt,
       answer,
       hint,
       explanation,
     });
   });
+
+  // 3.5 Вправа «4 картинки» (для слів із локальними ілюстраціями)
+  // Відкладаємо її на початок списку, щоб вона йшла першою, як у макеті.
+  const imageWord = vocab.find((v) => imageForLemma(v.ainu));
+  if (imageWord) {
+    const correctKey = imageWord.ainu.trim().toLowerCase();
+    const others = IMAGE_WORDS.filter((w) => w.key !== correctKey).slice(0, 3);
+    const cards: ImageChoiceCard[] = [
+      { key: correctKey, ainu: imageWord.ainu, translation: vocabMeaning(imageWord, locale) },
+      ...others.map((w) => {
+        const v = vocab.find((x) => x.ainu.trim().toLowerCase() === w.key);
+        return { key: w.key, ainu: w.ainu, translation: v ? vocabMeaning(v, locale) : undefined };
+      }),
+    ];
+    out.unshift({
+      id: `image-${correctKey}`,
+      type: 'image_choice',
+      prompt: imageWord.ainu,
+      transcription: imageWord.kana,
+      cards: shuffle(cards),
+      correctKey,
+      termKey: correctKey,
+      vocab: imageWord,
+    });
+  }
 
   // 4. Складання речення (якщо є приклади)
   if (opts?.exampleSentences?.length) {
@@ -151,7 +180,7 @@ export function generateExercises(
       if (!translation || tokens.length < 3) continue;
       out.push({
         id: `build-${out.length}`,
-        type: "sentence_build",
+        type: 'sentence_build',
         prompt: translation,
         options: shuffle(tokens),
         correct: tokens,
@@ -165,5 +194,5 @@ export function generateExercises(
 
 /** Чи є слово з речення перекладом прикладу (helper для юніт-тестів / майбутніх вправ). */
 export function normalize(s: string): string {
-  return s.trim().toLowerCase().normalize("NFC");
+  return s.trim().toLowerCase().normalize('NFC');
 }

@@ -1,90 +1,90 @@
 <template>
-  <div class="column items-center q-pa-md full-height justify-between">
-    <div class="full-width">
-      <div class="text-caption text-grey-3 text-center q-mb-xs">
-        {{ t("lesson.buildSentence") }}
+  <div class="exercise-shell">
+    <div class="q-pa-md q-mx-auto" style="width: 100%; max-width: 460px; flex: 1">
+      <div class="text-caption text-dim text-center q-mb-xs">
+        {{ t('lesson.buildSentence') }}
       </div>
+
       <div class="glass-card q-pa-md text-body1 text-center q-mb-md">
         {{ exercise.prompt }}
       </div>
 
       <!-- Відповідь, яку збирає учень -->
-      <div class="glass-card q-pa-sm q-mb-md" style="min-height: 48px">
+      <div class="glass-card q-pa-sm q-mb-md" style="min-height: 56px">
         <div v-if="built.length" class="row q-gutter-xs">
-          <q-chip
-            v-for="(tok, i) in built"
-            :key="i"
-            removable
-            color="deep-purple-5"
-            text-color="white"
-            @remove="removeToken(i)"
-          >
+          <span v-for="(tok, i) in built" :key="i" class="morpheme-chip" @click="removeToken(i)">
             {{ tok }}
-          </q-chip>
+          </span>
         </div>
-        <div v-else class="text-caption text-grey-3 text-center q-pa-xs">…</div>
+        <div v-else class="text-caption text-dim text-center q-pa-xs">…</div>
       </div>
 
       <!-- Доступні слова -->
       <div class="row q-gutter-xs justify-center">
-        <q-chip
+        <span
           v-for="(opt, i) in available"
           :key="`${opt}-${i}`"
-          clickable
-          color="deep-purple-4"
-          text-color="white"
+          class="morpheme-chip morpheme-chip--bound"
           @click="addToken(i)"
         >
           {{ opt }}
-        </q-chip>
+        </span>
       </div>
 
-      <div v-if="answered" class="q-mt-md text-center">
-        <div v-if="lastCorrect" class="text-positive text-weight-bold">
-          {{ t("lesson.correctFeedback") }}
-        </div>
-        <div v-else class="text-negative text-weight-bold">
-          {{ t("lesson.wrongFeedback") }}
-          <div class="text-grey-3 text-caption q-mt-xs">
-            {{ t("lesson.correctAnswer") }}: {{ correctText }}
-          </div>
-        </div>
+      <div v-if="answered && !lastCorrect" class="q-mt-md text-center text-caption text-dim">
+        {{ t('lesson.correctAnswer') }}: {{ correctText }}
       </div>
     </div>
 
-    <q-btn
-      v-if="!answered"
-      color="primary"
-      class="full-width q-py-md text-weight-bold"
-      rounded
-      :label="t('common.check')"
-      :disable="built.length === 0"
-      @click="check"
-    />
-    <q-btn
-      v-else-if="lastCorrect"
-      color="positive"
-      class="full-width q-py-md text-weight-bold"
-      rounded
-      :label="t('common.continue')"
-      @click="emit('completed', true)"
-    />
+    <div
+      v-if="answered"
+      class="feedback-bar"
+      :class="lastCorrect ? 'feedback-bar--correct' : 'feedback-bar--wrong'"
+    >
+      <div class="row items-center q-gutter-x-sm q-mb-sm">
+        <q-icon
+          :name="lastCorrect ? 'check_circle' : 'cancel'"
+          :color="lastCorrect ? 'green' : 'red'"
+          size="28px"
+        />
+        <span class="text-weight-bold">
+          {{ lastCorrect ? t('lesson.correctFeedback') : t('lesson.wrongFeedback') }}
+        </span>
+      </div>
+      <q-btn
+        class="full-width q-py-md"
+        :class="lastCorrect ? 'btn-green' : 'btn-pink'"
+        rounded
+        :label="t('common.continue')"
+        @click="emit('completed', lastCorrect)"
+      />
+    </div>
+
+    <div v-else class="feedback-bar">
+      <q-btn
+        class="btn-gold full-width q-py-md"
+        rounded
+        :label="t('common.check')"
+        :disable="built.length === 0"
+        @click="check"
+      />
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import { useI18n } from "vue-i18n";
-import type { GeneratedExercise } from "src/services/ExerciseGenerator";
+import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import type { GeneratedExercise } from 'src/services/ExerciseGenerator';
 
 const props = defineProps<{ exercise: GeneratedExercise; langCode?: string }>();
-const emit = defineEmits(["completed", "mistake"]);
+const emit = defineEmits(['completed', 'mistake']);
 const { t } = useI18n();
 
 const correctTokens = computed<string[]>(() =>
   Array.isArray(props.exercise.correct) ? props.exercise.correct : [],
 );
-const correctText = computed(() => correctTokens.value.join(" "));
+const correctText = computed(() => correctTokens.value.join(' '));
 
 const available = ref<string[]>([...(props.exercise.options || [])]);
 const built = ref<string[]>([]);
@@ -111,6 +111,6 @@ function check() {
     built.value.length === correctTokens.value.length &&
     built.value.every((tok, i) => tok === correctTokens.value[i]);
   lastCorrect.value = ok;
-  if (!ok) emit("mistake");
+  if (!ok) emit('mistake');
 }
 </script>

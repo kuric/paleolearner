@@ -1,6 +1,6 @@
-import { defineStore } from "pinia";
-import { computed, ref } from "vue";
-import { initUserDatabase } from "src/boot/database";
+import { defineStore } from 'pinia';
+import { computed, ref } from 'vue';
+import { initUserDatabase } from 'src/boot/database';
 
 export interface CalendarDay {
   date: string; // YYYY-MM-DD
@@ -8,16 +8,14 @@ export interface CalendarDay {
   done: boolean;
 }
 
-export const useUserStore = defineStore("user", () => {
-  const userName = ref("Learner");
+export const useUserStore = defineStore('user', () => {
+  const userName = ref('Learner');
   const streakDays = ref(0);
   const totalXp = ref(0);
   const weeklyXp = ref(0);
   const totalLearnedWords = ref(0);
   const totalTimeSec = ref(0);
-  const dailyActivity = ref<
-    Record<string, { xp: number; time: number; done: boolean }>
-  >({});
+  const dailyActivity = ref<Record<string, { xp: number; time: number; done: boolean }>>({});
   const loadedLang = ref<string | null>(null);
 
   const formattedTotalTime = computed(() => {
@@ -51,11 +49,10 @@ export const useUserStore = defineStore("user", () => {
     try {
       const db = await initUserDatabase();
       const rows = await db.select<any[]>(
-        "SELECT activity_date, xp_earned, time_spent_sec, daily_lesson_done FROM daily_activity WHERE lang_code = ?",
+        'SELECT activity_date, xp_earned, time_spent_sec, daily_lesson_done FROM daily_activity WHERE lang_code = ?',
         [langCode],
       );
-      const map: Record<string, { xp: number; time: number; done: boolean }> =
-        {};
+      const map: Record<string, { xp: number; time: number; done: boolean }> = {};
       let xp = 0;
       let time = 0;
       for (const r of rows) {
@@ -98,13 +95,13 @@ export const useUserStore = defineStore("user", () => {
 
       // Вивчені слова: терміни з mastery_level > 0 + закладки
       const terms = await db.select<any[]>(
-        "SELECT term_key FROM user_terms WHERE lang_code = ? AND (mastery_level > 0 OR is_bookmarked = 1)",
+        'SELECT term_key FROM user_terms WHERE lang_code = ? AND (mastery_level > 0 OR is_bookmarked = 1)',
         [langCode],
       );
       totalLearnedWords.value = terms.length;
       loadedLang.value = langCode;
     } catch (e) {
-      console.warn("Не вдалося завантажити статистику користувача:", e);
+      console.warn('Не вдалося завантажити статистику користувача:', e);
     }
   }
 
@@ -127,7 +124,7 @@ export const useUserStore = defineStore("user", () => {
 
 function localDateStr(d: Date): string {
   const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
   return `${y}-${m}-${day}`;
 }

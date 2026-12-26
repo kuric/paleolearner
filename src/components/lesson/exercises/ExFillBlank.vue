@@ -1,44 +1,66 @@
 <template>
-  <div class="column items-center q-pa-md full-height justify-between">
-    <div class="full-width">
-      <div class="text-caption text-grey-3 text-center q-mb-xs">
-        {{ t("lesson.fillBlank") }}
+  <div class="exercise-shell">
+    <div class="q-pa-md q-mx-auto" style="width: 100%; max-width: 460px; flex: 1">
+      <div class="text-caption text-dim text-center q-mb-xs">
+        {{ t('lesson.fillBlank') }}
       </div>
+
       <div class="glass-card q-pa-md text-center q-mb-md text-h6">
         <span v-for="(part, i) in parts" :key="i">
           <span v-if="part === '___'" class="text-amber-3 text-weight-bold">
-            {{ answered ? (lastCorrect ? correct : `(${correct})`) : "___" }}
+            {{ answered ? (lastCorrect ? correct : `(${correct})`) : '___' }}
           </span>
           <span v-else>{{ part }}</span>
           <span v-if="i < parts.length - 1"> </span>
         </span>
       </div>
+
       <div class="row q-gutter-sm justify-center">
-        <q-btn
+        <div
           v-for="opt in options"
           :key="opt"
-          :label="opt"
-          no-caps
-          :color="optColor(opt)"
-          :disable="answered && lastCorrect"
+          class="option-card q-px-md q-py-sm"
+          :class="{
+            'option-card--correct': answered && opt === correct,
+            'option-card--wrong': answered && opt === chosen && opt !== correct,
+            shake: answered && opt === chosen && opt !== correct,
+          }"
           @click="choose(opt)"
-        />
+        >
+          {{ opt }}
+        </div>
       </div>
     </div>
-    <q-btn
-      v-if="answered && lastCorrect"
-      color="positive"
-      class="full-width q-py-md text-weight-bold"
-      rounded
-      :label="t('common.continue')"
-      @click="$emit('completed', true)"
-    />
+
+    <div
+      v-if="answered"
+      class="feedback-bar"
+      :class="lastCorrect ? 'feedback-bar--correct' : 'feedback-bar--wrong'"
+    >
+      <div class="row items-center q-gutter-x-sm q-mb-sm">
+        <q-icon
+          :name="lastCorrect ? 'check_circle' : 'cancel'"
+          :color="lastCorrect ? 'green' : 'red'"
+          size="28px"
+        />
+        <span class="text-weight-bold">
+          {{ lastCorrect ? t('lesson.correctFeedback') : t('lesson.wrongFeedback') }}
+        </span>
+      </div>
+      <q-btn
+        class="full-width q-py-md"
+        :class="lastCorrect ? 'btn-green' : 'btn-pink'"
+        rounded
+        :label="t('common.continue')"
+        @click="emit('completed', lastCorrect)"
+      />
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import { useI18n } from "vue-i18n";
+import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
 
 const props = defineProps<{
   prompt: string;
@@ -46,30 +68,23 @@ const props = defineProps<{
   correct: string;
   sentenceParts?: string[];
 }>();
-const emit = defineEmits(["completed", "mistake"]);
+const emit = defineEmits(['completed', 'mistake']);
 const { t } = useI18n();
 
 const parts = computed(() => {
   if (props.sentenceParts?.length) return props.sentenceParts;
-  return [props.prompt.includes("___") ? props.prompt : `${props.prompt} ___`];
+  return [props.prompt.includes('___') ? props.prompt : `${props.prompt} ___`];
 });
 
 const answered = ref(false);
 const lastCorrect = ref(false);
 const chosen = ref<string | null>(null);
 
-function optColor(opt: string): string {
-  if (!answered.value) return "deep-purple-5";
-  if (opt === props.correct) return "positive";
-  if (opt === chosen.value) return "negative";
-  return "deep-purple-5";
-}
-
 function choose(opt: string) {
-  if (answered.value && lastCorrect.value) return;
+  if (answered.value) return;
   chosen.value = opt;
   answered.value = true;
   lastCorrect.value = opt === props.correct;
-  if (!lastCorrect.value) emit("mistake");
+  if (!lastCorrect.value) emit('mistake');
 }
 </script>

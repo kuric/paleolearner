@@ -1,15 +1,22 @@
 <template>
   <q-page class="q-pa-md">
+    <div class="row items-center justify-between q-mb-md">
+      <div>
+        <div class="eyebrow">{{ t('review.title') }}</div>
+        <div class="page-title">{{ store.lexicon.length }} {{ t('common.words') }}</div>
+      </div>
+      <q-btn round flat class="glass-card" icon="person" @click="$router.push('/profile')" />
+    </div>
+
     <q-input
       v-model="store.searchQuery"
-      filled
-      dark
-      rounded
+      outlined
+      dense
       :placeholder="t('review.placeholder')"
-      class="q-mb-md"
+      class="search-field q-mb-md"
       clearable
     >
-      <template #prepend><q-icon name="search" /></template>
+      <template #prepend><q-icon name="search" color="white" /></template>
     </q-input>
 
     <!-- Перемикач Лексикон / Словник морфем -->
@@ -19,7 +26,7 @@
       no-caps
       toggle-color="deep-purple-5"
       color="transparent"
-      class="glass-card q-mb-md"
+      class="glass-card q-mb-md q-pa-xs"
       :options="[
         {
           label: `${t('review.lexicon')} (${store.lexicon.length})`,
@@ -35,26 +42,22 @@
     <template v-if="tab === 'lexicon'">
       <!-- Блок «Збережено» -->
       <div
-        class="glass-card q-pa-md q-mb-md row items-center justify-between cursor-pointer"
+        class="glass-card q-pa-md q-mb-md row items-center justify-between cursor-pointer card-hover"
         @click="store.onlyBookmarked = !store.onlyBookmarked"
       >
         <div class="row items-center q-gutter-x-sm">
-          <q-icon
-            name="bookmark"
-            :color="store.onlyBookmarked ? 'amber' : 'grey-4'"
-            size="24px"
-          />
-          <span class="text-weight-bold">{{ t("review.saved") }}</span>
+          <q-icon name="bookmark" :color="store.onlyBookmarked ? 'amber' : 'grey-4'" size="24px" />
+          <span class="text-weight-bold">{{ t('review.saved') }}</span>
         </div>
-        <q-badge color="deep-purple-5" :label="store.bookmarkedCount" />
+        <q-badge color="deep-purple-4" :label="store.bookmarkedCount" />
       </div>
 
       <div class="row items-center justify-between q-mb-sm">
-        <div class="text-caption text-grey-3">
+        <div class="section-title q-mb-none" style="margin-bottom: 0">
           {{
             store.onlyBookmarked
-              ? t("review.saved").toUpperCase()
-              : t("review.allTerms").toUpperCase()
+              ? t('review.saved').toUpperCase()
+              : t('review.allTerms').toUpperCase()
           }}
           ({{ store.filteredEntries.length }})
         </div>
@@ -73,42 +76,29 @@
         <q-spinner color="amber" size="40px" />
       </div>
 
-      <div
-        v-else-if="!store.filteredEntries.length"
-        class="text-center text-grey-3 q-pa-lg"
-      >
-        {{ t("review.noResults") }}
+      <div v-else-if="!store.filteredEntries.length" class="text-center text-muted q-pa-lg">
+        {{ t('review.noResults') }}
       </div>
 
-      <div v-else class="column q-gutter-y-sm">
+      <div v-else class="column q-gutter-y-sm q-pb-md">
         <div
           v-for="term in store.filteredEntries"
           :key="term.key"
-          class="glass-card q-pa-md row items-center justify-between"
+          class="glass-card q-pa-md row items-center justify-between card-hover"
         >
           <div class="q-pr-sm" style="min-width: 0">
             <div class="row items-baseline q-gutter-x-xs">
               <span class="text-weight-bold text-body1">{{ term.lemma }}</span>
-              <span v-if="term.pos" class="text-caption text-amber-3">{{
-                term.pos
-              }}</span>
+              <span v-if="term.pos" class="text-caption text-amber-3">{{ term.pos }}</span>
             </div>
-            <div class="text-body2 text-grey-3">{{ term.translation }}</div>
-            <div v-if="term.altTranslation" class="text-caption text-grey-4">
+            <div class="text-body2 text-muted">{{ term.translation }}</div>
+            <div v-if="term.altTranslation" class="text-caption text-dim">
               {{ term.altTranslation }}
             </div>
-            <div v-if="term.gloss" class="text-caption text-amber-3">
-              gloss: {{ term.gloss }}
-            </div>
+            <div v-if="term.gloss" class="text-caption text-amber-3">gloss: {{ term.gloss }}</div>
           </div>
           <div class="row q-gutter-x-xs">
-            <q-btn
-              round
-              flat
-              icon="volume_up"
-              :disable="!hasAudio"
-              @click="playSingle(term.key)"
-            />
+            <q-btn round flat icon="volume_up" :disable="!hasAudio" @click="playSingle(term.key)" />
             <q-btn
               round
               flat
@@ -122,30 +112,19 @@
     </template>
 
     <template v-else>
-      <div
-        v-if="!filteredDictionary.length"
-        class="text-center text-grey-3 q-pa-lg"
-      >
-        {{ t("review.noResults") }}
+      <div v-if="!filteredDictionary.length" class="text-center text-muted q-pa-lg">
+        {{ t('review.noResults') }}
       </div>
-      <div v-else class="column q-gutter-y-sm">
-        <div
-          v-for="(entry, i) in filteredDictionary"
-          :key="i"
-          class="glass-card q-pa-md"
-        >
+      <div v-else class="column q-gutter-y-sm q-pb-md">
+        <div v-for="(entry, i) in filteredDictionary" :key="i" class="glass-card q-pa-md">
           <div class="row items-baseline q-gutter-x-xs">
             <span class="text-weight-bold">{{ entry.transliteration }}</span>
-            <span v-if="entry.grammar" class="text-caption text-amber-3">{{
-              entry.grammar
-            }}</span>
+            <span v-if="entry.grammar" class="text-caption text-amber-3">{{ entry.grammar }}</span>
           </div>
-          <div class="text-body2 text-grey-3">
+          <div class="text-body2 text-muted">
             {{ loc(entry.ukrainian, entry.translation) }}
           </div>
-          <div v-if="entry.ipa" class="text-caption text-grey-4">
-            IPA: {{ entry.ipa }}
-          </div>
+          <div v-if="entry.ipa" class="text-caption text-dim">IPA: {{ entry.ipa }}</div>
         </div>
       </div>
     </template>
@@ -153,38 +132,31 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from "vue";
-import { useI18n } from "vue-i18n";
-import { useLexiconStore } from "src/stores/useLexiconStore";
-import { useAppStore } from "src/stores/useAppStore";
-import { useMedia } from "src/composables/useMedia";
+import { computed, onMounted, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useLexiconStore } from 'src/stores/useLexiconStore';
+import { useAppStore } from 'src/stores/useAppStore';
+import { useMedia } from 'src/composables/useMedia';
 
 const store = useLexiconStore();
 const app = useAppStore();
 const { t, locale } = useI18n();
 const { playPackAudio } = useMedia();
 
-const tab = ref<"lexicon" | "dictionary">("lexicon");
+const tab = ref<'lexicon' | 'dictionary'>('lexicon');
 const hasAudio = ref(false);
 const playing = ref(false);
 
 function loc(uk?: string | null, en?: string | null): string {
-  if (locale.value === "uk-UA") return (uk && uk.trim()) || en || uk || "";
-  return (en && en.trim()) || uk || en || "";
+  if (locale.value === 'uk-UA') return (uk && uk.trim()) || en || uk || '';
+  return (en && en.trim()) || uk || en || '';
 }
 
 const filteredDictionary = computed(() => {
   const q = store.searchQuery.trim().toLowerCase();
   if (!q) return store.dictionary;
   return store.dictionary.filter((d) =>
-    [
-      d.transliteration,
-      d.ukrainian,
-      d.translation,
-      d.meaningEn,
-      d.meaningUa,
-      d.grammar,
-    ]
+    [d.transliteration, d.ukrainian, d.translation, d.meaningEn, d.meaningUa, d.grammar]
       .filter(Boolean)
       .some((f) => String(f).toLowerCase().includes(q)),
   );

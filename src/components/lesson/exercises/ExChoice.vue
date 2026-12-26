@@ -1,64 +1,70 @@
 <template>
-  <div class="column items-center q-pa-md full-height justify-between">
-    <div class="full-width">
-      <div class="text-caption text-grey-3 text-center q-mb-xs">
+  <div class="exercise-shell">
+    <div class="q-pa-md q-mx-auto" style="width: 100%; max-width: 460px; flex: 1">
+      <div class="text-caption text-dim text-center q-mb-xs">
         {{ instruction }}
       </div>
+
+      <!-- Слово/фраза-запитання -->
       <div class="glass-card q-pa-md text-center q-mb-md">
-        <div
-          class="text-h5 text-weight-bold"
-          :class="isAinuPrompt ? 'text-amber-3' : ''"
-        >
+        <div class="text-h5 text-weight-bold" :class="isAinuPrompt ? 'text-amber-3' : ''">
           {{ exercise.prompt }}
         </div>
       </div>
 
-      <div
-        class="column q-gutter-y-sm"
-        style="max-width: 440px; margin: 0 auto"
-      >
-        <q-btn
+      <!-- Варіанти відповідей -->
+      <div class="column q-gutter-y-sm">
+        <div
           v-for="opt in exercise.options"
           :key="opt"
-          unevaluated
-          class="full-width q-py-sm text-left"
-          :class="btnClass(opt)"
-          :color="btnColor(opt)"
-          :label="opt"
-          no-caps
+          class="option-card"
+          :class="{
+            'option-card--correct': answered && opt === exercise.correct,
+            'option-card--wrong': answered && opt === chosen && opt !== exercise.correct,
+            shake: answered && opt === chosen && opt !== exercise.correct,
+          }"
           @click="choose(opt)"
-        />
-      </div>
-
-      <div v-if="answered" class="q-mt-md text-center">
-        <div v-if="lastCorrect" class="text-positive text-weight-bold">
-          {{ t("lesson.correctFeedback") }}
-        </div>
-        <div v-else class="text-negative text-weight-bold">
-          {{ t("lesson.wrongFeedback") }}
+        >
+          {{ opt }}
         </div>
       </div>
     </div>
 
-    <q-btn
-      v-if="answered && lastCorrect"
-      color="positive"
-      class="full-width q-py-md text-weight-bold"
-      rounded
-      :label="t('common.continue')"
-      @click="$emit('completed', true)"
-    />
+    <!-- Нижній фідбек -->
+    <div
+      v-if="answered"
+      class="feedback-bar"
+      :class="lastCorrect ? 'feedback-bar--correct' : 'feedback-bar--wrong'"
+    >
+      <div class="row items-center q-gutter-x-sm q-mb-sm">
+        <q-icon
+          :name="lastCorrect ? 'check_circle' : 'cancel'"
+          :color="lastCorrect ? 'green' : 'red'"
+          size="28px"
+        />
+        <span class="text-weight-bold">
+          {{ lastCorrect ? t('lesson.correctFeedback') : t('lesson.wrongFeedback') }}
+        </span>
+      </div>
+      <q-btn
+        class="full-width q-py-md"
+        :class="lastCorrect ? 'btn-green' : 'btn-pink'"
+        rounded
+        :label="t('common.continue')"
+        @click="emit('completed', lastCorrect)"
+      />
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import { useI18n } from "vue-i18n";
-import type { GeneratedExercise } from "src/services/ExerciseGenerator";
-import { useMedia } from "src/composables/useMedia";
+import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import type { GeneratedExercise } from 'src/services/ExerciseGenerator';
+import { useMedia } from 'src/composables/useMedia';
 
 const props = defineProps<{ exercise: GeneratedExercise; langCode: string }>();
-const emit = defineEmits(["completed", "mistake"]);
+const emit = defineEmits(['completed', 'mistake']);
 const { t } = useI18n();
 const { playPackAudio } = useMedia();
 
@@ -66,21 +72,10 @@ const answered = ref(false);
 const lastCorrect = ref(false);
 const chosen = ref<string | null>(null);
 
-const isAinuPrompt = computed(() => props.exercise.type === "translate_choice");
+const isAinuPrompt = computed(() => props.exercise.type === 'translate_choice');
 const instruction = computed(() =>
-  isAinuPrompt.value ? t("lesson.chooseTranslation") : t("lesson.chooseAinu"),
+  isAinuPrompt.value ? t('lesson.chooseTranslation') : t('lesson.chooseAinu'),
 );
-
-function btnColor(opt: string): string {
-  if (!answered.value) return "deep-purple-5";
-  if (opt === props.exercise.correct) return "positive";
-  if (opt === chosen.value) return "negative";
-  return "deep-purple-5";
-}
-
-function btnClass(_opt: string): string {
-  return "";
-}
 
 function choose(opt: string) {
   if (answered.value) return;
@@ -89,13 +84,10 @@ function choose(opt: string) {
   const ok = opt === props.exercise.correct;
   lastCorrect.value = ok;
   if (ok) {
-    // озвучка слова айну, якщо є аудіо (пакет може бути без аудіо)
     const ainuWord = isAinuPrompt.value ? props.exercise.prompt : opt;
-    void playPackAudio(props.langCode, `audio/${ainuWord}.ogg`, true).catch(
-      () => {},
-    );
+    void playPackAudio(props.langCode, `audio/${ainuWord}.ogg`, true).catch(() => {});
   } else {
-    emit("mistake");
+    emit('mistake');
   }
 }
 </script>

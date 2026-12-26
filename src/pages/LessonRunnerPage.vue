@@ -3,78 +3,71 @@
     <!-- Завантаження -->
     <div v-if="lessonStore.loading" class="column items-center q-pa-xl">
       <q-spinner color="amber" size="48px" />
-      <div class="q-mt-sm text-grey-3">{{ t("common.loading") }}</div>
+      <div class="q-mt-sm text-muted">{{ t('common.loading') }}</div>
     </div>
 
     <!-- Помилка -->
     <div v-else-if="lessonStore.error" class="glass-card q-pa-lg text-center">
-      <div class="text-h6">{{ t("common.error") }}</div>
-      <div class="text-caption text-grey-3 q-mb-md">
-        {{ lessonStore.error }}
-      </div>
-      <q-btn color="primary" :label="t('common.retry')" @click="reload" />
+      <div class="text-h6">{{ t('common.error') }}</div>
+      <div class="text-caption text-muted q-mb-md">{{ lessonStore.error }}</div>
+      <q-btn class="btn-gold q-px-lg" rounded :label="t('common.retry')" @click="reload" />
     </div>
 
     <template v-else-if="lessonStore.lesson">
-      <!-- Верхній рядок: назад + фаза + прогрес -->
+      <!-- Верхній рядок: назад + фаза -->
       <div class="row items-center justify-between q-mb-sm">
-        <q-btn
-          flat
-          dense
-          icon="arrow_back"
-          :label="t('common.back')"
-          @click="goBack"
-        />
-        <div class="text-caption text-grey-3">
-          {{ phaseLabel }}
-        </div>
+        <q-btn flat dense icon="arrow_back" :label="t('common.back')" @click="goBack" />
+        <div class="eyebrow">{{ phaseLabel }}</div>
       </div>
 
       <!-- Прогрес-бар під час вправ -->
-      <q-linear-progress
-        v-if="lessonStore.phase === 'practice'"
-        :value="lessonStore.progressPercent"
-        color="amber"
-        track-color="deep-purple-8"
-        rounded
-        class="q-mb-md"
-      />
-      <div
-        v-if="lessonStore.phase === 'practice'"
-        class="text-caption text-grey-3 q-mb-sm text-center"
-      >
-        {{ t("lesson.exercise") }} {{ lessonStore.currentIndex + 1 }}
-        {{ t("lesson.of") }} {{ lessonStore.totalSteps }}
-      </div>
+      <template v-if="lessonStore.phase === 'practice'">
+        <div class="q-px-xs q-mb-sm">
+          <q-linear-progress
+            :value="lessonStore.progressPercent"
+            color="amber"
+            track-color="deep-purple-9"
+            rounded
+            size="12px"
+          />
+        </div>
+        <div class="text-caption text-muted q-mb-sm text-center">
+          {{ t('lesson.exercise') }} {{ lessonStore.currentIndex + 1 }} {{ t('lesson.of') }}
+          {{ lessonStore.totalSteps }}
+        </div>
+      </template>
 
       <!-- ФАЗА ТЕОРІЇ -->
       <template v-if="lessonStore.phase === 'theory'">
         <LessonTheoryView :lesson="lessonStore.lesson" />
         <q-btn
           v-if="lessonStore.totalSteps > 0"
-          color="positive"
+          class="btn-gold full-width q-py-md q-mt-lg"
           rounded
-          class="full-width q-py-md text-weight-bold q-mt-lg"
           :label="t('lesson.startPractice')"
           @click="lessonStore.startPractice()"
         />
-        <div
-          v-else
-          class="glass-card q-pa-md q-mt-md text-center text-caption text-grey-3"
-        >
-          {{ t("lesson.noExercises") }}
+        <div v-else class="glass-card q-pa-md q-mt-md text-center text-caption text-muted">
+          {{ t('lesson.noExercises') }}
         </div>
       </template>
 
       <!-- ФАЗА ВПРАВ -->
       <template v-else-if="lessonStore.phase === 'practice' && exercise">
-        <!-- Вправи за типами -->
+        <ExImageChoice
+          v-if="exercise.type === 'image_choice'"
+          :key="'img:' + lessonStore.currentIndex"
+          :ainuWord="exercise.prompt"
+          :transcription="exercise.transcription"
+          :cards="exercise.cards || []"
+          :correctKey="exercise.correctKey || ''"
+          :langCode="lang"
+          @completed="onCorrect"
+          @mistake="onMistake"
+        />
         <ExChoice
-          v-if="
-            exercise.type === 'translate_choice' ||
-            exercise.type === 'ainu_choice'
-          "
-          :key="exercise.id + ':' + lessonStore.currentIndex"
+          v-else-if="exercise.type === 'translate_choice' || exercise.type === 'ainu_choice'"
+          :key="'choice:' + lessonStore.currentIndex"
           :exercise="exercise"
           :langCode="lang"
           @completed="onCorrect"
@@ -82,7 +75,7 @@
         />
         <ExSentenceBuild
           v-else-if="exercise.type === 'sentence_build'"
-          :key="exercise.id + ':' + lessonStore.currentIndex"
+          :key="'build:' + lessonStore.currentIndex"
           :exercise="exercise"
           :langCode="lang"
           @completed="onCorrect"
@@ -90,7 +83,7 @@
         />
         <ExFillBlank
           v-else-if="exercise.type === 'fill_blank'"
-          :key="exercise.id + ':' + lessonStore.currentIndex"
+          :key="'fill:' + lessonStore.currentIndex"
           :prompt="exercise.prompt"
           :options="exercise.options || []"
           :correct="String(exercise.correct || '')"
@@ -99,7 +92,7 @@
         />
         <ExOpenAnswer
           v-else
-          :key="exercise.id + ':' + lessonStore.currentIndex"
+          :key="'open:' + lessonStore.currentIndex"
           :exercise="exercise"
           :langCode="lang"
           @completed="onOpenDone"
@@ -122,17 +115,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, watch } from "vue";
-import { useRoute, useRouter } from "vue-router";
-import { useI18n } from "vue-i18n";
-import { useLessonStore } from "src/stores/useLessonStore";
-import { useAppStore } from "src/stores/useAppStore";
-import LessonTheoryView from "src/components/lesson/LessonTheoryView.vue";
-import LessonSummary from "src/components/lesson/LessonSummary.vue";
-import ExChoice from "src/components/lesson/exercises/ExChoice.vue";
-import ExSentenceBuild from "src/components/lesson/exercises/ExSentenceBuild.vue";
-import ExFillBlank from "src/components/lesson/exercises/ExFillBlank.vue";
-import ExOpenAnswer from "src/components/lesson/exercises/ExOpenAnswer.vue";
+import { computed, onMounted, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
+import { useLessonStore } from 'src/stores/useLessonStore';
+import { useAppStore } from 'src/stores/useAppStore';
+import LessonTheoryView from 'src/components/lesson/LessonTheoryView.vue';
+import LessonSummary from 'src/components/lesson/LessonSummary.vue';
+import ExChoice from 'src/components/lesson/exercises/ExChoice.vue';
+import ExSentenceBuild from 'src/components/lesson/exercises/ExSentenceBuild.vue';
+import ExFillBlank from 'src/components/lesson/exercises/ExFillBlank.vue';
+import ExOpenAnswer from 'src/components/lesson/exercises/ExOpenAnswer.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -144,9 +137,9 @@ const lang = computed(() => app.activeLang);
 const exercise = computed(() => lessonStore.currentExercise);
 
 const phaseLabel = computed(() => {
-  if (lessonStore.phase === "theory") return t("lesson.theory");
-  if (lessonStore.phase === "practice") return t("lesson.practice");
-  return t("lesson.summary");
+  if (lessonStore.phase === 'theory') return t('lesson.theory');
+  if (lessonStore.phase === 'practice') return t('lesson.practice');
+  return t('lesson.summary');
 });
 
 async function load() {
@@ -178,7 +171,7 @@ function onOpenDone(isCorrect: boolean) {
 }
 
 function goBack() {
-  router.push("/map");
+  router.push('/map');
 }
 
 function restart() {
@@ -193,7 +186,7 @@ onMounted(() => {
 watch(
   () => app.activeLang,
   () => {
-    if (lessonStore.phase === "theory" || !lessonStore.lesson) void load();
+    if (lessonStore.phase === 'theory' || !lessonStore.lesson) void load();
   },
 );
 </script>

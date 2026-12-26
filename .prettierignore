@@ -1,0 +1,8 @@
+dist
+node_modules
+.quasar
+src-tauri
+public
+pnpm-lock.yaml
+*.md
+raw_courses

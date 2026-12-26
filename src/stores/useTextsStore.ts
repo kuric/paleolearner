@@ -1,17 +1,14 @@
-import { defineStore } from "pinia";
-import { computed, ref } from "vue";
-import {
-  getTextContent,
-  listTextMetas,
-} from "src/services/CourseDatabaseService";
-import type { TextContent, TextSummaryRow, TextToken } from "src/types/models";
+import { defineStore } from 'pinia';
+import { computed, ref } from 'vue';
+import { getTextContent, listTextMetas } from 'src/services/CourseDatabaseService';
+import type { TextContent, TextSummaryRow, TextToken } from 'src/types/models';
 
-export const useTextsStore = defineStore("texts", () => {
+export const useTextsStore = defineStore('texts', () => {
   const summaries = ref<TextSummaryRow[]>([]);
   const activeText = ref<TextContent | null>(null);
   const loading = ref(false);
   const loadingText = ref(false);
-  const searchQuery = ref("");
+  const searchQuery = ref('');
   const loadedLang = ref<string | null>(null);
   const error = ref<string | null>(null);
   const selectedToken = ref<(TextToken & { lineId?: string }) | null>(null);
@@ -20,9 +17,7 @@ export const useTextsStore = defineStore("texts", () => {
     const q = searchQuery.value.trim().toLowerCase();
     if (!q) return summaries.value;
     return summaries.value.filter((s) =>
-      [s.id, s.title, s.nameUa, s.nameEn].some((f) =>
-        (f || "").toLowerCase().includes(q),
-      ),
+      [s.id, s.title, s.nameUa, s.nameEn].some((f) => (f || '').toLowerCase().includes(q)),
     );
   });
 

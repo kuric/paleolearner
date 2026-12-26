@@ -4,7 +4,7 @@
 // Поза Tauri (веб-режим / браузерна перевірка) дані беруться з контенту,
 // який підставляє globalThis.__PALEOQUEST_DB__ (див. src/boot/webContent.ts).
 
-import type { LessonRow, TextSummaryRow } from "src/types/models";
+import type { LessonRow, TextSummaryRow } from 'src/types/models';
 
 export interface DbLike {
   select<T = any>(query: string, bindings?: unknown[]): Promise<T>;
@@ -20,44 +20,36 @@ interface WebContent {
 }
 
 function isTauri(): boolean {
-  return typeof window !== "undefined" && !!(window as any).__TAURI_INTERNALS__;
+  return typeof window !== 'undefined' && !!(window as any).__TAURI_INTERNALS__;
 }
 
-const LS_USER_DB = "paleoquest_user_progress_v1";
+const LS_USER_DB = 'paleoquest_user_progress_v1';
 
 /** Мінімальна реалізація SQLite-подібного сховища поверх localStorage (тільки для веб-режиму). */
 function createWebUserDb(): DbLike {
   type Tables = Record<string, any[]>;
   const load = (): Tables => {
     try {
-      return JSON.parse(localStorage.getItem(LS_USER_DB) || "{}");
+      return JSON.parse(localStorage.getItem(LS_USER_DB) || '{}');
     } catch {
       return {};
     }
   };
-  const save = (t: Tables) =>
-    localStorage.setItem(LS_USER_DB, JSON.stringify(t));
-  let pending = 0;
+  const save = (t: Tables) => localStorage.setItem(LS_USER_DB, JSON.stringify(t));
 
   return {
     async select<T = any>(query: string, bindings: unknown[] = []): Promise<T> {
       const t = load();
       if (/FROM\s+user_lessons/i.test(query)) {
-        const rows = (t.user_lessons || []).filter(
-          (r) => r.lang_code === bindings[0],
-        );
+        const rows = (t.user_lessons || []).filter((r) => r.lang_code === bindings[0]);
         return rows as T;
       }
       if (/FROM\s+user_terms/i.test(query)) {
-        const rows = (t.user_terms || []).filter(
-          (r) => r.lang_code === bindings[0],
-        );
+        const rows = (t.user_terms || []).filter((r) => r.lang_code === bindings[0]);
         return rows as T;
       }
       if (/FROM\s+daily_activity/i.test(query)) {
-        const rows = (t.daily_activity || []).filter(
-          (r) => r.lang_code === bindings[0],
-        );
+        const rows = (t.daily_activity || []).filter((r) => r.lang_code === bindings[0]);
         return rows as T;
       }
       if (/FROM\s+installed_packs/i.test(query)) {
@@ -70,7 +62,6 @@ function createWebUserDb(): DbLike {
     },
     async execute(query: string, bindings: unknown[] = []): Promise<unknown> {
       // послідовна обробка, щоб уникнути гонок при паралельних викликах
-      pending++;
       const t = load();
       const upsert = (table: string, row: any, key: (r: any) => string) => {
         t[table] = t[table] || [];
@@ -78,19 +69,15 @@ function createWebUserDb(): DbLike {
         if (idx >= 0) t[table][idx] = { ...t[table][idx], ...row };
         else t[table].push(row);
       };
-      const q = query.replace(/\s+/g, " ").trim();
+      const q = query.replace(/\s+/g, ' ').trim();
 
       if (/^INSERT INTO user_lessons/i.test(q)) {
-        const [lang_code, lesson_id, stars] = bindings as [
-          string,
-          string,
-          number,
-        ];
+        const [lang_code, lesson_id, stars] = bindings as [string, string, number];
         const prev = (t.user_lessons || []).find(
           (r) => r.lang_code === lang_code && r.lesson_id === lesson_id,
         );
         upsert(
-          "user_lessons",
+          'user_lessons',
           {
             lang_code,
             lesson_id,
@@ -100,36 +87,42 @@ function createWebUserDb(): DbLike {
           (r) => `${r.lang_code}|${r.lesson_id}`,
         );
       } else if (/^INSERT INTO user_terms/i.test(q)) {
-        const [lang_code, term_id, mastery_level, next_review_at] =
-          bindings as [string, string, number, string];
+        const [lang_code, term_id, mastery_level, next_review_at] = bindings as [
+          string,
+          string,
+          number,
+          string,
+        ];
         const prev = (t.user_terms || []).find(
           (r) => r.lang_code === lang_code && r.term_id === term_id,
         );
         if (/is_bookmarked\s*=\s*\?/i.test(q) && prev) {
           upsert(
-            "user_terms",
+            'user_terms',
             { lang_code, term_id, is_bookmarked: mastery_level ? 1 : 0 },
             (r) => `${r.lang_code}|${r.term_id}`,
           );
         } else {
           upsert(
-            "user_terms",
+            'user_terms',
             {
               lang_code,
               term_id,
-              mastery_level: prev
-                ? Math.min(5, (prev.mastery_level || 0) + 1)
-                : mastery_level || 1,
+              mastery_level: prev ? Math.min(5, (prev.mastery_level || 0) + 1) : mastery_level || 1,
               next_review_at: next_review_at || prev?.next_review_at || null,
             },
             (r) => `${r.lang_code}|${r.term_id}`,
           );
         }
       } else if (/^INSERT INTO daily_activity/i.test(q)) {
-        const [activity_date, lang_code, xp_earned, time_spent_sec] =
-          bindings as [string, string, number, number];
+        const [activity_date, lang_code, xp_earned, time_spent_sec] = bindings as [
+          string,
+          string,
+          number,
+          number,
+        ];
         upsert(
-          "daily_activity",
+          'daily_activity',
           {
             activity_date,
             lang_code,
@@ -147,7 +140,7 @@ function createWebUserDb(): DbLike {
           string,
         ];
         upsert(
-          "installed_packs",
+          'installed_packs',
           {
             lang_code,
             name_uk,
@@ -159,10 +152,9 @@ function createWebUserDb(): DbLike {
         );
       } else if (/^INSERT INTO app_state/i.test(q)) {
         const [key, value] = bindings as [string, string];
-        upsert("app_state", { key, value }, (r) => r.key);
+        upsert('app_state', { key, value }, (r) => r.key);
       }
       save(t);
-      pending--;
       return { rowsAffected: 1 };
     },
   };
@@ -173,15 +165,14 @@ function createWebLanguageDb(langCode: string): DbLike {
   return {
     async select<T = any>(query: string, bindings: unknown[] = []): Promise<T> {
       if (!content) return [] as unknown as T;
-      const q = query.replace(/\s+/g, " ").trim();
+      const q = query.replace(/\s+/g, ' ').trim();
       if (/FROM\s+lessons/i.test(q)) {
         // Емулюємо колонки рядка таблиці lessons (id, lesson_number, ..., content)
         let rows = content.lessons.map((r) => ({
           ...r,
-          content: content.lessonContent[r.id] || "",
+          content: content.lessonContent[r.id] || '',
         }));
-        if (/WHERE\s+id\s*=\s*\?/i.test(q))
-          rows = rows.filter((r) => r.id === bindings[0]);
+        if (/WHERE\s+id\s*=\s*\?/i.test(q)) rows = rows.filter((r) => r.id === bindings[0]);
         rows.sort((a, b) => a.lesson_number - b.lesson_number);
         return rows as unknown as T;
       }
@@ -190,23 +181,19 @@ function createWebLanguageDb(langCode: string): DbLike {
           id,
           content: content.datasets[id],
         }));
-        if (/WHERE\s+id\s*=\s*\?/i.test(q))
-          ids = ids.filter((r) => r.id === bindings[0]);
+        if (/WHERE\s+id\s*=\s*\?/i.test(q)) ids = ids.filter((r) => r.id === bindings[0]);
         return ids as unknown as T;
       }
       if (/FROM\s+texts/i.test(q)) {
         let rows = content.texts.map((r) => ({
           ...r,
-          content: content.textContent[r.id] || "",
+          content: content.textContent[r.id] || '',
         }));
-        if (/WHERE\s+id\s*=\s*\?/i.test(q))
-          rows = rows.filter((r) => r.id === bindings[0]);
+        if (/WHERE\s+id\s*=\s*\?/i.test(q)) rows = rows.filter((r) => r.id === bindings[0]);
         return rows as unknown as T;
       }
       if (/FROM\s+language_meta/i.test(q)) {
-        return [
-          { code: langCode, name_uk: langCode, name_en: langCode },
-        ] as unknown as T;
+        return [{ code: langCode, name_uk: langCode, name_en: langCode }] as unknown as T;
       }
       return [] as unknown as T;
     },
@@ -222,18 +209,18 @@ const activeLangDbs: Map<string, DbLike> = new Map();
 
 async function tauriDatabase(): Promise<any> {
   if (!tauriDbPromise) {
-    tauriDbPromise = import("@tauri-apps/plugin-sql").then((m) => m.default);
+    tauriDbPromise = import('@tauri-apps/plugin-sql').then((m) => m.default);
   }
   return tauriDbPromise;
 }
 
 async function tauriAppDataDir(): Promise<string> {
-  const m = await import("@tauri-apps/api/path");
+  const m = await import('@tauri-apps/api/path');
   return m.appDataDir();
 }
 
 async function tauriFs() {
-  return import("@tauri-apps/plugin-fs");
+  return import('@tauri-apps/plugin-fs');
 }
 
 export async function initUserDatabase(): Promise<DbLike> {
@@ -243,14 +230,13 @@ export async function initUserDatabase(): Promise<DbLike> {
     return userDb;
   }
   const Database = await tauriDatabase();
-  const { join } = await import("@tauri-apps/api/path");
+  const { join } = await import('@tauri-apps/api/path');
   const fs = await tauriFs();
   const dataDir = await tauriAppDataDir();
-  const packsDir = await join(dataDir, "packs");
-  if (!(await fs.exists(packsDir)))
-    await fs.mkdir(packsDir, { recursive: true });
+  const packsDir = await join(dataDir, 'packs');
+  if (!(await fs.exists(packsDir))) await fs.mkdir(packsDir, { recursive: true });
 
-  const dbPath = await join(dataDir, "user_progress.sqlite");
+  const dbPath = await join(dataDir, 'user_progress.sqlite');
   const db = await Database.load(`sqlite:${dbPath}`);
 
   const statements = [
@@ -299,15 +285,14 @@ export async function initUserDatabase(): Promise<DbLike> {
 export async function getActiveLangCode(): Promise<string> {
   try {
     const db = await initUserDatabase();
-    const rows = await db.select<any[]>(
-      "SELECT value FROM app_state WHERE key = ?",
-      ["active_lang"],
-    );
+    const rows = await db.select<any[]>('SELECT value FROM app_state WHERE key = ?', [
+      'active_lang',
+    ]);
     if (rows.length && rows[0].value) return rows[0].value;
   } catch (e) {
-    console.warn("getActiveLangCode:", e);
+    console.warn('getActiveLangCode:', e);
   }
-  return "ainu";
+  return 'ainu';
 }
 
 export async function setActiveLangCode(langCode: string): Promise<void> {
@@ -332,27 +317,24 @@ export async function getLanguageDb(langCode: string): Promise<DbLike> {
     return db;
   }
   const Database = await tauriDatabase();
-  const { join } = await import("@tauri-apps/api/path");
+  const { join } = await import('@tauri-apps/api/path');
   const fs = await tauriFs();
   const dataDir = await tauriAppDataDir();
-  const packDir = await join(dataDir, "packs", langCode);
+  const packDir = await join(dataDir, 'packs', langCode);
   const dbPath = await join(packDir, `${langCode}.sqlite`);
 
   if (!(await fs.exists(dbPath))) {
     // Вбудована база (ainu.sqlite) копіюється з ресурсів при першому запуску.
-    if (langCode === "ainu") {
+    if (langCode === 'ainu') {
       try {
-        const resourceDir = await (
-          await import("@tauri-apps/api/path")
-        ).resourceDir();
-        const src = await join(resourceDir, "ainu.sqlite");
+        const resourceDir = await (await import('@tauri-apps/api/path')).resourceDir();
+        const src = await join(resourceDir, 'ainu.sqlite');
         if (await fs.exists(src)) {
-          if (!(await fs.exists(packDir)))
-            await fs.mkdir(packDir, { recursive: true });
+          if (!(await fs.exists(packDir))) await fs.mkdir(packDir, { recursive: true });
           await fs.copyFile(src, dbPath);
         }
       } catch (e) {
-        console.warn("Не вдалося скопіювати вбудовану базу ainu.sqlite:", e);
+        console.warn('Не вдалося скопіювати вбудовану базу ainu.sqlite:', e);
       }
     }
   }

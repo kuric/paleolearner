@@ -1,15 +1,12 @@
 <template>
   <div class="column items-center q-pa-md full-height justify-between">
     <div class="full-width">
-      <div class="text-caption text-grey-3 text-center q-mb-sm">
-        {{ t("lesson.chooseTranslation") }}
+      <div class="text-caption text-muted text-center q-mb-sm">
+        {{ t('lesson.chooseTranslation') }}
       </div>
 
       <!-- Сітка карток 2x2 -->
-      <div
-        class="row q-col-gutter-md justify-center"
-        style="max-width: 440px; margin: 0 auto"
-      >
+      <div class="row q-col-gutter-md justify-center" style="max-width: 440px; margin: 0 auto">
         <div v-for="(card, i) in cards" :key="i" class="col-6">
           <div
             class="glass-card column items-center q-pa-sm cursor-pointer"
@@ -18,15 +15,13 @@
               'bg-negative': card.wrongShake,
             }"
             @click="handleCardTap(card)"
+            @dragover.prevent
+            @drop="handleDrop(card)"
           >
             <div
               v-if="!card.imageUrl"
               class="row items-center justify-center rounded-borders"
-              style="
-                width: 110px;
-                height: 110px;
-                background: rgba(255, 255, 255, 0.1);
-              "
+              style="width: 110px; height: 110px; background: rgba(255, 255, 255, 0.1)"
             >
               <q-icon name="record_voice_over" size="48px" color="amber" />
             </div>
@@ -40,10 +35,7 @@
             <div class="text-weight-bold q-mt-sm text-body1 text-center">
               {{ card.target_text }}
             </div>
-            <div
-              v-if="card.matched"
-              class="text-caption text-white text-center"
-            >
+            <div v-if="card.matched" class="text-caption text-white text-center">
               {{ card.translation }}
             </div>
           </div>
@@ -75,9 +67,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import { useI18n } from "vue-i18n";
-import { useMedia } from "src/composables/useMedia";
+import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useMedia } from 'src/composables/useMedia';
 
 export interface MatchCardData {
   id: string;
@@ -88,7 +80,7 @@ export interface MatchCardData {
 }
 
 const props = defineProps<{ cardsData: MatchCardData[]; langCode: string }>();
-const emit = defineEmits(["completed", "mistake"]);
+const emit = defineEmits(['completed', 'mistake']);
 const { t } = useI18n();
 const { playPackAudio, getPackAssetUrl } = useMedia();
 
@@ -97,22 +89,18 @@ const cards = ref(
     ...c,
     matched: false,
     wrongShake: false,
-    imageUrl: "" as string,
+    imageUrl: '' as string,
   })),
 );
 void (async () => {
   for (const c of cards.value) {
     if (c.image_path) {
-      c.imageUrl = await getPackAssetUrl(props.langCode, c.image_path).catch(
-        () => "",
-      );
+      c.imageUrl = await getPackAssetUrl(props.langCode, c.image_path).catch(() => '');
     }
   }
 })();
 
-const remainingQueue = ref(
-  [...props.cardsData].sort(() => Math.random() - 0.5),
-);
+const remainingQueue = ref([...props.cardsData].sort(() => Math.random() - 0.5));
 const draggedId = ref<string | null>(null);
 const currentChip = computed(() => remainingQueue.value[0] || null);
 const allMatched = computed(() => cards.value.every((c) => c.matched));
@@ -121,11 +109,11 @@ function checkMatch(card: (typeof cards.value)[number]) {
   if (!currentChip.value || card.matched) return;
   if (card.id === currentChip.value.id) {
     card.matched = true;
-    void playPackAudio(props.langCode, card.audio_path || "", true);
+    void playPackAudio(props.langCode, card.audio_path || '', true);
     remainingQueue.value.shift();
   } else {
     card.wrongShake = true;
-    emit("mistake");
+    emit('mistake');
     setTimeout(() => (card.wrongShake = false), 500);
   }
 }

@@ -1,18 +1,18 @@
 // Експорт контенту ainu.sqlite у публічний JS-файл для веб-режиму (перегляд у браузері без Tauri).
 // Використання: node tools/export_web_content.mjs [dbPath] [outFile]
 // За замовчуванням: src-tauri/resources/ainu.sqlite -> public/ainu-content.js
-import { DatabaseSync } from "node:sqlite";
-import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { DatabaseSync } from 'node:sqlite';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 
-const dbPath = resolve(process.argv[2] || "src-tauri/resources/ainu.sqlite");
-const outFile = resolve(process.argv[3] || "public/ainu-content.js");
+const dbPath = resolve(process.argv[2] || 'src-tauri/resources/ainu.sqlite');
+const outFile = resolve(process.argv[3] || 'public/ainu-content.js');
 
 const db = new DatabaseSync(dbPath, { readOnly: true });
 
 const lessons = db
   .prepare(
-    "SELECT id, lesson_number, level, title, ainu_title, summary, content FROM lessons ORDER BY lesson_number",
+    'SELECT id, lesson_number, level, title, ainu_title, summary, content FROM lessons ORDER BY lesson_number',
   )
   .all();
 const lessonRows = [];
@@ -30,15 +30,13 @@ for (const l of lessons) {
 }
 
 const datasets = {};
-for (const d of db.prepare("SELECT id, content FROM datasets").all()) {
+for (const d of db.prepare('SELECT id, content FROM datasets').all()) {
   datasets[d.id] = d.content;
 }
 
 const texts = [];
 const textContent = {};
-for (const t of db
-  .prepare("SELECT id, title, content FROM texts ORDER BY id")
-  .all()) {
+for (const t of db.prepare('SELECT id, title, content FROM texts ORDER BY id').all()) {
   textContent[t.id] = t.content;
   let meta = {};
   try {
@@ -65,11 +63,7 @@ const payload = {
 };
 
 mkdirSync(dirname(outFile), { recursive: true });
-writeFileSync(
-  outFile,
-  `globalThis.__PALEOQUEST_DB__ = ${JSON.stringify(payload)};\n`,
-  "utf8",
-);
+writeFileSync(outFile, `globalThis.__PALEOQUEST_DB__ = ${JSON.stringify(payload)};\n`, 'utf8');
 
 console.log(
   `Exported ${lessonRows.length} lessons, ${Object.keys(datasets).length} datasets, ${texts.length} texts -> ${outFile} (${(JSON.stringify(payload).length / 1024 / 1024).toFixed(2)} MB)`,

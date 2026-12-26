@@ -1,9 +1,9 @@
-import { defineStore } from "pinia";
-import { computed, ref } from "vue";
-import { initUserDatabase } from "src/boot/database";
-import { getDictionary, getLexicon } from "src/services/CourseDatabaseService";
-import type { DictionaryEntry, LexiconLemma } from "src/types/models";
-import { useAppStore } from "src/stores/useAppStore";
+import { defineStore } from 'pinia';
+import { computed, ref } from 'vue';
+import { initUserDatabase } from 'src/boot/database';
+import { getDictionary, getLexicon } from 'src/services/CourseDatabaseService';
+import type { DictionaryEntry, LexiconLemma } from 'src/types/models';
+import { useAppStore } from 'src/stores/useAppStore';
 
 export interface LexiconDisplay {
   key: string;
@@ -17,15 +17,15 @@ export interface LexiconDisplay {
 }
 
 function isUk(locale: string): boolean {
-  return locale === "uk-UA";
+  return locale === 'uk-UA';
 }
 
-export const useLexiconStore = defineStore("lexicon", () => {
+export const useLexiconStore = defineStore('lexicon', () => {
   const app = useAppStore();
   const lexicon = ref<LexiconLemma[]>([]);
   const dictionary = ref<DictionaryEntry[]>([]);
   const bookmarked = ref<Set<string>>(new Set());
-  const searchQuery = ref("");
+  const searchQuery = ref('');
   const onlyBookmarked = ref(false);
   const loadedLang = ref<string | null>(null);
   const loading = ref(false);
@@ -33,16 +33,13 @@ export const useLexiconStore = defineStore("lexicon", () => {
   const locale = computed(() => app.locale);
 
   function translationOf(l: LexiconLemma): string {
-    if (isUk(locale.value))
-      return (l.uk && l.uk.trim()) || l.dictTranslation || l.gloss || "";
-    return (
-      (l.dictTranslation && l.dictTranslation.trim()) || l.uk || l.gloss || ""
-    );
+    if (isUk(locale.value)) return (l.uk && l.uk.trim()) || l.dictTranslation || l.gloss || '';
+    return (l.dictTranslation && l.dictTranslation.trim()) || l.uk || l.gloss || '';
   }
 
   function altTranslationOf(l: LexiconLemma): string {
-    if (isUk(locale.value)) return l.dictTranslation || "";
-    return l.uk || "";
+    if (isUk(locale.value)) return l.dictTranslation || '';
+    return l.uk || '';
   }
 
   const entries = computed<LexiconDisplay[]>(() =>
@@ -51,8 +48,8 @@ export const useLexiconStore = defineStore("lexicon", () => {
       lemma: l.lemma,
       translation: translationOf(l),
       altTranslation: altTranslationOf(l),
-      gloss: l.gloss || "",
-      pos: l.pos || "",
+      gloss: l.gloss || '',
+      pos: l.pos || '',
       count: l.count || 0,
       isBookmarked: bookmarked.value.has(l.lemma),
     })),
@@ -61,7 +58,6 @@ export const useLexiconStore = defineStore("lexicon", () => {
   const filteredEntries = computed(() => {
     const q = searchQuery.value.trim().toLowerCase();
     const only = onlyBookmarked.value;
-    const loc = locale.value;
     return entries.value.filter((e) => {
       if (only && !e.isBookmarked) return false;
       if (!q) return true;
@@ -71,10 +67,10 @@ export const useLexiconStore = defineStore("lexicon", () => {
         e.translation,
         e.altTranslation,
         e.gloss,
-        l?.uk || "",
-        l?.dictTranslation || "",
-        l?.pos || "",
-        l?.gloss || "",
+        l?.uk || '',
+        l?.dictTranslation || '',
+        l?.pos || '',
+        l?.gloss || '',
       ];
       return fields.some((f) => f.toLowerCase().includes(q));
     });
@@ -99,12 +95,12 @@ export const useLexiconStore = defineStore("lexicon", () => {
       try {
         const userDb = await initUserDatabase();
         const rows = await userDb.select<any[]>(
-          "SELECT term_key FROM user_terms WHERE lang_code = ? AND is_bookmarked = 1",
+          'SELECT term_key FROM user_terms WHERE lang_code = ? AND is_bookmarked = 1',
           [langCode],
         );
         bookmarked.value = new Set(rows.map((r) => String(r.term_key)));
       } catch (e) {
-        console.warn("Не вдалося прочитати закладки:", e);
+        console.warn('Не вдалося прочитати закладки:', e);
       }
       loadedLang.value = langCode;
     } finally {
@@ -113,7 +109,7 @@ export const useLexiconStore = defineStore("lexicon", () => {
   }
 
   async function toggleBookmark(key: string) {
-    const lang = loadedLang.value || "ainu";
+    const lang = loadedLang.value || 'ainu';
     const next = new Set(bookmarked.value);
     const isNow = !next.has(key);
     if (isNow) next.add(key);
@@ -128,18 +124,14 @@ export const useLexiconStore = defineStore("lexicon", () => {
         [lang, key, isNow ? 1 : 0],
       );
     } catch (e) {
-      console.warn("Не вдалося зберегти закладку:", e);
+      console.warn('Не вдалося зберегти закладку:', e);
     }
   }
 
   /** Пошук морфеми в словнику айну-2 (dictionary) за точковим збігом. */
   function lookupMorpheme(lemma: string): DictionaryEntry | null {
     const k = lemma.trim().toLowerCase();
-    return (
-      dictionary.value.find(
-        (d) => d.transliteration.trim().toLowerCase() === k,
-      ) || null
-    );
+    return dictionary.value.find((d) => d.transliteration.trim().toLowerCase() === k) || null;
   }
 
   return {

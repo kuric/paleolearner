@@ -5,6 +5,7 @@ import ReviewPage from 'src/pages/ReviewPage.vue';
 import TextsPage from 'src/pages/TextsPage.vue';
 import ProfilePage from 'src/pages/ProfilePage.vue';
 import PacksPage from 'src/pages/PacksPage.vue';
+import ChallengePage from 'src/pages/ChallengePage.vue';
 import LessonRunnerPage from 'src/pages/LessonRunnerPage.vue';
 
 const routes = [
@@ -14,6 +15,7 @@ const routes = [
   { path: '/texts', component: TextsPage },
   { path: '/profile', component: ProfilePage },
   { path: '/packs', component: PacksPage },
+  { path: '/challenge', component: ChallengePage },
   { path: '/lesson/:id', component: LessonRunnerPage },
   { path: '/:catchAll(.*)*', redirect: '/' },
 ];

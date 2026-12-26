@@ -1,24 +1,21 @@
-import { defineStore } from "pinia";
-import { computed, ref } from "vue";
-import { initUserDatabase } from "src/boot/database";
-import {
-  getLessonContent,
-  getLexicon,
-} from "src/services/CourseDatabaseService";
+import { defineStore } from 'pinia';
+import { computed, ref } from 'vue';
+import { initUserDatabase } from 'src/boot/database';
+import { getLessonContent, getLexicon } from 'src/services/CourseDatabaseService';
 import {
   generateExercises,
   vocabMeaning,
   type GeneratedExercise,
-} from "src/services/ExerciseGenerator";
-import type { LessonContent, LexiconLemma } from "src/types/models";
-import { useAppStore } from "src/stores/useAppStore";
+} from 'src/services/ExerciseGenerator';
+import type { LessonContent, LexiconLemma } from 'src/types/models';
+import { useAppStore } from 'src/stores/useAppStore';
 
-export type LessonPhase = "theory" | "practice" | "summary";
+export type LessonPhase = 'theory' | 'practice' | 'summary';
 
-export const useLessonStore = defineStore("lesson", () => {
+export const useLessonStore = defineStore('lesson', () => {
   const app = useAppStore();
 
-  const activeLang = ref<string>("ainu");
+  const activeLang = ref<string>('ainu');
   const lessonId = ref<string | null>(null);
   const lesson = ref<LessonContent | null>(null);
   const queue = ref<GeneratedExercise[]>([]);
@@ -26,7 +23,7 @@ export const useLessonStore = defineStore("lesson", () => {
   const mistakesCount = ref(0);
   const learnedTermKeys = ref<Set<string>>(new Set());
   const startTime = ref(0);
-  const phase = ref<LessonPhase>("theory");
+  const phase = ref<LessonPhase>('theory');
   const loading = ref(false);
   const error = ref<string | null>(null);
   const lexIndex = ref<Map<string, LexiconLemma>>(new Map());
@@ -43,9 +40,7 @@ export const useLessonStore = defineStore("lesson", () => {
   );
   const totalSteps = computed(() => queue.value.length);
   const progressPercent = computed(() =>
-    queue.value.length
-      ? Math.min(1, currentIndex.value / queue.value.length)
-      : 0,
+    queue.value.length ? Math.min(1, currentIndex.value / queue.value.length) : 0,
   );
   const starsEarned = computed(() => {
     if (mistakesCount.value === 0) return 3;
@@ -53,7 +48,7 @@ export const useLessonStore = defineStore("lesson", () => {
     return 1;
   });
   const xpEarned = computed(() => 10 + starsEarned.value * 5);
-  const isFinished = computed(() => phase.value === "summary");
+  const isFinished = computed(() => phase.value === 'summary');
 
   /** Вивчені слова з перекладом мовою інтерфейсу (для підсумку уроку). */
   const learnedWords = computed(() => {
@@ -75,13 +70,13 @@ export const useLessonStore = defineStore("lesson", () => {
     currentIndex.value = 0;
     mistakesCount.value = 0;
     learnedTermKeys.value.clear();
-    phase.value = "theory";
+    phase.value = 'theory';
     startTime.value = Date.now();
 
     try {
       const content = await getLessonContent(langCode, id);
       if (!content) {
-        error.value = "not-found";
+        error.value = 'not-found';
         lesson.value = null;
         queue.value = [];
         return;
@@ -90,9 +85,7 @@ export const useLessonStore = defineStore("lesson", () => {
 
       // Лексикон для прикладу взяття речень і термінів
       const lexicon = await getLexicon(langCode).catch(() => []);
-      lexIndex.value = new Map(
-        lexicon.map((l) => [l.lemma.trim().toLowerCase(), l]),
-      );
+      lexIndex.value = new Map(lexicon.map((l) => [l.lemma.trim().toLowerCase(), l]));
 
       queue.value = generateExercises(langCode, content, app.locale);
     } catch (e: any) {
@@ -105,21 +98,19 @@ export const useLessonStore = defineStore("lesson", () => {
 
   function startPractice() {
     if (!queue.value.length) return;
-    phase.value = "practice";
+    phase.value = 'practice';
   }
 
   function backToTheory() {
-    phase.value = "theory";
+    phase.value = 'theory';
   }
 
   function submitAnswer(isCorrect: boolean, termKeys: string[] = []) {
     if (isCorrect) {
-      termKeys.forEach((k) =>
-        learnedTermKeys.value.add(k.trim().toLowerCase()),
-      );
+      termKeys.forEach((k) => learnedTermKeys.value.add(k.trim().toLowerCase()));
       // Слово/фраза з вибіркової вправи також зараховується до вивчених
       const ex = currentExercise.value;
-      if (ex?.termKey && ex.type !== "open") {
+      if (ex?.termKey && ex.type !== 'open') {
         learnedTermKeys.value.add(ex.termKey.trim().toLowerCase());
       }
     } else {
@@ -138,7 +129,7 @@ export const useLessonStore = defineStore("lesson", () => {
   }
 
   async function finishLesson() {
-    phase.value = "summary";
+    phase.value = 'summary';
     const durationSec = Math.round((Date.now() - startTime.value) / 1000);
     const today = new Date().toISOString().slice(0, 10);
     try {
@@ -169,7 +160,7 @@ export const useLessonStore = defineStore("lesson", () => {
         [today, activeLang.value, xpEarned.value, durationSec],
       );
     } catch (e) {
-      console.warn("Не вдалося зберегти прогрес уроку:", e);
+      console.warn('Не вдалося зберегти прогрес уроку:', e);
     }
   }
 
@@ -177,7 +168,7 @@ export const useLessonStore = defineStore("lesson", () => {
     lesson.value = null;
     queue.value = [];
     lessonId.value = null;
-    phase.value = "theory";
+    phase.value = 'theory';
     currentIndex.value = 0;
     mistakesCount.value = 0;
     learnedTermKeys.value.clear();

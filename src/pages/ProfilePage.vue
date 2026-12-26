@@ -1,21 +1,15 @@
 <template>
   <q-page class="q-pa-md">
     <div class="column items-center q-my-md">
-      <q-avatar
-        size="80px"
-        color="deep-purple-5"
-        text-color="white"
-        class="text-h4"
-      >
-        {{ (userStore.userName || "L").charAt(0) }}
+      <q-avatar size="80px" color="deep-purple-5" text-color="white" class="text-h4">
+        {{ (userStore.userName || 'L').charAt(0) }}
       </q-avatar>
       <div class="text-h5 text-weight-bold q-mt-sm">
         {{ userStore.userName }}
       </div>
-      <div class="text-caption text-grey-3">
-        {{ userStore.streakDays }} {{ t("profile.days") }} ·
-        {{ t("profile.activeCourse") }}:
-        {{ t("profile.courseAinu") }}
+      <div class="text-caption text-muted">
+        {{ userStore.streakDays }} {{ t('profile.days') }} · {{ t('profile.activeCourse') }}:
+        {{ t('profile.courseAinu') }}
       </div>
     </div>
 
@@ -23,17 +17,15 @@
     <div class="row q-col-gutter-sm q-mb-md">
       <div class="col-4">
         <div class="glass-card q-pa-sm text-center">
-          <div class="text-caption text-grey-3">
-            {{ t("profile.progress") }}
+          <div class="text-caption text-muted">
+            {{ t('profile.progress') }}
           </div>
-          <div class="text-subtitle1 text-weight-bold">
-            {{ courseStore.completionPercentage }}%
-          </div>
+          <div class="text-subtitle1 text-weight-bold">{{ courseStore.completionPercentage }}%</div>
         </div>
       </div>
       <div class="col-4">
         <div class="glass-card q-pa-sm text-center">
-          <div class="text-caption text-grey-3">{{ t("profile.time") }}</div>
+          <div class="text-caption text-muted">{{ t('profile.time') }}</div>
           <div class="text-subtitle1 text-weight-bold">
             {{ formattedTime }}
           </div>
@@ -41,7 +33,7 @@
       </div>
       <div class="col-4">
         <div class="glass-card q-pa-sm text-center">
-          <div class="text-caption text-grey-3">{{ t("profile.words") }}</div>
+          <div class="text-caption text-muted">{{ t('profile.words') }}</div>
           <div class="text-subtitle1 text-weight-bold">
             {{ userStore.totalLearnedWords }}
           </div>
@@ -54,10 +46,10 @@
       <q-icon name="military_tech" color="amber" size="42px" />
       <div>
         <div class="text-h6 text-weight-bold">
-          {{ userStore.totalXp }} {{ t("profile.xpTotal") }}
+          {{ userStore.totalXp }} {{ t('profile.xpTotal') }}
         </div>
-        <div class="text-caption text-grey-3">
-          {{ userStore.weeklyXp }} {{ t("profile.xpWeek") }}
+        <div class="text-caption text-muted">
+          {{ userStore.weeklyXp }} {{ t('profile.xpWeek') }}
         </div>
       </div>
     </div>
@@ -65,16 +57,12 @@
     <!-- Досягнення -->
     <div class="glass-card q-pa-md q-mb-md">
       <div class="text-subtitle1 text-weight-bold q-mb-sm">
-        {{ t("profile.achievements") }}
+        {{ t('profile.achievements') }}
       </div>
       <div class="row q-col-gutter-sm text-center">
         <div class="col-4">
-          <q-icon
-            name="bolt"
-            size="36px"
-            :color="userStore.streakDays >= 7 ? 'amber' : 'grey-6'"
-          />
-          <div class="text-caption q-mt-xs">{{ t("profile.streak7") }}</div>
+          <q-icon name="bolt" size="36px" :color="userStore.streakDays >= 7 ? 'amber' : 'grey-6'" />
+          <div class="text-caption q-mt-xs">{{ t('profile.streak7') }}</div>
         </div>
         <div class="col-4">
           <q-icon
@@ -82,18 +70,16 @@
             size="36px"
             :color="userStore.totalLearnedWords >= 50 ? 'amber' : 'grey-6'"
           />
-          <div class="text-caption q-mt-xs">{{ t("profile.words50") }}</div>
+          <div class="text-caption q-mt-xs">{{ t('profile.words50') }}</div>
         </div>
         <div class="col-4">
           <q-icon
             name="emoji_events"
             size="36px"
-            :color="
-              courseStore.completedLessonIds.size >= 10 ? 'amber' : 'grey-6'
-            "
+            :color="courseStore.completedLessonIds.size >= 10 ? 'amber' : 'grey-6'"
           />
           <div class="text-caption q-mt-xs">
-            {{ t("profile.lessonMaster") }}
+            {{ t('profile.lessonMaster') }}
           </div>
         </div>
       </div>
@@ -102,7 +88,7 @@
     <!-- Мова інтерфейсу -->
     <div class="glass-card q-pa-md q-mb-md">
       <div class="text-subtitle1 text-weight-bold q-mb-sm">
-        {{ t("profile.language") }}
+        {{ t('profile.language') }}
       </div>
       <q-btn-toggle
         v-model="langChoice"
@@ -120,23 +106,19 @@
     <!-- Налаштування -->
     <div class="glass-card q-pa-md">
       <div class="text-subtitle1 text-weight-bold q-mb-sm">
-        {{ t("profile.settings") }}
+        {{ t('profile.settings') }}
       </div>
-      <q-toggle
-        v-model="appStore.sfxEnabled"
-        :label="t('profile.sfx')"
-        color="amber"
-      />
+      <q-toggle v-model="appStore.sfxEnabled" :label="t('profile.sfx')" color="amber" />
     </div>
   </q-page>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, watch } from "vue";
-import { useI18n } from "vue-i18n";
-import { useUserStore } from "src/stores/useUserStore";
-import { useCourseStore } from "src/stores/useCourseStore";
-import { useAppStore } from "src/stores/useAppStore";
+import { computed, onMounted, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useUserStore } from 'src/stores/useUserStore';
+import { useCourseStore } from 'src/stores/useCourseStore';
+import { useAppStore } from 'src/stores/useAppStore';
 
 const userStore = useUserStore();
 const courseStore = useCourseStore();
@@ -145,7 +127,7 @@ const { t, locale } = useI18n();
 
 const langChoice = computed({
   get: () => appStore.locale,
-  set: (v: "uk-UA" | "en-US") => {
+  set: (v: 'uk-UA' | 'en-US') => {
     appStore.setLocale(v);
     locale.value = v;
   },
@@ -153,7 +135,7 @@ const langChoice = computed({
 
 const formattedTime = computed(() => {
   const m = Math.round(userStore.totalTimeSec / 60);
-  return `${m} ${t("profile.minutesShort")}`;
+  return `${m} ${t('profile.minutesShort')}`;
 });
 
 onMounted(async () => {
@@ -167,10 +149,7 @@ watch(
   () => appStore.activeLang,
   async (lang) => {
     if (lang && courseStore.loadedLang !== lang) {
-      await Promise.all([
-        courseStore.loadCourseMap(lang),
-        userStore.loadUserStats(lang),
-      ]);
+      await Promise.all([courseStore.loadCourseMap(lang), userStore.loadUserStats(lang)]);
     }
   },
 );

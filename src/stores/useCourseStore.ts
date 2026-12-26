@@ -1,22 +1,17 @@
-import { defineStore } from "pinia";
-import { computed, ref } from "vue";
-import { initUserDatabase } from "src/boot/database";
-import { getStats, listLessonRows } from "src/services/CourseDatabaseService";
-import type { CorpusStats, LessonRow } from "src/types/models";
+import { defineStore } from 'pinia';
+import { computed, ref } from 'vue';
+import { initUserDatabase } from 'src/boot/database';
+import { getStats, listLessonRows } from 'src/services/CourseDatabaseService';
+import type { CorpusStats, LessonRow } from 'src/types/models';
 
 export interface CourseLevelGroup {
   level: string;
   lessons: LessonRow[];
 }
 
-export const LEVEL_ORDER = [
-  "Foundations",
-  "Beginner",
-  "Elementary",
-  "Intermediate",
-];
+export const LEVEL_ORDER = ['Foundations', 'Beginner', 'Elementary', 'Intermediate'];
 
-export const useCourseStore = defineStore("course", () => {
+export const useCourseStore = defineStore('course', () => {
   const lessons = ref<LessonRow[]>([]);
   const stats = ref<CorpusStats | null>(null);
   const completedStars = ref<Record<string, number>>({});
@@ -26,7 +21,7 @@ export const useCourseStore = defineStore("course", () => {
   const levels = computed<CourseLevelGroup[]>(() => {
     const map = new Map<string, LessonRow[]>();
     for (const l of lessons.value) {
-      const key = l.level || "Other";
+      const key = l.level || 'Other';
       if (!map.has(key)) map.set(key, []);
       map.get(key)!.push(l);
     }
@@ -41,20 +36,13 @@ export const useCourseStore = defineStore("course", () => {
   });
 
   const totalLessonsCount = computed(() => lessons.value.length);
-  const completedLessonIds = computed(
-    () => new Set(Object.keys(completedStars.value)),
-  );
+  const completedLessonIds = computed(() => new Set(Object.keys(completedStars.value)));
   const completionPercentage = computed(() => {
     if (!totalLessonsCount.value) return 0;
-    return Math.round(
-      (completedLessonIds.value.size / totalLessonsCount.value) * 100,
-    );
+    return Math.round((completedLessonIds.value.size / totalLessonsCount.value) * 100);
   });
   const totalStars = computed(() =>
-    Object.values(completedStars.value).reduce(
-      (s, n) => s + (Number(n) || 0),
-      0,
-    ),
+    Object.values(completedStars.value).reduce((s, n) => s + (Number(n) || 0), 0),
   );
   const totalVocab = computed(() =>
     lessons.value.reduce((s, l) => s + ((l as any)._vocabCount || 0), 0),
@@ -63,16 +51,13 @@ export const useCourseStore = defineStore("course", () => {
   async function loadCourseMap(langCode: string) {
     loading.value = true;
     try {
-      const [rows, st] = await Promise.all([
-        listLessonRows(langCode),
-        getStats(langCode),
-      ]);
+      const [rows, st] = await Promise.all([listLessonRows(langCode), getStats(langCode)]);
       lessons.value = rows;
       stats.value = st;
 
       const userDb = await initUserDatabase();
       const done = await userDb.select<any[]>(
-        "SELECT lesson_id, stars FROM user_lessons WHERE lang_code = ?",
+        'SELECT lesson_id, stars FROM user_lessons WHERE lang_code = ?',
         [langCode],
       );
       const stars: Record<string, number> = {};
@@ -108,9 +93,7 @@ export const useCourseStore = defineStore("course", () => {
     return {
       done,
       total: level.lessons.length,
-      percent: level.lessons.length
-        ? Math.round((done / level.lessons.length) * 100)
-        : 0,
+      percent: level.lessons.length ? Math.round((done / level.lessons.length) * 100) : 0,
     };
   }
 

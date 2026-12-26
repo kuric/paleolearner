@@ -48,6 +48,9 @@
       "assets": [
         "./../src/assets"
       ],
+      "assets/*": [
+        "./../src/assets/*"
+      ],
       "boot": [
         "./../src/boot"
       ],
@@ -61,19 +64,19 @@
         "./../src/stores/*"
       ],
       "#q-app": [
-        "./../node_modules/.pnpm/@quasar+app-vite@2.6.2_@quasar+extras@2.1.0_@types+node@26.6.12_bare-buffer@3.7.4_pinia_83099a7883741dc71d2134c3355eedd5/node_modules/@quasar/app-vite/types/index.d.ts"
+        "./../node_modules/.pnpm/@quasar+app-vite@2.6.2_@quasar+extras@2.1.0_@types+node@26.6.12_bare-buffer@3.7.4_eslin_23bc0e62ae819b0e5fea444e4e40dabb/node_modules/@quasar/app-vite/types/index.d.ts"
       ],
       "#q-app/wrappers": [
-        "./../node_modules/.pnpm/@quasar+app-vite@2.6.2_@quasar+extras@2.1.0_@types+node@26.6.12_bare-buffer@3.7.4_pinia_83099a7883741dc71d2134c3355eedd5/node_modules/@quasar/app-vite/types/app-wrappers.d.ts"
+        "./../node_modules/.pnpm/@quasar+app-vite@2.6.2_@quasar+extras@2.1.0_@types+node@26.6.12_bare-buffer@3.7.4_eslin_23bc0e62ae819b0e5fea444e4e40dabb/node_modules/@quasar/app-vite/types/app-wrappers.d.ts"
       ],
       "#q-app/bex/background": [
-        "./../node_modules/.pnpm/@quasar+app-vite@2.6.2_@quasar+extras@2.1.0_@types+node@26.6.12_bare-buffer@3.7.4_pinia_83099a7883741dc71d2134c3355eedd5/node_modules/@quasar/app-vite/types/bex/entrypoints/background.d.ts"
+        "./../node_modules/.pnpm/@quasar+app-vite@2.6.2_@quasar+extras@2.1.0_@types+node@26.6.12_bare-buffer@3.7.4_eslin_23bc0e62ae819b0e5fea444e4e40dabb/node_modules/@quasar/app-vite/types/bex/entrypoints/background.d.ts"
       ],
       "#q-app/bex/content": [
-        "./../node_modules/.pnpm/@quasar+app-vite@2.6.2_@quasar+extras@2.1.0_@types+node@26.6.12_bare-buffer@3.7.4_pinia_83099a7883741dc71d2134c3355eedd5/node_modules/@quasar/app-vite/types/bex/entrypoints/content.d.ts"
+        "./../node_modules/.pnpm/@quasar+app-vite@2.6.2_@quasar+extras@2.1.0_@types+node@26.6.12_bare-buffer@3.7.4_eslin_23bc0e62ae819b0e5fea444e4e40dabb/node_modules/@quasar/app-vite/types/bex/entrypoints/content.d.ts"
       ],
       "#q-app/bex/private/bex-bridge": [
-        "./../node_modules/.pnpm/@quasar+app-vite@2.6.2_@quasar+extras@2.1.0_@types+node@26.6.12_bare-buffer@3.7.4_pinia_83099a7883741dc71d2134c3355eedd5/node_modules/@quasar/app-vite/types/bex/bex-bridge.d.ts"
+        "./../node_modules/.pnpm/@quasar+app-vite@2.6.2_@quasar+extras@2.1.0_@types+node@26.6.12_bare-buffer@3.7.4_eslin_23bc0e62ae819b0e5fea444e4e40dabb/node_modules/@quasar/app-vite/types/bex/bex-bridge.d.ts"
       ]
     }
   },

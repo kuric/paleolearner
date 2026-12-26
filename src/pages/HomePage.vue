@@ -1,7 +1,7 @@
 <template>
   <q-page class="q-pa-md">
     <div v-if="loading" class="column items-center q-pa-xl">
-      <q-spinner color="amber" size="48px" />
+      <q-spinner color="accent" size="48px" />
       <div class="q-mt-sm text-muted">{{ t('common.loading') }}</div>
     </div>
 
@@ -13,7 +13,7 @@
           <div class="page-title">{{ t('home.title') }}</div>
         </div>
         <q-btn round flat class="glass-card" @click="$router.push('/profile')">
-          <q-icon name="person" size="22px" color="amber" />
+          <q-icon name="person" size="22px" color="accent" />
         </q-btn>
       </div>
 
@@ -21,23 +21,20 @@
       <div class="glass-card q-pa-lg q-mb-md">
         <div class="row items-center justify-between q-mb-sm">
           <div class="eyebrow">{{ t('home.currentLesson') }}</div>
-          <q-badge
-            color="deep-purple-4"
-            :label="nextLesson ? `${nextLesson.lesson_number}/36` : '✓'"
-          />
+          <q-badge color="accent" :label="nextLesson ? `${nextLesson.lesson_number}/36` : '✓'" />
         </div>
         <template v-if="nextLesson">
           <div class="row q-col-gutter-x-md items-center">
             <div class="col-auto">
               <div class="unit-node__bubble unit-node__bubble--current floaty">
-                <q-icon name="school" size="34px" color="white" />
+                <q-icon name="school" size="34px" color="accent-contrast" />
               </div>
             </div>
             <div class="col">
               <div class="text-h6 text-weight-bold leading-tight">
                 {{ loc(nextLesson.titleUk, nextLesson.title) }}
               </div>
-              <div v-if="nextLesson.ainu_title" class="text-amber-3 q-mt-xs">
+              <div v-if="nextLesson.ainu_title" class="text-gold q-mt-xs">
                 {{ nextLesson.ainu_title }}
               </div>
             </div>
@@ -76,14 +73,14 @@
       >
         <div class="row items-center q-gutter-x-sm">
           <div class="unit-node__bubble" style="width: 46px; height: 46px; font-size: 14px">
-            <q-icon name="local_fire_department" size="24px" color="amber" />
+            <q-icon name="local_fire_department" size="24px" color="accent" />
           </div>
           <div>
             <div class="text-subtitle1 text-weight-bold">{{ t('home.dailyChallenge') }}</div>
             <div class="text-caption text-dim">{{ t('home.dailyChallengeDesc') }}</div>
           </div>
         </div>
-        <q-badge :color="userStore.dailyDone ? 'positive' : 'grey-7'" class="q-px-sm q-py-xs">
+        <q-badge :color="userStore.dailyDone ? 'accent' : 'grey'" class="q-px-sm q-py-xs">
           {{ userStore.dailyDone ? t('home.dailyDone') : t('home.dailyTodo') }}
         </q-badge>
       </div>
@@ -92,27 +89,27 @@
       <div class="glass-card q-pa-md q-mb-md">
         <div class="row items-center justify-between q-mb-xs">
           <div class="text-subtitle1 text-weight-bold">{{ t('home.courseProgress') }}</div>
-          <div class="text-weight-bold text-amber-4">{{ courseStore.completionPercentage }}%</div>
+          <div class="text-weight-bold text-gold">{{ courseStore.completionPercentage }}%</div>
         </div>
         <q-linear-progress
           :value="courseStore.completionPercentage / 100"
-          color="amber"
-          track-color="deep-purple-9"
+          color="accent"
+          track-color="accent-soft"
           rounded
           size="10px"
         />
         <div class="row q-gutter-x-md q-mt-sm text-caption text-muted">
           <span>
-            <q-icon name="school" size="15px" color="amber" />
+            <q-icon name="school" size="15px" color="accent" />
             {{ courseStore.completedLessonIds.size }}/{{ courseStore.totalLessonsCount }}
             {{ t('common.lessons') }}
           </span>
           <span>
-            <q-icon name="star" size="15px" color="amber" />
+            <q-icon name="star" size="15px" color="accent" />
             {{ courseStore.totalStars }}
           </span>
           <span>
-            <q-icon name="bolt" size="15px" color="amber" />
+            <q-icon name="bolt" size="15px" color="accent" />
             {{ userStore.xpToday }} XP
           </span>
         </div>
@@ -122,14 +119,14 @@
       <div class="glass-card q-pa-md">
         <div class="row items-center justify-between q-mb-sm">
           <div class="text-subtitle1 text-weight-bold">
-            <q-icon name="calendar_month" color="amber" /> {{ t('home.calendar') }}
+            <q-icon name="calendar_month" color="accent" /> {{ t('home.calendar') }}
           </div>
           <q-btn
             flat
             dense
             round
             icon="chevron_right"
-            color="amber"
+            color="accent"
             @click="$router.push('/challenge')"
           />
         </div>

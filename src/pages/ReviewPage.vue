@@ -16,7 +16,7 @@
       class="search-field q-mb-md"
       clearable
     >
-      <template #prepend><q-icon name="search" color="white" /></template>
+      <template #prepend><q-icon name="search" color="accent-contrast" /></template>
     </q-input>
 
     <!-- Перемикач Лексикон / Словник морфем -->
@@ -24,7 +24,7 @@
       v-model="tab"
       spread
       no-caps
-      toggle-color="deep-purple-5"
+      toggle-color="accent"
       color="transparent"
       class="glass-card q-mb-md q-pa-xs"
       :options="[
@@ -46,10 +46,10 @@
         @click="store.onlyBookmarked = !store.onlyBookmarked"
       >
         <div class="row items-center q-gutter-x-sm">
-          <q-icon name="bookmark" :color="store.onlyBookmarked ? 'amber' : 'grey-4'" size="24px" />
+          <q-icon name="bookmark" :color="store.onlyBookmarked ? 'gold' : 'grey-4'" size="24px" />
           <span class="text-weight-bold">{{ t('review.saved') }}</span>
         </div>
-        <q-badge color="deep-purple-4" :label="store.bookmarkedCount" />
+        <q-badge color="accent" :label="store.bookmarkedCount" />
       </div>
 
       <div class="row items-center justify-between q-mb-sm">
@@ -64,7 +64,7 @@
         <q-btn
           flat
           dense
-          color="amber"
+          color="accent"
           icon-right="play_arrow"
           :label="t('review.playAll')"
           :disable="!hasAudio"
@@ -73,7 +73,7 @@
       </div>
 
       <div v-if="store.loading" class="column items-center q-pa-lg">
-        <q-spinner color="amber" size="40px" />
+        <q-spinner color="accent" size="40px" />
       </div>
 
       <div v-else-if="!store.filteredEntries.length" class="text-center text-muted q-pa-lg">
@@ -89,13 +89,13 @@
           <div class="q-pr-sm" style="min-width: 0">
             <div class="row items-baseline q-gutter-x-xs">
               <span class="text-weight-bold text-body1">{{ term.lemma }}</span>
-              <span v-if="term.pos" class="text-caption text-amber-3">{{ term.pos }}</span>
+              <span v-if="term.pos" class="text-caption text-gold">{{ term.pos }}</span>
             </div>
             <div class="text-body2 text-muted">{{ term.translation }}</div>
             <div v-if="term.altTranslation" class="text-caption text-dim">
               {{ term.altTranslation }}
             </div>
-            <div v-if="term.gloss" class="text-caption text-amber-3">gloss: {{ term.gloss }}</div>
+            <div v-if="term.gloss" class="text-caption text-gold">gloss: {{ term.gloss }}</div>
           </div>
           <div class="row q-gutter-x-xs">
             <q-btn round flat icon="volume_up" :disable="!hasAudio" @click="playSingle(term.key)" />
@@ -103,7 +103,7 @@
               round
               flat
               :icon="term.isBookmarked ? 'bookmark' : 'bookmark_border'"
-              :color="term.isBookmarked ? 'amber' : 'white'"
+              :color="term.isBookmarked ? 'gold' : 'grey'"
               @click="store.toggleBookmark(term.key)"
             />
           </div>
@@ -119,7 +119,7 @@
         <div v-for="(entry, i) in filteredDictionary" :key="i" class="glass-card q-pa-md">
           <div class="row items-baseline q-gutter-x-xs">
             <span class="text-weight-bold">{{ entry.transliteration }}</span>
-            <span v-if="entry.grammar" class="text-caption text-amber-3">{{ entry.grammar }}</span>
+            <span v-if="entry.grammar" class="text-caption text-gold">{{ entry.grammar }}</span>
           </div>
           <div class="text-body2 text-muted">
             {{ loc(entry.ukrainian, entry.translation) }}

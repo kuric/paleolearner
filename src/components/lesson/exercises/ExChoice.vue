@@ -7,7 +7,7 @@
 
       <!-- Слово/фраза-запитання -->
       <div class="glass-card q-pa-md text-center q-mb-md">
-        <div class="text-h5 text-weight-bold" :class="isAinuPrompt ? 'text-amber-3' : ''">
+        <div class="text-h5 text-weight-bold" :class="isAinuPrompt ? 'text-gold' : ''">
           {{ exercise.prompt }}
         </div>
       </div>

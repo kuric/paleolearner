@@ -7,7 +7,7 @@
 
       <div class="glass-card q-pa-md text-center q-mb-md text-h6">
         <span v-for="(part, i) in parts" :key="i">
-          <span v-if="part === '___'" class="text-amber-3 text-weight-bold">
+          <span v-if="part === '___'" class="text-gold text-weight-bold">
             {{ answered ? (lastCorrect ? correct : `(${correct})`) : '___' }}
           </span>
           <span v-else>{{ part }}</span>

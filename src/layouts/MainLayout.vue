@@ -1,7 +1,7 @@
 <template>
   <q-layout view="hHh lpR fFf" class="main-bg">
     <!-- Верхній статус-бар: мова UI · стрік · XP -->
-    <q-header class="bg-transparent">
+    <q-header class="app-header">
       <div class="top-bar">
         <q-btn round flat class="pill" :aria-label="t('profile.language')" @click="toggleLang">
           <span class="text-weight-bold" style="font-size: 13px">{{ localeShort }}</span>
@@ -13,7 +13,7 @@
             <span>{{ userStore.streakDays }} {{ t('common.days') }}</span>
           </div>
           <div class="pill">
-            <q-icon name="bolt" size="18px" color="amber" />
+            <q-icon name="bolt" size="18px" color="accent" />
             <span>{{ userStore.totalXp }} XP</span>
           </div>
         </div>
@@ -34,7 +34,7 @@
     </q-page-container>
 
     <!-- Нижня навігація: 6 вкладок, центральна кнопка — челендж -->
-    <q-footer class="bg-transparent no-shadow">
+    <q-footer class="app-footer no-shadow">
       <nav class="bottom-nav">
         <router-link
           v-for="item in navItems"

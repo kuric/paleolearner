@@ -10,21 +10,21 @@
         :key="i"
         :name="i <= stars ? 'star' : 'star_border'"
         class="star-pop"
-        :color="i <= stars ? 'amber' : 'grey-6'"
+        :color="i <= stars ? 'gold' : 'grey'"
       />
     </div>
     <div class="text-caption text-muted">{{ t('lesson.starsEarned') }}: {{ stars }}/3</div>
 
     <!-- XP -->
     <div class="glass-card q-pa-md row items-center q-gutter-x-sm">
-      <q-icon name="military_tech" color="amber" size="32px" />
+      <q-icon name="military_tech" color="accent" size="32px" />
       <span class="text-h6 text-weight-bold">+{{ xp }} {{ t('lesson.xpEarned') }}</span>
     </div>
 
     <!-- Вивчені слова -->
     <div v-if="learnedWords.length" class="glass-card q-pa-md full-width" style="max-width: 440px">
       <div class="text-subtitle1 text-weight-bold q-mb-sm">
-        <q-icon name="auto_stories" color="amber" />
+        <q-icon name="auto_stories" color="accent" />
         {{ t('lesson.learnedWords') }} ({{ learnedWords.length }})
       </div>
       <div v-for="(w, i) in learnedWords" :key="i" class="summary-word">

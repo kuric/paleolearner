@@ -2,7 +2,7 @@
   <q-page class="q-pa-md">
     <!-- Завантаження -->
     <div v-if="lessonStore.loading" class="column items-center q-pa-xl">
-      <q-spinner color="amber" size="48px" />
+      <q-spinner color="accent" size="48px" />
       <div class="q-mt-sm text-muted">{{ t('common.loading') }}</div>
     </div>
 
@@ -25,8 +25,8 @@
         <div class="q-px-xs q-mb-sm">
           <q-linear-progress
             :value="lessonStore.progressPercent"
-            color="amber"
-            track-color="deep-purple-9"
+            color="accent"
+            track-color="accent-soft"
             rounded
             size="12px"
           />

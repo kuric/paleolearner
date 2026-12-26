@@ -51,7 +51,7 @@
           v-if="pack.lang_code !== app.activeLang"
           flat
           dense
-          color="amber"
+          color="accent"
           :label="t('packs.activate')"
           @click="activate(pack.lang_code)"
         />

@@ -9,7 +9,7 @@
         {{ exercise.prompt }}
       </div>
 
-      <div v-if="exercise.hint" class="q-mt-sm text-caption text-amber-3">
+      <div v-if="exercise.hint" class="q-mt-sm text-caption text-gold">
         <q-icon name="lightbulb" size="16px" /> {{ t('lesson.hint') }}:
         {{ exercise.hint }}
       </div>
@@ -17,7 +17,7 @@
       <div
         v-if="showAnswer"
         class="glass-card q-pa-md q-mt-md"
-        style="background: rgba(0, 230, 118, 0.15)"
+        style="background: var(--accent-soft)"
       >
         <div class="eyebrow q-mb-xs">{{ t('lesson.correctAnswer') }}</div>
         <div class="text-body1 q-mb-xs" style="white-space: pre-line">

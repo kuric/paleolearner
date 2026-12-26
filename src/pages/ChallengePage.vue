@@ -15,7 +15,7 @@
           class="unit-node__bubble unit-node__bubble--current floaty"
           style="width: 64px; height: 64px"
         >
-          <q-icon name="local_fire_department" size="34px" color="amber" />
+          <q-icon name="local_fire_department" size="34px" color="accent" />
         </div>
         <div>
           <div class="text-h4 text-weight-bold">{{ userStore.streakDays }}</div>
@@ -23,7 +23,7 @@
         </div>
       </div>
       <div class="text-right">
-        <div class="text-h6 text-weight-bold text-amber-4">{{ userStore.totalXp }} XP</div>
+        <div class="text-h6 text-weight-bold text-gold">{{ userStore.totalXp }} XP</div>
         <div class="text-caption text-muted">{{ t('challenge.xpTotal') }}</div>
         <div class="text-caption text-muted q-mt-xs">
           +{{ userStore.weeklyXp }} {{ t('challenge.xpWeek') }}
@@ -38,7 +38,7 @@
     >
       <div class="row items-center q-gutter-x-sm">
         <div class="unit-node__bubble" style="width: 46px; height: 46px">
-          <q-icon name="local_fire_department" size="24px" color="amber" />
+          <q-icon name="local_fire_department" size="24px" color="accent" />
         </div>
         <div>
           <div class="text-subtitle1 text-weight-bold">
@@ -49,7 +49,7 @@
           </div>
         </div>
       </div>
-      <q-badge :color="userStore.dailyDone ? 'positive' : 'grey-7'" class="q-px-sm q-py-xs">
+      <q-badge :color="userStore.dailyDone ? 'accent' : 'grey'" class="q-px-sm q-py-xs">
         {{ userStore.dailyDone ? t('challenge.done') : t('challenge.todo') }}
       </q-badge>
     </div>
@@ -60,7 +60,7 @@
         <div class="text-subtitle1 text-weight-bold">
           {{ t('challenge.goal') }}
         </div>
-        <div class="text-caption text-amber-4">
+        <div class="text-caption text-gold">
           {{ t('challenge.goalProgress', { done: weeklyLessons, total: 5 }) }}
         </div>
       </div>
@@ -69,8 +69,8 @@
       </div>
       <q-linear-progress
         :value="Math.min(1, weeklyLessons / 5)"
-        color="amber"
-        track-color="deep-purple-9"
+        color="accent"
+        track-color="accent-soft"
         rounded
         size="10px"
       />
@@ -79,7 +79,7 @@
     <!-- Календар активності -->
     <div class="glass-card q-pa-md q-mb-md">
       <div class="text-subtitle1 text-weight-bold q-mb-sm">
-        <q-icon name="calendar_month" color="amber" />
+        <q-icon name="calendar_month" color="accent" />
         {{ t('challenge.calendar') }}
       </div>
       <div class="calendar-grid">
@@ -100,14 +100,14 @@
       </div>
       <div class="row q-col-gutter-sm text-center">
         <div class="col-4">
-          <q-icon name="bolt" size="34px" :color="userStore.streakDays >= 7 ? 'amber' : 'grey-6'" />
+          <q-icon name="bolt" size="34px" :color="userStore.streakDays >= 7 ? 'gold' : 'grey'" />
           <div class="text-caption q-mt-xs">{{ t('profile.streak7') }}</div>
         </div>
         <div class="col-4">
           <q-icon
             name="auto_stories"
             size="34px"
-            :color="userStore.totalLearnedWords >= 50 ? 'amber' : 'grey-6'"
+            :color="userStore.totalLearnedWords >= 50 ? 'gold' : 'grey'"
           />
           <div class="text-caption q-mt-xs">{{ t('profile.words50') }}</div>
         </div>
@@ -115,7 +115,7 @@
           <q-icon
             name="emoji_events"
             size="34px"
-            :color="courseStore.completedLessonIds.size >= 10 ? 'amber' : 'grey-6'"
+            :color="courseStore.completedLessonIds.size >= 10 ? 'gold' : 'grey'"
           />
           <div class="text-caption q-mt-xs">
             {{ t('profile.lessonMaster') }}

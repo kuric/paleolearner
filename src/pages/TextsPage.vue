@@ -18,7 +18,7 @@
         class="search-field q-mb-md"
         clearable
       >
-        <template #prepend><q-icon name="search" color="white" /></template>
+        <template #prepend><q-icon name="search" color="accent-contrast" /></template>
       </q-input>
 
       <div class="section-title">
@@ -26,7 +26,7 @@
       </div>
 
       <div v-if="store.loading" class="column items-center q-pa-lg">
-        <q-spinner color="amber" size="40px" />
+        <q-spinner color="accent" size="40px" />
       </div>
       <div v-else-if="!store.filteredSummaries.length" class="text-center text-muted q-pa-lg">
         {{ t('texts.noTexts') }}
@@ -52,7 +52,7 @@
               >
             </div>
           </div>
-          <q-icon name="chevron_right" color="amber" />
+          <q-icon name="chevron_right" color="accent" />
         </div>
       </div>
     </template>
@@ -70,7 +70,7 @@
         <q-btn
           flat
           dense
-          color="amber"
+          color="accent"
           :icon="showTranslation ? 'visibility_off' : 'visibility'"
           :label="showTranslation ? t('texts.hideTranslation') : t('texts.showTranslation')"
           @click="showTranslation = !showTranslation"
@@ -90,7 +90,7 @@
       </div>
 
       <div v-if="store.loadingText" class="column items-center q-pa-lg">
-        <q-spinner color="amber" size="40px" />
+        <q-spinner color="accent" size="40px" />
       </div>
 
       <div v-else class="column q-gutter-y-md q-pb-md">
@@ -114,7 +114,7 @@
           </div>
 
           <!-- Переклад рядка -->
-          <div v-if="showTranslation" class="text-body2 text-amber-2 q-mt-xs">
+          <div v-if="showTranslation" class="text-body2 text-gold q-mt-xs">
             {{ loc(line.translationUkrainian, line.translation) }}
           </div>
         </div>
@@ -123,7 +123,7 @@
 
     <!-- Нижня шторка з розбором морфеми -->
     <q-dialog v-model="tokenDialog" position="bottom">
-      <q-card class="bg-deep-purple-10 text-white rounded-borders q-pa-md" style="width: 100%">
+      <q-card class="surface-card rounded-borders q-pa-md" style="width: 100%">
         <template v-if="store.selectedToken">
           <div class="eyebrow q-mb-xs">{{ t('texts.tokens') }}</div>
           <div class="text-h6 text-weight-bold">
@@ -131,7 +131,7 @@
           </div>
           <div class="text-caption text-muted q-mb-sm">
             {{ t('texts.lemma') }}:
-            <span class="text-amber-3">{{ store.selectedToken.lemma }}</span>
+            <span class="text-gold">{{ store.selectedToken.lemma }}</span>
           </div>
           <div class="column q-gutter-y-xs">
             <div>
@@ -149,7 +149,7 @@
           </div>
           <q-btn
             flat
-            color="amber"
+            color="accent"
             class="full-width q-mt-md"
             :label="t('common.close')"
             v-close-popup

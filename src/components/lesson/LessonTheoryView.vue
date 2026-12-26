@@ -3,7 +3,7 @@
     <!-- Заголовок уроку -->
     <div class="glass-card q-pa-md">
       <div class="row items-center q-gutter-x-sm q-mb-xs">
-        <q-badge color="deep-purple-4">{{ lesson.level }}</q-badge>
+        <q-badge color="accent">{{ lesson.level }}</q-badge>
         <span v-if="lesson.estimatedMinutes" class="text-caption text-muted">
           <q-icon name="schedule" size="14px" /> {{ lesson.estimatedMinutes }}
           {{ t('common.minutes') }}
@@ -12,7 +12,7 @@
       <div class="text-h5 text-weight-bold">
         {{ loc(lesson.titleUk, lesson.title) }}
       </div>
-      <div v-if="lesson.ainuTitle" class="text-subtitle1 text-amber-3 q-mt-xs">
+      <div v-if="lesson.ainuTitle" class="text-subtitle1 text-gold q-mt-xs">
         {{ lesson.ainuTitle }}
       </div>
       <div v-if="lesson.ainuKana" class="text-caption text-muted">
@@ -29,7 +29,7 @@
     <!-- Цілі уроку -->
     <div v-if="objectives.length" class="glass-card q-pa-md">
       <div class="text-subtitle1 text-weight-bold q-mb-sm">
-        <q-icon name="flag" color="amber" /> {{ t('lesson.objectives') }}
+        <q-icon name="flag" color="accent" /> {{ t('lesson.objectives') }}
       </div>
       <ul class="q-pl-md q-my-none">
         <li v-for="(o, i) in objectives" :key="i" class="text-body2 q-mb-xs">
@@ -83,12 +83,12 @@
           v-for="(ex, i) in sec.examples"
           :key="i"
           class="glass-card q-pa-sm q-mb-xs"
-          style="background: rgba(255, 255, 255, 0.07)"
+          style="background: var(--surface-2)"
         >
           <div>
             <span class="text-weight-bold">{{ ex.ainu }}</span>
             <span v-if="ex.kana" class="text-muted q-ml-sm">{{ ex.kana }}</span>
-            <span v-if="ex.gloss" class="text-amber-3 q-ml-sm">— {{ ex.gloss }}</span>
+            <span v-if="ex.gloss" class="text-gold q-ml-sm">— {{ ex.gloss }}</span>
           </div>
           <div class="text-body2">{{ loc(ex.englishUk, ex.english) }}</div>
           <div v-if="ex.note || ex.noteUk" class="text-caption text-muted q-mt-xs">
@@ -101,15 +101,15 @@
     <!-- Ключові слова -->
     <div v-if="lesson.vocabulary?.length" class="glass-card q-pa-md">
       <div class="text-subtitle1 text-weight-bold q-mb-sm">
-        <q-icon name="translate" color="amber" /> {{ t('lesson.keyWords') }}
+        <q-icon name="translate" color="accent" /> {{ t('lesson.keyWords') }}
       </div>
       <div class="row q-col-gutter-sm">
         <div v-for="(v, i) in lesson.vocabulary" :key="i" class="col-12 col-sm-6">
-          <div class="glass-card q-pa-sm" style="background: rgba(255, 255, 255, 0.07)">
+          <div class="glass-card q-pa-sm" style="background: var(--surface-2)">
             <div class="row items-baseline q-gutter-x-xs">
               <span class="text-weight-bold">{{ v.ainu }}</span>
               <span v-if="v.kana" class="text-caption text-muted">{{ v.kana }}</span>
-              <span v-if="v.pos" class="text-caption text-amber-3">{{ v.pos }}</span>
+              <span v-if="v.pos" class="text-caption text-gold">{{ v.pos }}</span>
             </div>
             <div class="text-body2">{{ loc(v.meaningUk, v.meaning) }}</div>
           </div>
@@ -120,7 +120,7 @@
     <!-- Культурна нотатка -->
     <div v-if="lesson.culturalNote" class="glass-card q-pa-md">
       <div class="text-subtitle1 text-weight-bold q-mb-sm">
-        <q-icon name="auto_stories" color="amber" />
+        <q-icon name="auto_stories" color="accent" />
         {{ t('lesson.culturalNote') }}
       </div>
       <div class="text-weight-bold q-mb-xs">

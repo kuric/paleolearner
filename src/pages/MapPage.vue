@@ -41,7 +41,7 @@
       v-if="courseStore.stats"
       class="glass-card glass-card--inset q-pa-sm q-mb-md text-center text-caption text-muted"
     >
-      <q-icon name="library_books" size="16px" color="amber" />
+      <q-icon name="library_books" size="16px" color="accent" />
       {{ t('map.corpus') }}:
       {{
         t('map.corpusStats', {
@@ -53,7 +53,7 @@
     </div>
 
     <div v-if="courseStore.loading" class="column items-center q-pa-xl">
-      <q-spinner color="amber" size="40px" />
+      <q-spinner color="accent" size="40px" />
     </div>
 
     <!-- Рівні курсу як траєкторія -->
@@ -65,7 +65,7 @@
             <div class="level-banner__title">{{ levelTitle(group.level) }}</div>
           </div>
           <div class="text-right">
-            <div class="text-weight-bold text-amber-4">
+            <div class="text-weight-bold text-gold">
               {{ courseStore.levelProgress(group).percent }}%
             </div>
             <div class="level-banner__sub">
@@ -98,7 +98,7 @@
                 v-if="courseStore.isCompleted(lesson.id)"
                 name="check"
                 size="36px"
-                color="white"
+                color="accent-contrast"
               />
               <q-icon
                 v-else-if="!courseStore.isUnlocked(indexOfLesson(lesson.id))"
@@ -113,7 +113,7 @@
                 :key="s"
                 name="star"
                 size="14px"
-                :color="s <= (courseStore.completedStars[lesson.id] || 0) ? 'amber' : 'grey-7'"
+                :color="s <= (courseStore.completedStars[lesson.id] || 0) ? 'gold' : 'grey-5'"
               />
             </div>
             <div class="unit-node__label">
@@ -125,11 +125,11 @@
     </div>
 
     <q-dialog v-model="lockedDialog">
-      <q-card class="bg-deep-purple-10 text-white rounded-borders q-pa-md">
+      <q-card class="surface-card rounded-borders q-pa-md">
         <div class="text-body1 text-center">{{ t('map.locked') }}</div>
         <q-btn
           flat
-          color="amber"
+          color="accent"
           class="full-width q-mt-sm"
           :label="t('common.close')"
           v-close-popup

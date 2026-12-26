@@ -11,8 +11,8 @@
           <div
             class="glass-card column items-center q-pa-sm cursor-pointer"
             :class="{
-              'bg-positive': card.matched,
-              'bg-negative': card.wrongShake,
+              'word-tile--correct': card.matched,
+              'word-tile--wrong': card.wrongShake,
             }"
             @click="handleCardTap(card)"
             @dragover.prevent
@@ -21,9 +21,9 @@
             <div
               v-if="!card.imageUrl"
               class="row items-center justify-center rounded-borders"
-              style="width: 110px; height: 110px; background: rgba(255, 255, 255, 0.1)"
+              style="width: 110px; height: 110px; background: var(--surface-2)"
             >
-              <q-icon name="record_voice_over" size="48px" color="amber" />
+              <q-icon name="record_voice_over" size="48px" color="accent" />
             </div>
             <q-img
               v-else
@@ -47,7 +47,7 @@
         <div
           draggable="true"
           @dragstart="draggedId = currentChip.id"
-          class="inline-block bg-deep-purple-5 text-white q-px-lg q-py-sm rounded-borders text-h6 shadow-4 cursor-grab"
+          class="inline-block bg-accent text-white q-px-lg q-py-sm rounded-borders text-h6 shadow-4 cursor-grab"
         >
           {{ currentChip.translation }}
           <q-icon name="drag_indicator" size="xs" class="q-ml-xs" />

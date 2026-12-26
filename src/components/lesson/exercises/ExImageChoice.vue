@@ -7,11 +7,11 @@
 
       <!-- Слово-запитання -->
       <div class="glass-card q-pa-md text-center q-mb-md">
-        <div class="text-h5 text-weight-bold text-amber-3">{{ ainuWord }}</div>
+        <div class="text-h5 text-weight-bold text-gold">{{ ainuWord }}</div>
         <div v-if="transcription" class="text-caption text-dim q-mt-xs">
           {{ transcription }}
         </div>
-        <q-btn flat dense round icon="volume_up" color="amber" class="q-ml-xs" @click="play" />
+        <q-btn flat dense round icon="volume_up" color="accent" class="q-ml-xs" @click="play" />
       </div>
 
       <!-- 2x2 картинок -->

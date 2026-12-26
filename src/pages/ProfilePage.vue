@@ -1,7 +1,7 @@
 <template>
   <q-page class="q-pa-md">
     <div class="column items-center q-my-md">
-      <q-avatar size="80px" color="deep-purple-5" text-color="white" class="text-h4">
+      <q-avatar size="80px" color="accent" text-color="accent-contrast" class="text-h4">
         {{ (userStore.userName || 'L').charAt(0) }}
       </q-avatar>
       <div class="text-h5 text-weight-bold q-mt-sm">
@@ -43,7 +43,7 @@
 
     <!-- Загальні XP -->
     <div class="glass-card q-pa-md q-mb-md row items-center q-gutter-x-md">
-      <q-icon name="military_tech" color="amber" size="42px" />
+      <q-icon name="military_tech" color="accent" size="42px" />
       <div>
         <div class="text-h6 text-weight-bold">
           {{ userStore.totalXp }} {{ t('profile.xpTotal') }}
@@ -61,14 +61,14 @@
       </div>
       <div class="row q-col-gutter-sm text-center">
         <div class="col-4">
-          <q-icon name="bolt" size="36px" :color="userStore.streakDays >= 7 ? 'amber' : 'grey-6'" />
+          <q-icon name="bolt" size="36px" :color="userStore.streakDays >= 7 ? 'gold' : 'grey'" />
           <div class="text-caption q-mt-xs">{{ t('profile.streak7') }}</div>
         </div>
         <div class="col-4">
           <q-icon
             name="auto_stories"
             size="36px"
-            :color="userStore.totalLearnedWords >= 50 ? 'amber' : 'grey-6'"
+            :color="userStore.totalLearnedWords >= 50 ? 'gold' : 'grey'"
           />
           <div class="text-caption q-mt-xs">{{ t('profile.words50') }}</div>
         </div>
@@ -76,7 +76,7 @@
           <q-icon
             name="emoji_events"
             size="36px"
-            :color="courseStore.completedLessonIds.size >= 10 ? 'amber' : 'grey-6'"
+            :color="courseStore.completedLessonIds.size >= 10 ? 'gold' : 'grey'"
           />
           <div class="text-caption q-mt-xs">
             {{ t('profile.lessonMaster') }}
@@ -94,7 +94,7 @@
         v-model="langChoice"
         spread
         no-caps
-        toggle-color="deep-purple-5"
+        toggle-color="accent"
         color="transparent"
         :options="[
           { label: t('profile.languageUk'), value: 'uk-UA' },
@@ -108,7 +108,7 @@
       <div class="text-subtitle1 text-weight-bold q-mb-sm">
         {{ t('profile.settings') }}
       </div>
-      <q-toggle v-model="appStore.sfxEnabled" :label="t('profile.sfx')" color="amber" />
+      <q-toggle v-model="appStore.sfxEnabled" :label="t('profile.sfx')" color="accent" />
     </div>
   </q-page>
 </template>

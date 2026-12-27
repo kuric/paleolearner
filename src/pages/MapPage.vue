@@ -1,12 +1,6 @@
 <template>
   <q-page class="map-page">
-    <!-- Фонова гора: видима у верхній частині стежки, далі тане у папір -->
-    <div class="map-bg" aria-hidden="true">
-      <img :src="mountainSrc" alt="" class="map-bg__img" />
-      <div class="map-bg__veil" />
-    </div>
-
-    <!-- Верхня панель: прогрес -->
+    <!-- Закріплена верхня панель прогресу -->
     <div class="map-top">
       <div class="map-top__inner">
         <div>
@@ -30,11 +24,11 @@
           size="6px"
         />
         <div class="map-top__meta">
-          <span
-            >{{ t('map.lessons') }}: {{ courseStore.completedLessonIds.size }}/{{
+          <span>
+            {{ t('map.lessons') }}: {{ courseStore.completedLessonIds.size }}/{{
               courseStore.totalLessonsCount
-            }}</span
-          >
+            }}
+          </span>
           <span v-if="courseStore.stats" class="map-top__corpus">
             {{
               t('map.corpusStats', {
@@ -52,23 +46,58 @@
       <q-spinner color="accent" size="40px" />
     </div>
 
-    <!-- Безперервна стежка по горі: одна SVG на всі 36 уроків.
-         Урок 1 — внизу (підніжжя), урок 36 — вгорі (вершина). -->
-    <div v-else class="map-trail">
+    <!-- Статична висока гора + накладена поверх неї стежка (скроляться разом) -->
+    <div
+      v-else
+      class="map-trail"
+      :style="{
+        height: trailHeight + 'px',
+        backgroundImage: `url(${mountainSrc})`,
+      }"
+    >
+      <div class="map-trail__veil" aria-hidden="true" />
+
       <svg
         class="map-trail__svg"
-        :viewBox="`0 0 100 ${trailHeight}`"
-        :style="{ height: trailHeight + 'px' }"
-        preserveAspectRatio="none"
+        :viewBox="`0 0 ${SVG_W} ${trailHeight}`"
+        width="100%"
+        :height="trailHeight"
         aria-hidden="true"
       >
-        <path :d="trailPath" class="trail-shadow" vector-effect="non-scaling-stroke" />
-        <path :d="trailPath" class="trail" vector-effect="non-scaling-stroke" />
+        <defs>
+          <linearGradient id="roadGlow" x1="0%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="#34d399" stop-opacity="0.85" />
+            <stop offset="50%" stop-color="#2dd4bf" stop-opacity="0.9" />
+            <stop offset="100%" stop-color="#fbbf24" stop-opacity="1" />
+          </linearGradient>
+          <linearGradient id="roadFill" x1="0%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="#2d333b" stop-opacity="0.94" />
+            <stop offset="100%" stop-color="#444c56" stop-opacity="0.96" />
+          </linearGradient>
+        </defs>
+
+        <path :d="trailPath" class="trail-glow" />
+        <path :d="trailPath" class="trail-road" />
+        <path :d="trailPath" class="trail-center" />
       </svg>
 
+      <!-- Сяйво на вершині гори (фінал 36 уроку) -->
+      <div
+        v-if="summitPoint"
+        class="summit-beacon"
+        :style="{
+          position: 'absolute',
+          left: `${(summitPoint.x / SVG_W) * 100}%`,
+          top: `${summitPoint.y}px`,
+        }"
+      >
+        <q-icon name="auto_awesome" color="amber-3" size="34px" />
+      </div>
+
+      <!-- 36 чекпоїнтів уроків -->
       <div class="map-trail__nodes" :style="{ height: trailHeight + 'px' }">
         <button
-          v-for="lesson in orderedLessons"
+          v-for="(lesson, idx) in orderedLessons"
           :key="lesson.id"
           type="button"
           class="stop"
@@ -78,52 +107,48 @@
             'stop--current':
               !courseStore.isCompleted(lesson.id) &&
               courseStore.isUnlocked(indexOfLesson(lesson.id)),
+            'stop--summit': idx === orderedLessons.length - 1,
           }"
-          :style="stopStyle(lesson.id)"
-          :aria-label="`${lesson.lesson_number}. ${loc(lesson.titleUk, lesson.title)}`"
+          :style="stopStyle(idx)"
+          :aria-label="getLessonLabel(lesson)"
           @click="openLesson(lesson, indexOfLesson(lesson.id))"
         >
           <span class="stop__circle">
             <q-icon
-              v-if="courseStore.isCompleted(lesson.id)"
+              v-if="idx === orderedLessons.length - 1 && !courseStore.isCompleted(lesson.id)"
+              name="star"
+              size="22px"
+              color="amber-4"
+            />
+            <q-icon
+              v-else-if="courseStore.isCompleted(lesson.id)"
               name="check"
-              size="14px"
-              color="accent-contrast"
+              size="20px"
+              color="dark"
             />
             <q-icon
               v-else-if="!courseStore.isUnlocked(indexOfLesson(lesson.id))"
               name="lock"
-              size="12px"
+              size="16px"
             />
             <span v-else class="stop__num">{{ lesson.lesson_number }}</span>
           </span>
 
-          <!-- Назва при наведенні / фокусі -->
-          <span class="stop__tip" role="tooltip">
-            <span class="stop__tip-title">
-              {{ lesson.lesson_number }}. {{ loc(lesson.titleUk, lesson.title) }}
-            </span>
-            <span class="stop__tip-stars">
-              <q-icon
-                v-for="s in 3"
-                :key="s"
-                name="star"
-                size="11px"
-                :color="s <= (courseStore.completedStars[lesson.id] || 0) ? 'gold' : 'grey-5'"
-              />
-            </span>
+          <span v-if="getLessonLabel(lesson)" class="stop__label">
+            {{ getLessonLabel(lesson) }}
           </span>
         </button>
-      </div>
 
-      <!-- Ведмідь стоїть прямо на уроці 1 (низ стежки) -->
-      <img
-        v-if="bearPos"
-        :src="bearSrc"
-        alt=""
-        class="map-bear"
-        :style="`left:${bearPos.left};top:${bearPos.top}`"
-      />
+        <!-- Ведмідь біля поточного уроку -->
+        <img
+          v-if="bearPos"
+          ref="bearEl"
+          :src="bearSrc"
+          alt="Kamuy Bear"
+          class="map-bear"
+          :style="{ position: 'absolute', left: bearPos.left, top: bearPos.top }"
+        />
+      </div>
     </div>
 
     <q-dialog v-model="lockedDialog">
@@ -140,15 +165,14 @@
     </q-dialog>
   </q-page>
 </template>
-
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useCourseStore } from 'src/stores/useCourseStore';
 import { useAppStore } from 'src/stores/useAppStore';
 import type { LessonRow } from 'src/types/models';
-import mountainSrc from 'src/assets/map/mountain.jpg';
+import mountainSrc from 'src/assets/map/mount.jpg';
 import bearSrc from 'src/assets/map/bear.png';
 
 const courseStore = useCourseStore();
@@ -156,110 +180,120 @@ const app = useAppStore();
 const router = useRouter();
 const { t, locale } = useI18n();
 const lockedDialog = ref(false);
+const bearEl = ref<HTMLImageElement | null>(null);
 
 function loc(uk?: string | null, en?: string | null): string {
-  if (locale.value === 'uk-UA') return (uk && uk.trim()) || en || uk || '';
-  return (en && en.trim()) || uk || en || '';
+  if (locale.value === 'uk-UA') return (uk && uk.trim()) || (en && en.trim()) || '';
+  return (en && en.trim()) || (uk && uk.trim()) || '';
 }
 
-/* ---------- Геометрія безперервної стежки (уся курс = одна SVG) ---------- */
+function getLessonLabel(lesson: LessonRow): string {
+  const title = loc(lesson.titleUk, lesson.title);
+  return title ? title : '';
+}
 
-/** Уроки в порядку проходження: 1 → 36. */
 const orderedLessons = computed<LessonRow[]>(() =>
   [...courseStore.lessons].sort((a, b) => a.lesson_number - b.lesson_number),
 );
 
-/** Загальна висота стежки (px), щоб сторінка вмістилась без прокрутки. */
-const TRAIL_MAX_PX = 560;
-const SVG_PAD_TOP = 24; // місце зверху під вузол 36
-const SVG_PAD_BOTTOM = 24; // місце знизу під вузол 1
-/** Центр хвилі та амплітуда (у % ширини viewBox, 0..100). */
-const WAVE_CENTER = 50;
-const WAVE_AMP = 30;
-/** Півперіод хвилі у вузлах: більше — плавніше. */
-const WAVE_PERIOD = 6;
+/* ---------- Геометрія широкої стежки поверх високої гори ---------- */
+
+const SVG_W = 360;
+const TOP_PAD = 120; // Відступ під вершину гори
+const BOTTOM_PAD = 110; // Відступ біля підніжжя з лісом
+const STEP_Y = 56; // Вертикальний крок між уроками (разом ~2190px)
 
 interface Pt {
   x: number;
   y: number;
 }
 
-/** Висота кроку між вузлами (px) для n уроків. */
-function nodeStep(n: number): number {
-  const usable = TRAIL_MAX_PX - SVG_PAD_TOP - SVG_PAD_BOTTOM;
-  return Math.max(10, usable / Math.max(1, n - 1));
-}
+const trailHeight = computed(() => {
+  const n = orderedLessons.value.length;
+  if (!n) return 1200;
+  return TOP_PAD + (n - 1) * STEP_Y + BOTTOM_PAD;
+});
 
-/**
- * Позиції ВСІХ вузлів однією хвилею: i=0 — урок 1 (внизу, найбільший y),
- * останній — урок 36 (вгорі). Хвиля безперервна через усі рівні.
- */
 const trailPoints = computed<Pt[]>(() => {
-  const lessons = orderedLessons.value;
-  const n = lessons.length;
+  const n = orderedLessons.value.length;
   if (!n) return [];
-  const step = nodeStep(n);
+
   const pts: Pt[] = [];
+  const totalWaves = 4.5;
+
   for (let i = 0; i < n; i++) {
-    const wave = 0.5 - 0.5 * Math.cos((Math.PI * i) / WAVE_PERIOD);
-    pts.push({
-      // i — номер уроку від 1; y росте вниз, тож урок 1 має найбільший y
-      x: WAVE_CENTER - WAVE_AMP + wave * WAVE_AMP * 2,
-      y: SVG_PAD_TOP + (n - 1 - i) * step,
-    });
+    const progress = n === 1 ? 1 : i / (n - 1);
+    const taper = Math.pow(1 - progress, 0.32);
+    const amplitude = 115 * taper;
+    const angle = progress * Math.PI * 2 * totalWaves;
+
+    const x = SVG_W / 2 + Math.sin(angle) * amplitude;
+    const y = TOP_PAD + (n - 1 - i) * STEP_Y;
+
+    pts.push({ x, y });
   }
+
   return pts;
 });
 
-const trailHeight = computed(() => {
-  const n = orderedLessons.value.length;
-  if (!n) return 1;
-  return SVG_PAD_TOP + Math.max(0, n - 1) * nodeStep(n) + SVG_PAD_BOTTOM;
+const summitPoint = computed<Pt | null>(() => {
+  const pts = trailPoints.value;
+  return pts.length ? pts[pts.length - 1] : null;
 });
 
-/** Гладкий шлях Catmull-Rom → кубічні Безьє через усі точки. */
-function smoothPath(pts: Pt[]): string {
+function buildSmoothPath(pts: Pt[]): string {
   if (!pts.length) return '';
   if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y}`;
-  let d = `M ${pts[0].x} ${pts[0].y}`;
+
+  let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  const tension = 0.35;
+
   for (let i = 0; i < pts.length - 1; i++) {
-    const p0 = pts[i - 1] || pts[i];
+    const p0 = pts[i === 0 ? i : i - 1];
     const p1 = pts[i];
     const p2 = pts[i + 1];
-    const p3 = pts[i + 2] || p2;
-    const c1x = p1.x + (p2.x - p0.x) / 6;
-    const c1y = p1.y + (p2.y - p0.y) / 6;
-    const c2x = p2.x - (p3.x - p1.x) / 6;
-    const c2y = p2.y - (p3.y - p1.y) / 6;
-    d += ` C ${c1x.toFixed(2)} ${c1y.toFixed(2)}, ${c2x.toFixed(2)} ${c2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+    const p3 = pts[i + 2 < pts.length ? i + 2 : i + 1];
+
+    const cp1x = p1.x + (p2.x - p0.x) * tension;
+    const cp1y = p1.y + (p2.y - p0.y) * tension;
+    const cp2x = p2.x - (p3.x - p1.x) * tension;
+    const cp2y = p2.y - (p3.y - p1.y) * tension;
+
+    d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
   }
+
   return d;
 }
 
-const trailPath = computed(() => smoothPath(trailPoints.value));
+const trailPath = computed(() => buildSmoothPath(trailPoints.value));
 
-/** Позиція зупинки (у % контейнера .map-trail__nodes). */
-function stopStyle(lessonId: string): Record<string, string> {
-  const idx = orderedLessons.value.findIndex((l) => l.id === lessonId);
+function stopStyle(idx: number): Record<string, string> {
   const pt = trailPoints.value[idx];
   if (!pt) return {};
   return {
-    left: `${pt.x}%`,
-    top: `${(pt.y / trailHeight.value) * 100}%`,
+    position: 'absolute',
+    left: `${(pt.x / SVG_W) * 100}%`,
+    top: `${pt.y}px`,
   };
 }
 
-/** Ведмідь: прямо на уроці 1 (низ стежки) — стоїть на його вузлі. */
 const bearPos = computed<{ left: string; top: string } | null>(() => {
-  const pt = trailPoints.value[0];
-  if (!pt) return null;
+  const pts = trailPoints.value;
+  const lessons = orderedLessons.value;
+  if (!pts.length || !lessons.length) return null;
+
+  const passedCount = lessons.filter((l) => courseStore.isCompleted(l.id)).length;
+  const targetIdx = Math.min(lessons.length - 1, passedCount);
+  const pt = pts[targetIdx];
+  const offsetX = pt.x >= SVG_W / 2 ? -52 : 52;
+
   return {
-    left: `${pt.x}%`,
-    top: `${(pt.y / trailHeight.value) * 100}%`,
+    left: `${(Math.max(46, Math.min(SVG_W - 46, pt.x + offsetX)) / SVG_W) * 100}%`,
+    top: `${pt.y}px`,
   };
 });
 
-/* ---------- Навігація ---------- */
+/* ---------- Навігація та автоскрол до ведмедя ---------- */
 
 function indexOfLesson(id: string): number {
   return courseStore.lessons.findIndex((l) => l.id === id);
@@ -273,14 +307,231 @@ function openLesson(lesson: LessonRow, index: number) {
   router.push(`/lesson/${lesson.id}`);
 }
 
+async function scrollToBear() {
+  await nextTick();
+  setTimeout(() => {
+    bearEl.value?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 80);
+}
+
 onMounted(async () => {
   await courseStore.loadCourseMap(app.activeLang);
+  await scrollToBear();
 });
 
 watch(
   () => app.activeLang,
   async (lang) => {
-    if (lang && courseStore.loadedLang !== lang) await courseStore.loadCourseMap(lang);
+    if (lang && courseStore.loadedLang !== lang) {
+      await courseStore.loadCourseMap(lang);
+      await scrollToBear();
+    }
   },
 );
 </script>
+<style scoped lang="scss">
+.map-page {
+  position: relative;
+  min-height: 100vh;
+  overflow-x: hidden;
+  padding-bottom: 84px;
+  background-color: #141c24;
+}
+
+.map-top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: 12px 16px;
+  background: rgba(18, 28, 26, 0.88);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+
+  &__inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  &__title {
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  &__bar {
+    margin-top: 8px;
+  }
+
+  &__meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    opacity: 0.85;
+    margin-top: 4px;
+  }
+}
+
+/* Статична висока гора розтягується на всю висоту стежки (2190px) */
+.map-trail {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  background-size: 100% 100%;
+  background-position: center top;
+  background-repeat: no-repeat;
+
+  &__veil {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.22);
+    pointer-events: none;
+  }
+
+  &__svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100% !important;
+    height: 100% !important;
+    z-index: 2;
+  }
+
+  &__nodes {
+    position: relative;
+    width: 100%;
+    z-index: 3;
+  }
+}
+
+.trail-glow {
+  fill: none;
+  stroke: url(#roadGlow);
+  stroke-width: 38;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 8px rgba(45, 212, 191, 0.65));
+}
+
+.trail-road {
+  fill: none;
+  stroke: url(#roadFill);
+  stroke-width: 30;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.trail-center {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.25);
+  stroke-width: 2;
+  stroke-dasharray: 6 10;
+  stroke-linecap: round;
+}
+
+.summit-beacon {
+  transform: translate(-50%, -145%);
+  z-index: 4;
+  filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.95));
+  animation: pulseGlow 2.2s infinite ease-in-out;
+}
+
+.stop {
+  transform: translate(-50%, -50%);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  &__circle {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #27272a;
+    border: 2.5px solid rgba(255, 255, 255, 0.35);
+    color: #e4e4e7;
+    font-weight: 800;
+    font-size: 0.95rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+    transition: transform 0.18s ease;
+  }
+
+  &:active &__circle {
+    transform: scale(0.94);
+  }
+
+  &--done &__circle {
+    background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+    border-color: #ecfdf5;
+    color: #064e3b;
+  }
+
+  &--current &__circle {
+    width: 50px;
+    height: 50px;
+    background: radial-gradient(circle at 30% 30%, #fde68a, #f59e0b);
+    border: 3px solid #ffffff;
+    color: #451a03;
+    font-size: 1.1rem;
+    box-shadow:
+      0 0 0 6px rgba(251, 191, 36, 0.3),
+      0 6px 16px rgba(0, 0, 0, 0.65);
+  }
+
+  &--summit &__circle {
+    width: 50px;
+    height: 50px;
+    border-color: #fbbf24;
+  }
+
+  &--locked {
+    cursor: not-allowed;
+  }
+
+  &__label {
+    margin-top: 4px;
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #f4f4f5;
+    font-size: 0.68rem;
+    font-weight: 600;
+    max-width: 120px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.map-bear {
+  width: 72px;
+  height: auto;
+  transform: translate(-50%, -62%);
+  z-index: 8;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.7));
+  transition:
+    left 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes pulseGlow {
+  0%,
+  100% {
+    transform: translate(-50%, -145%) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -145%) scale(1.16);
+  }
+}
+</style>

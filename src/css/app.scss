@@ -1091,24 +1091,30 @@ h6,
   z-index: 1;
   position: relative;
 }
+/* Стежка-стрічка (як у design/ladder.jpg): широка доріжка зі світлим
+   бортиком + внутрішня акцентна лінія; зверху — вузли. */
 .trail-shadow {
   fill: none;
-  stroke: rgba(20, 30, 25, 0.18);
-  stroke-width: 9;
+  stroke: var(--surface);
+  stroke-width: 16;
   stroke-linecap: round;
   stroke-linejoin: round;
+  filter: drop-shadow(0 4px 6px rgba(20, 30, 25, 0.28));
 }
 .trail {
   fill: none;
   stroke: var(--accent);
-  stroke-width: 3.5;
+  stroke-width: 5;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-dasharray: 1 0;
 }
 @media (prefers-color-scheme: dark) {
   .trail-shadow {
-    stroke: rgba(0, 0, 0, 0.45);
+    stroke: var(--surface-2);
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
+  }
+  .trail {
+    stroke: var(--accent-strong);
   }
 }
 
@@ -1240,12 +1246,15 @@ h6,
   position: absolute;
   width: 52px;
   height: auto;
-  /* Ведмідь стоїть НА вузлі уроку 1: центр збігається з центром кружечка,
-     трохи вище — щоб лапи «стояли» на кружечку. */
-  transform: translate(-50%, -78%);
+  /* Ведмідь стоїть НА чекпоінті (вузлі): низ ведмедя = центр кружечка,
+     тож лапи «стоять» на ньому. */
+  transform: translate(-50%, -100%);
   z-index: 3;
   pointer-events: none;
   filter: drop-shadow(0 8px 14px rgba(20, 30, 25, 0.35));
+  transition:
+    left 0.35s ease,
+    top 0.35s ease;
 }
 @media (max-width: 380px) {
   .map-bear {

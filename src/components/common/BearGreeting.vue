@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useSoundEffects } from 'src/composables/useSoundEffects';
+
+const DEFAULT_NAMES = new Set(['', 'learner', 'учень']);
 
 const props = withDefaults(
   defineProps<{
@@ -8,12 +11,14 @@ const props = withDefaults(
     showCaption?: boolean;
     fullscreen?: boolean;
     autoCloseMs?: number;
+    userName?: string;
   }>(),
   {
     autoPlay: true,
     showCaption: true,
     fullscreen: false,
     autoCloseMs: 3800,
+    userName: '',
   },
 );
 
@@ -23,10 +28,20 @@ const emit = defineEmits<{
 }>();
 
 const { t, locale } = useI18n();
+const { playIrankarapteChime } = useSoundEffects();
 const isAnimating = shallowRef(false);
 let closeTimer: ReturnType<typeof setTimeout> | null = null;
 let rafId1: number | null = null;
 let rafId2: number | null = null;
+
+const customName = computed(() => {
+  const trimmed = props.userName.trim();
+  return DEFAULT_NAMES.has(trimmed.toLowerCase()) ? '' : trimmed;
+});
+
+const greetingWord = computed(() =>
+  customName.value ? `Irankarapte, ${customName.value}!` : 'Irankarapte!',
+);
 
 const labelText = computed(() =>
   locale.value === 'uk-UA'
@@ -66,6 +81,7 @@ function replayGreeting() {
   rafId1 = requestAnimationFrame(() => {
     rafId2 = requestAnimationFrame(() => {
       isAnimating.value = true;
+      playIrankarapteChime();
       emit('greet');
     });
   });
@@ -244,7 +260,7 @@ onUnmounted(() => {
 
     <!-- Підпис-підказка привітання -->
     <div v-if="showCaption" class="bear-greeting__caption">
-      <span class="ainu-word">Irankarapte!</span>
+      <span class="ainu-word">{{ greetingWord }}</span>
       <span class="ainu-sub">{{ labelText }}</span>
     </div>
 

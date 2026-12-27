@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import BearGreeting from 'src/components/common/BearGreeting.vue';
@@ -12,7 +12,8 @@ const userStore = useUserStore();
 const { t, locale } = useI18n();
 const route = useRoute();
 
-const showGreeting = computed(() => !appStore.hasShownGreeting);
+const profileReady = shallowRef(false);
+const showGreeting = computed(() => profileReady.value && !appStore.hasShownGreeting);
 
 const localeShort = computed(() => (appStore.locale === 'uk-UA' ? 'UA' : 'EN'));
 
@@ -50,8 +51,17 @@ onMounted(async () => {
   locale.value = appStore.locale;
   const lang = await getActiveLangCode();
   appStore.setActiveLang(lang);
+  try {
+    await userStore.loadProfile(lang);
+  } finally {
+    profileReady.value = true;
+  }
+  void userStore.loadUserStats(lang);
   window.addEventListener('paleoquest:lang-changed', (e: any) => {
-    if (e?.detail) appStore.setActiveLang(e.detail);
+    if (e?.detail) {
+      appStore.setActiveLang(e.detail);
+      void userStore.loadUserStats(e.detail);
+    }
   });
 });
 </script>
@@ -118,7 +128,12 @@ onMounted(async () => {
     <!-- Повноекранне привітання при відкритті застосунку (1 раз за сесію) -->
     <Teleport to="body">
       <Transition name="fade-overlay">
-        <BearGreeting v-if="showGreeting" fullscreen @finished="handleGreetingFinished" />
+        <BearGreeting
+          v-if="showGreeting"
+          fullscreen
+          :user-name="userStore.userName"
+          @finished="handleGreetingFinished"
+        />
       </Transition>
     </Teleport>
   </q-layout>

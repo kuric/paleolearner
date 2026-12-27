@@ -1,12 +1,208 @@
+<script setup lang="ts">
+import { computed, onMounted, shallowRef, useTemplateRef, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { Notify } from 'quasar';
+import { useUserStore } from 'src/stores/useUserStore';
+import { useCourseStore } from 'src/stores/useCourseStore';
+import { useAppStore } from 'src/stores/useAppStore';
+import { ACHIEVEMENTS } from 'src/services/progressService';
+
+const AVATAR_SIZE = 256;
+
+const userStore = useUserStore();
+const courseStore = useCourseStore();
+const appStore = useAppStore();
+const { t, locale } = useI18n();
+
+const fileInputRef = useTemplateRef<HTMLInputElement>('fileInput');
+const showEditDialog = shallowRef(false);
+const draftName = shallowRef('');
+const draftAvatar = shallowRef('');
+const savingProfile = shallowRef(false);
+
+const langChoice = computed({
+  get: () => appStore.locale,
+  set: (v: 'uk-UA' | 'en-US') => {
+    appStore.setLocale(v);
+    locale.value = v;
+  },
+});
+
+const avatarInitial = computed(() => (userStore.userName || 'L').trim().charAt(0).toUpperCase());
+const draftInitial = computed(() => (draftName.value || 'L').trim().charAt(0).toUpperCase());
+
+const formattedTime = computed(() => {
+  const m = Math.round(userStore.totalTimeSec / 60);
+  return `${m} ${t('profile.minutesShort')}`;
+});
+
+const achievementList = computed(() => {
+  const metrics: Record<string, number> = {
+    lessons: courseStore.completedLessonIds.size,
+    streak: userStore.streakDays,
+    words: userStore.totalLearnedWords,
+    xp: userStore.totalXp,
+  };
+  return ACHIEVEMENTS.map((a) => {
+    const unlockedRow = userStore.achievements[a.id];
+    const value = metrics[a.metric] ?? 0;
+    return {
+      id: a.id,
+      title: locale.value === 'uk-UA' ? a.title_uk : a.title_en,
+      icon: a.icon,
+      target: a.target,
+      progress: Math.min(
+        a.target,
+        unlockedRow ? Math.max(unlockedRow.progress_value, value) : value,
+      ),
+      unlocked: !!unlockedRow || value >= a.target,
+    };
+  });
+});
+
+function openEditDialog() {
+  draftName.value = userStore.userName;
+  draftAvatar.value = userStore.avatar;
+  showEditDialog.value = true;
+}
+
+function triggerPhotoPick() {
+  fileInputRef.value?.click();
+}
+
+/** Обрізає зображення по центру у квадрат AVATAR_SIZE×AVATAR_SIZE і кодує у компактний JPEG data URL. */
+function resizeImageToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('File read error'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Image decode error'));
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = AVATAR_SIZE;
+        canvas.height = AVATAR_SIZE;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          reject(new Error('Canvas context unavailable'));
+          return;
+        }
+        const side = Math.min(img.width, img.height);
+        const sx = (img.width - side) / 2;
+        const sy = (img.height - side) / 2;
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, AVATAR_SIZE, AVATAR_SIZE);
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleFileSelected(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = '';
+  if (!file) return;
+
+  try {
+    const dataUrl = await resizeImageToDataUrl(file);
+    if (showEditDialog.value) {
+      draftAvatar.value = dataUrl;
+    } else {
+      await userStore.updateAvatar(dataUrl);
+      Notify.create({ type: 'positive', message: t('profile.saved'), timeout: 1600 });
+    }
+  } catch (e) {
+    console.warn('handleFileSelected:', e);
+    Notify.create({ type: 'negative', message: t('profile.photoError') });
+  }
+}
+
+function removeDraftAvatar() {
+  draftAvatar.value = '';
+}
+
+async function saveProfile() {
+  savingProfile.value = true;
+  try {
+    await userStore.updateProfile({
+      name: draftName.value,
+      avatar: draftAvatar.value,
+    });
+    showEditDialog.value = false;
+    Notify.create({ type: 'positive', message: t('profile.saved'), timeout: 1600 });
+  } finally {
+    savingProfile.value = false;
+  }
+}
+
+onMounted(async () => {
+  await Promise.all([
+    courseStore.loadCourseMap(appStore.activeLang),
+    userStore.loadUserStats(appStore.activeLang),
+  ]);
+});
+
+watch(
+  () => appStore.activeLang,
+  async (lang) => {
+    if (lang && courseStore.loadedLang !== lang) {
+      await Promise.all([courseStore.loadCourseMap(lang), userStore.loadUserStats(lang)]);
+    }
+  },
+);
+</script>
+
 <template>
   <q-page class="q-pa-md">
     <div class="column items-center q-my-md">
-      <q-avatar size="80px" color="accent" text-color="accent-contrast" class="text-h4">
-        {{ (userStore.userName || 'L').charAt(0) }}
-      </q-avatar>
+      <div class="profile-avatar-wrap">
+        <q-avatar
+          size="92px"
+          color="accent"
+          text-color="accent-contrast"
+          class="text-h4 profile-avatar"
+          @click="triggerPhotoPick"
+        >
+          <img
+            v-if="userStore.avatar"
+            :src="userStore.avatar"
+            :alt="userStore.userName"
+            class="profile-avatar__img"
+          />
+          <span v-else>{{ avatarInitial }}</span>
+        </q-avatar>
+        <q-btn
+          round
+          dense
+          unelevated
+          icon="photo_camera"
+          size="sm"
+          class="profile-avatar__badge"
+          :aria-label="t('profile.changePhoto')"
+          @click="triggerPhotoPick"
+        />
+        <input
+          ref="fileInput"
+          type="file"
+          accept="image/*"
+          class="profile-file-input"
+          @change="handleFileSelected"
+        />
+      </div>
       <div class="row items-center q-gutter-x-xs q-mt-sm">
         <div class="text-h5 text-weight-bold">{{ userStore.userName }}</div>
-        <q-btn round flat dense icon="edit" size="sm" color="accent" @click="editName" />
+        <q-btn
+          round
+          flat
+          dense
+          icon="edit"
+          size="sm"
+          color="accent"
+          :aria-label="t('profile.editProfile')"
+          @click="openEditDialog"
+        />
       </div>
       <div class="text-caption text-muted">
         {{ userStore.streakDays }} {{ t('profile.days') }} · {{ t('profile.activeCourse') }}:
@@ -94,88 +290,123 @@
       </div>
       <q-toggle v-model="appStore.sfxEnabled" :label="t('profile.sfx')" color="accent" />
     </div>
+
+    <!-- Діалог редагування профілю (ім'я + фото) -->
+    <q-dialog v-model="showEditDialog">
+      <q-card class="profile-dialog glass-card">
+        <q-card-section class="column items-center q-pb-sm">
+          <div class="text-h6 text-weight-bold q-mb-md">{{ t('profile.editProfile') }}</div>
+          <q-avatar
+            size="88px"
+            color="accent"
+            text-color="accent-contrast"
+            class="text-h4 profile-avatar"
+            @click="triggerPhotoPick"
+          >
+            <img
+              v-if="draftAvatar"
+              :src="draftAvatar"
+              :alt="draftName"
+              class="profile-avatar__img"
+            />
+            <span v-else>{{ draftInitial }}</span>
+          </q-avatar>
+          <div class="row q-gutter-x-sm q-mt-sm">
+            <q-btn
+              flat
+              dense
+              rounded
+              no-caps
+              icon="photo_camera"
+              color="accent"
+              :label="t('profile.changePhoto')"
+              @click="triggerPhotoPick"
+            />
+            <q-btn
+              v-if="draftAvatar"
+              flat
+              dense
+              rounded
+              no-caps
+              icon="delete_outline"
+              color="negative"
+              :label="t('profile.removePhoto')"
+              @click="removeDraftAvatar"
+            />
+          </div>
+          <div class="text-caption text-muted text-center q-mt-xs">
+            {{ t('profile.photoHint') }}
+          </div>
+        </q-card-section>
+
+        <q-card-section class="q-pt-sm">
+          <q-input
+            v-model="draftName"
+            outlined
+            rounded
+            dense
+            maxlength="40"
+            :label="t('profile.userName')"
+            @keyup.enter="saveProfile"
+          />
+        </q-card-section>
+
+        <q-card-actions align="right" class="q-px-md q-pb-md">
+          <q-btn
+            flat
+            rounded
+            no-caps
+            :label="t('profile.cancel')"
+            class="btn-ghost"
+            @click="showEditDialog = false"
+          />
+          <q-btn
+            rounded
+            no-caps
+            :loading="savingProfile"
+            :label="t('profile.save')"
+            class="btn-green"
+            @click="saveProfile"
+          />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
   </q-page>
 </template>
 
-<script setup lang="ts">
-import { computed, onMounted, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
-import { useUserStore } from 'src/stores/useUserStore';
-import { useCourseStore } from 'src/stores/useCourseStore';
-import { useAppStore } from 'src/stores/useAppStore';
-import { ACHIEVEMENTS } from 'src/services/progressService';
+<style scoped lang="scss">
+.profile-avatar-wrap {
+  position: relative;
+  display: inline-flex;
+}
 
-const userStore = useUserStore();
-const courseStore = useCourseStore();
-const appStore = useAppStore();
-const { t, locale } = useI18n();
+.profile-avatar {
+  cursor: pointer;
+  overflow: hidden;
+  border: 3px solid var(--surface);
+  box-shadow: var(--shadow-sm);
 
-const langChoice = computed({
-  get: () => appStore.locale,
-  set: (v: 'uk-UA' | 'en-US') => {
-    appStore.setLocale(v);
-    locale.value = v;
-  },
-});
+  &__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 
-const formattedTime = computed(() => {
-  const m = Math.round(userStore.totalTimeSec / 60);
-  return `${m} ${t('profile.minutesShort')}`;
-});
-
-const achievementList = computed(() => {
-  const metrics: Record<string, number> = {
-    lessons: courseStore.completedLessonIds.size,
-    streak: userStore.streakDays,
-    words: userStore.totalLearnedWords,
-    xp: userStore.totalXp,
-  };
-  return ACHIEVEMENTS.map((a) => {
-    const unlockedRow = userStore.achievements[a.id];
-    const value = metrics[a.metric] ?? 0;
-    return {
-      id: a.id,
-      title: locale.value === 'uk-UA' ? a.title_uk : a.title_en,
-      icon: a.icon,
-      target: a.target,
-      progress: Math.min(
-        a.target,
-        unlockedRow ? Math.max(unlockedRow.progress_value, value) : value,
-      ),
-      unlocked: !!unlockedRow || value >= a.target,
-    };
-  });
-});
-
-async function editName() {
-  try {
-    const { Dialog } = await import('quasar');
-    Dialog.create({
-      title: t('profile.userName'),
-      prompt: { model: userStore.userName, type: 'text' },
-      cancel: true,
-      persistent: false,
-    }).onOk(async (val: string) => {
-      await userStore.updateUserName(String(val ?? ''));
-    });
-  } catch (e) {
-    console.warn('editName:', e);
+  &__badge {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    background: var(--gold);
+    color: var(--accent-contrast);
+    border: 2px solid var(--paper);
   }
 }
 
-onMounted(async () => {
-  await Promise.all([
-    courseStore.loadCourseMap(appStore.activeLang),
-    userStore.loadUserStats(appStore.activeLang),
-  ]);
-});
+.profile-file-input {
+  display: none;
+}
 
-watch(
-  () => appStore.activeLang,
-  async (lang) => {
-    if (lang && courseStore.loadedLang !== lang) {
-      await Promise.all([courseStore.loadCourseMap(lang), userStore.loadUserStats(lang)]);
-    }
-  },
-);
-</script>
+.profile-dialog {
+  width: min(92vw, 360px);
+}
+</style>

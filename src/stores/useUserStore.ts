@@ -59,17 +59,22 @@ export const useUserStore = defineStore('user', () => {
     return out;
   });
 
+  /** Завантажити лише профіль користувача (ім'я, аватар, ціль) — швидко при запуску. */
+  async function loadProfile(langCode: string) {
+    try {
+      const prof = await getUserProfile(langCode);
+      userName.value = prof.name;
+      avatar.value = prof.avatar;
+      dailyGoalLessons.value = prof.daily_goal_lessons;
+    } catch (e) {
+      console.warn('getUserProfile:', e);
+    }
+  }
+
   async function loadUserStats(langCode: string) {
     try {
       // Профіль із БД (ім'я, аватар, ціль)
-      try {
-        const prof = await getUserProfile(langCode);
-        userName.value = prof.name;
-        avatar.value = prof.avatar;
-        dailyGoalLessons.value = prof.daily_goal_lessons;
-      } catch (e) {
-        console.warn('getUserProfile:', e);
-      }
+      await loadProfile(langCode);
       const db = await initUserDatabase();
       const rows = await db.select<any[]>(
         'SELECT activity_date, xp_earned, time_spent_sec, daily_lesson_done FROM daily_activity WHERE lang_code = ?',
@@ -157,6 +162,36 @@ export const useUserStore = defineStore('user', () => {
     }
   }
 
+  /** Зберегти аватар (data URL) у user_profile. */
+  async function updateAvatar(dataUrl: string) {
+    const lang = loadedLang.value || 'ainu';
+    avatar.value = dataUrl;
+    try {
+      await saveUserProfile(lang, { avatar: dataUrl });
+    } catch (e) {
+      console.warn('updateAvatar:', e);
+    }
+  }
+
+  /** Зберегти ім'я та аватар разом у user_profile. */
+  async function updateProfile(patch: { name?: string; avatar?: string }) {
+    const lang = loadedLang.value || 'ainu';
+    const nextPatch: { name?: string; avatar?: string } = {};
+    if (patch.name !== undefined) {
+      userName.value = patch.name.trim() || 'Learner';
+      nextPatch.name = userName.value;
+    }
+    if (patch.avatar !== undefined) {
+      avatar.value = patch.avatar;
+      nextPatch.avatar = patch.avatar;
+    }
+    try {
+      await saveUserProfile(lang, nextPatch);
+    } catch (e) {
+      console.warn('updateProfile:', e);
+    }
+  }
+
   /** Зберегти ціль (уроків на день). */
   async function updateDailyGoal(goal: number) {
     const lang = loadedLang.value || 'ainu';
@@ -184,8 +219,11 @@ export const useUserStore = defineStore('user', () => {
     xpToday,
     dailyDone,
     calendarDays,
+    loadProfile,
     loadUserStats,
     updateUserName,
+    updateAvatar,
+    updateProfile,
     updateDailyGoal,
   };
 });

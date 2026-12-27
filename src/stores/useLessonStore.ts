@@ -153,6 +153,20 @@ export const useLessonStore = defineStore('lesson', () => {
     }
   }
 
+  /**
+   * Тестовий шорткат: завершити урок без проходження вправ.
+   * Усі вправи в черзі позначаються як «правильні» (learnedTermKeys),
+   * лічильник помилок скидається → 3 зірки, як за ідеальне проходження.
+   */
+  async function finishLessonFast() {
+    mistakesCount.value = 0;
+    for (const ex of queue.value) {
+      if (ex.termKey) learnedTermKeys.value.add(ex.termKey.trim().toLowerCase());
+    }
+    // усі вправи існують — прогрес пишемо як «пройдено»
+    await finishLesson();
+  }
+
   async function finishLesson() {
     phase.value = 'summary';
     const durationSec = Math.round((Date.now() - startTime.value) / 1000);
@@ -251,6 +265,7 @@ export const useLessonStore = defineStore('lesson', () => {
     submitAnswer,
     nextStep,
     finishLesson,
+    finishLessonFast,
     reset,
   };
 });

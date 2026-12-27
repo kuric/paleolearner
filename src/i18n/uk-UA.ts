@@ -108,6 +108,9 @@ export default {
     wrongFeedback: 'Спробуйте ще раз',
     imageWordPrompt: 'Що означає це слово?',
     wordPromptAinu: 'Яке слово айну означає…',
+    climbingNext: 'Піднімаємось вище!',
+    testFinish: 'Тест: завершити урок без вправ',
+    tapToContinue: 'Натисніть, щоб перейти на мапу',
   },
   challenge: {
     title: 'Челендж',

@@ -20,6 +20,16 @@
         <div class="eyebrow">{{ phaseLabel }}</div>
       </div>
 
+      <!-- ТЕСТОВИЙ ШОРТКАТ: завершити урок без вправ (для розробки/перевірки) -->
+      <q-btn
+        class="test-skip-btn full-width q-py-xs q-mb-sm"
+        flat
+        dense
+        icon="fast_forward"
+        :label="t('lesson.testFinish')"
+        @click="testFinish"
+      />
+
       <!-- Прогрес-бар під час вправ -->
       <template v-if="lessonStore.phase === 'practice'">
         <div class="q-px-xs q-mb-sm">
@@ -106,22 +116,32 @@
           :stars="lessonStore.starsEarned"
           :xp="lessonStore.xpEarned"
           :learnedWords="lessonStore.learnedWords"
-          @done="goBack"
+          @done="goToMapWithClimb"
           @restart="restart"
         />
       </template>
     </template>
+
+    <!-- Повноекранна сцена: ведмідь крокує по стежці до наступного чекпоїнту -->
+    <BearClimbOverlay
+      v-model="showClimb"
+      :next-lesson-number="nextLessonNumber"
+      :lesson-title="nextLessonTitle"
+      @finished="goBack"
+    />
   </q-page>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useLessonStore } from 'src/stores/useLessonStore';
+import { useCourseStore } from 'src/stores/useCourseStore';
 import { useAppStore } from 'src/stores/useAppStore';
 import LessonTheoryView from 'src/components/lesson/LessonTheoryView.vue';
 import LessonSummary from 'src/components/lesson/LessonSummary.vue';
+import BearClimbOverlay from 'src/components/lesson/BearClimbOverlay.vue';
 import ExChoice from 'src/components/lesson/exercises/ExChoice.vue';
 import ExImageChoice from 'src/components/lesson/exercises/ExImageChoice.vue';
 import ExSentenceBuild from 'src/components/lesson/exercises/ExSentenceBuild.vue';
@@ -130,12 +150,51 @@ import ExOpenAnswer from 'src/components/lesson/exercises/ExOpenAnswer.vue';
 
 const route = useRoute();
 const router = useRouter();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const lessonStore = useLessonStore();
+const courseStore = useCourseStore();
 const app = useAppStore();
 
 const lang = computed(() => app.activeLang);
 const exercise = computed(() => lessonStore.currentExercise);
+
+/** Оверлей кроку ведмедя після завершення уроку. */
+const showClimb = ref(false);
+
+function loc(uk?: string | null, en?: string | null): string {
+  if (locale.value === 'uk-UA') return (uk && uk.trim()) || (en && en.trim()) || '';
+  return (en && en.trim()) || (uk && uk.trim()) || '';
+}
+
+/** Номер наступного уроку (для нового чекпоїнта на сцені). */
+const nextLessonNumber = computed(() => {
+  const current = lessonStore.lesson?.number;
+  if (current && current < courseStore.totalLessonsCount) return current + 1;
+  return current || 1;
+});
+
+/** Назва наступного уроку (або поточного, якщо це останній). */
+const nextLessonTitle = computed(() => {
+  const lessons = courseStore.lessons;
+  const next = lessons.find((l) => l.lesson_number === nextLessonNumber.value);
+  if (next) return loc(next.titleUk, next.title);
+  const cur = lessonStore.lesson;
+  return cur ? loc(cur.titleUk, cur.title) : '';
+});
+
+/** «Завершити» на підсумку → спершу показуємо сцену ведмедя, потім мапа. */
+function goToMapWithClimb() {
+  if (lessonStore.lesson) {
+    // підтягнемо свіжий стан карти (щоб наступний урок уже був розблокований)
+    void courseStore.loadCourseMap(app.activeLang);
+  }
+  showClimb.value = true;
+}
+
+/** Тестовий шорткат: завершити урок без проходження вправ. */
+function testFinish() {
+  void lessonStore.finishLessonFast();
+}
 
 const phaseLabel = computed(() => {
   if (lessonStore.phase === 'theory') return t('lesson.theory');
@@ -191,3 +250,19 @@ watch(
   },
 );
 </script>
+
+<style scoped lang="scss">
+.test-skip-btn {
+  color: var(--muted);
+  border: 1px dashed var(--line);
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  opacity: 0.85;
+}
+.test-skip-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  opacity: 1;
+}
+</style>

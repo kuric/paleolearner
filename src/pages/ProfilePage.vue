@@ -28,6 +28,13 @@ const langChoice = computed({
   },
 });
 
+const themeChoice = computed({
+  get: () => appStore.theme,
+  set: (v: 'light' | 'dark') => {
+    appStore.setTheme(v);
+  },
+});
+
 const avatarInitial = computed(() => (userStore.userName || 'L').trim().charAt(0).toUpperCase());
 const draftInitial = computed(() => (draftName.value || 'L').trim().charAt(0).toUpperCase());
 
@@ -239,7 +246,7 @@ watch(
     </div>
 
     <!-- Загальні XP -->
-    <div class="glass-card q-pa-md q-mb-md row items-center q-gutter-x-md">
+    <div class="glass-card q-pa-md q-mb-md">
       <q-icon name="military_tech" color="accent" size="42px" />
       <div>
         <div class="text-h6 text-weight-bold">
@@ -289,6 +296,20 @@ watch(
         {{ t('profile.settings') }}
       </div>
       <q-toggle v-model="appStore.sfxEnabled" :label="t('profile.sfx')" color="accent" />
+      <div class="q-mt-md">
+        <div class="text-caption text-muted q-mb-xs">{{ t('profile.theme') }}</div>
+        <q-toggle
+          v-model="themeChoice"
+          true-value="dark"
+          false-value="light"
+          checked-icon="dark_mode"
+          unchecked-icon="light_mode"
+          color="accent"
+          keep-color
+          size="lg"
+          :aria-label="themeChoice === 'dark' ? t('profile.themeDark') : t('profile.themeLight')"
+        />
+      </div>
     </div>
 
     <!-- Діалог редагування профілю (ім'я + фото) -->

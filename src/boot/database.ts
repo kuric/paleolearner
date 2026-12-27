@@ -510,12 +510,12 @@ export async function getLanguageDb(langCode: string): Promise<DbLike> {
     // Вбудована база (ainu.sqlite) копіюється з ресурсів при першому запуску.
     if (langCode === 'ainu') {
       try {
-        const resourceDir = await (await import('@tauri-apps/api/path')).resourceDir();
-        const src = await join(resourceDir, 'ainu.sqlite');
-        if (await fs.exists(src)) {
-          if (!(await fs.exists(packDir))) await fs.mkdir(packDir, { recursive: true });
-          await fs.copyFile(src, dbPath);
-        }
+        const { BaseDirectory } = await import('@tauri-apps/api/path');
+        const data = await fs.readFile('ainu.sqlite', { baseDir: BaseDirectory.Resource });
+        if (!(await fs.exists(packDir))) await fs.mkdir(packDir, { recursive: true });
+        // readFile/writeFile працює на Android (асети APK через BaseDirectory.Resource);
+        // copyFile з повними шляхами може не працювати, бо асети APK — лише для читання.
+        await fs.writeFile(dbPath, data);
       } catch (e) {
         console.warn('Не вдалося скопіювати вбудовану базу ainu.sqlite:', e);
       }

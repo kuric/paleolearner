@@ -18,6 +18,12 @@ const showMain = ref(false);
 
 const localeShort = computed(() => (appStore.locale === 'uk-UA' ? 'UA' : 'EN'));
 
+const themeIcon = computed(() => (appStore.theme === 'light' ? 'brightness_7' : 'brightness_2'));
+
+const themeLabel = computed(() =>
+  appStore.theme === 'light' ? t('profile.themeLight') : t('profile.themeDark'),
+);
+
 const navItems = [
   { name: 'home', to: '/', icon: 'explore', label: 'nav.home' },
   { name: 'map', to: '/map', icon: 'school', label: 'nav.map' },
@@ -50,6 +56,7 @@ function handleGreetingFinished() {
 
 onMounted(async () => {
   appStore.loadLocale();
+  await appStore.loadTheme();
   locale.value = appStore.locale;
   const lang = await getActiveLangCode();
   appStore.setActiveLang(lang);
@@ -70,7 +77,7 @@ onMounted(async () => {
 </script>
 
 <template>
-    <q-layout v-if="showMain" view="hHh lpR fFf" class="main-bg">
+  <q-layout v-if="showMain" view="hHh lpR fFf" class="main-bg">
     <!-- Верхній статус-бар: мова UI · стрік · XP -->
     <q-header class="app-header">
       <div class="top-bar">
@@ -84,6 +91,7 @@ onMounted(async () => {
         >
           <span class="pill__lang">{{ localeShort }}</span>
         </q-btn>
+
         <div class="top-bar__stats">
           <div class="pill pill--gold">
             <q-icon name="local_fire_department" size="16px" />
@@ -100,11 +108,12 @@ onMounted(async () => {
           flat
           dense
           class="pill pill--icon"
-          icon="inventory_2"
-          size="13px"
-          aria-label="packs"
-          @click="$router.push('/packs')"
-        />
+          :aria-label="t('profile.theme')"
+          :icon="appStore.theme === 'dark' ? 'dark_mode' : 'light_mode'"
+          @click="appStore.setTheme(appStore.theme === 'light' ? 'dark' : 'light')"
+        >
+          <q-tooltip>{{ themeLabel }}</q-tooltip>
+        </q-btn>
       </div>
     </q-header>
 
@@ -129,17 +138,17 @@ onMounted(async () => {
     </q-footer>
   </q-layout>
 
-    <!-- Повноекранне привітання при відкритті застосунку (1 раз за сесію) -->
-    <Teleport to="body">
-      <Transition name="fade-overlay">
-        <BearGreeting
-          v-if="showGreeting"
-          fullscreen
-          :user-name="userStore.userName"
-          @finished="handleGreetingFinished"
-        />
-      </Transition>
-    </Teleport>
+  <!-- Повноекранне привітання при відкритті застосунку (1 раз за сесію) -->
+  <Teleport to="body">
+    <Transition name="fade-overlay">
+      <BearGreeting
+        v-if="showGreeting"
+        fullscreen
+        :user-name="userStore.userName"
+        @finished="handleGreetingFinished"
+      />
+    </Transition>
+  </Teleport>
 </template>
 
 <style scoped lang="scss">

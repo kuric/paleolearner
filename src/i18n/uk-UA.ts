@@ -202,6 +202,9 @@ export default {
     sfx: 'Звукові ефекти',
     minutesShort: 'хв',
     days: 'днів',
+    theme: 'Тема оформлення',
+    themeLight: 'Світла',
+    themeDark: 'Темна',
   },
   packs: {
     title: 'Мовні пакети',

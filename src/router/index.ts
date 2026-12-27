@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router';
+import { createRouter, createWebHashHistory } from 'vue-router';
 import HomePage from 'src/pages/HomePage.vue';
 import MapPage from 'src/pages/MapPage.vue';
 import ReviewPage from 'src/pages/ReviewPage.vue';
@@ -20,6 +20,6 @@ const routes = [
   { path: '/:catchAll(.*)*', redirect: '/' },
 ];
 
-export const router = createRouter({ history: createWebHistory(), routes });
+export const router = createRouter({ history: createWebHashHistory(), routes });
 
 export default router;

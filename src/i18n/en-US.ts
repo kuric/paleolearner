@@ -202,6 +202,9 @@ export default {
     sfx: 'Sound effects',
     minutesShort: 'min',
     days: 'days',
+    theme: 'Theme',
+    themeLight: 'Light',
+    themeDark: 'Dark',
   },
   packs: {
     title: 'Language packs',

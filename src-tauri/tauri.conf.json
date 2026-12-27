@@ -16,7 +16,7 @@
         "height": 800
       }
     ],
-        "security": {
+    "security": {
       "csp": null,
       "assetProtocol": {
         "enable": true,
@@ -26,8 +26,17 @@
         ]
       }
     }
-
   },
+  "permissions": [
+    {
+      "identifier": "fs:scope",
+      "allow": [
+        { "path": "$RESOURCE/ainu.sqlite" },
+        { "path": "$APPDATA/packs/**" },
+        { "path": "$APPDATA/user_progress.sqlite" }
+      ]
+    }
+  ],
   "bundle": {
     "resources": [
       "resources/ainu.sqlite"

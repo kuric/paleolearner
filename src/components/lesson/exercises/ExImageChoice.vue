@@ -1,6 +1,6 @@
 <template>
   <div class="exercise-shell">
-    <div class="q-pa-md q-mx-auto" style="width: 100%; max-width: 460px; flex: 1">
+    <div class="q-pa-md q-mx-auto" style="width: 100%; max-width: 460px">
       <div class="text-caption text-dim text-center q-mb-xs">
         {{ t('lesson.imageWordPrompt') }}
       </div>

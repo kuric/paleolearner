@@ -134,9 +134,7 @@
             <span v-else class="stop__num">{{ lesson.lesson_number }}</span>
           </span>
 
-          <span v-if="getLessonLabel(lesson)" class="stop__label">
-            {{ getLessonLabel(lesson) }}
-          </span>
+          <span class="stop__label">{{ getLessonLabel(lesson) }}</span>
         </button>
 
         <!-- Ведмідь біля поточного уроку -->
@@ -214,58 +212,89 @@ const trailHeight = computed(() => {
   return TOP_PAD + (n - 1) * STEP_Y + BOTTOM_PAD;
 });
 
+/* ---------- Аналітична крива стежки (без Catmull-Rom артефактів) ---------- */
+
+// Широка хвильова доріжка, як у design/ladder.jpg:
+//  - знизу (урок 1) — широка хвиля (AMP_MAX), догори плавно звужується
+//    до AMP_MIN біля вершини (не до нуля — щоб крива лишалась плавною);
+//  - один повний виток — ~10 уроків.
+const WAVES = 3.6;
+const AMP_MIN = 26;
+const AMP_MAX = 132;
+
+/**
+ * X кривої для прогресу p: 0 — підніжжя (урок 1), 1 — вершина (урок 36).
+ * Це чиста функція — її можна семплити як завгодно щільно, тому крива
+ * будується без сплайн-перельотів (які давали петлі/злами).
+ */
+function curveX(p: number): number {
+  const t = Math.pow(p, 1.35); // плавне звуження амплітуди
+  const amplitude = AMP_MAX * (1 - t) + AMP_MIN * t;
+  // sin(πp) на краях = 0 і похідна там мала: крива плавно «лягає» на вісь
+  // біля підніжжя та на вершині — без обриву/гострого кінця.
+  const ease = Math.sin(Math.PI * p);
+  return SVG_W / 2 + Math.sin(p * Math.PI * 2 * WAVES) * amplitude * ease;
+}
+
+/** Y вузла уроку i (i=0 — низ, найбільший y; останній — вершина). */
+function nodeY(n: number, i: number): number {
+  return TOP_PAD + (n - 1 - i) * STEP_Y;
+}
+
 const trailPoints = computed<Pt[]>(() => {
   const n = orderedLessons.value.length;
   if (!n) return [];
 
   const pts: Pt[] = [];
-  const totalWaves = 4.5;
-
   for (let i = 0; i < n; i++) {
-    const progress = n === 1 ? 1 : i / (n - 1);
-    const taper = Math.pow(1 - progress, 0.32);
-    const amplitude = 115 * taper;
-    const angle = progress * Math.PI * 2 * totalWaves;
-
-    const x = SVG_W / 2 + Math.sin(angle) * amplitude;
-    const y = TOP_PAD + (n - 1 - i) * STEP_Y;
-
-    pts.push({ x, y });
+    const p = n === 1 ? 1 : i / (n - 1); // 0 = низ, 1 = верх
+    pts.push({ x: curveX(p), y: nodeY(n, i) });
   }
-
   return pts;
 });
-
 const summitPoint = computed<Pt | null>(() => {
   const pts = trailPoints.value;
   return pts.length ? pts[pts.length - 1] : null;
 });
 
-function buildSmoothPath(pts: Pt[]): string {
-  if (!pts.length) return '';
-  if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y}`;
+/**
+ * Шлях — ланцюг кубічних Безьє по аналітичній кривій (curveX(p), y(p)).
+ * До кожного вузла беремо точний дотичний вектор (похідну аналітично через
+ * скінченну різницю), тому крива рівномірно скруглена: без полігональних
+ * «сходів» від щільної полілінії та без перельотів Catmull-Rom.
+ */
+function buildTrailPath(): string {
+  const n = orderedLessons.value.length;
+  if (!n) return '';
+  const spanY = Math.max(1, (n - 1) * STEP_Y);
+  // y(p): p=0 — низ (найбільший y), p=1 — вершина (найменший y)
+  const yAt = (p: number) => TOP_PAD + (1 - p) * spanY;
+  const xAt = (p: number) => curveX(p);
 
-  let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
-  const tension = 0.35;
+  const segs = 120; // сегментів на всю висоту (≈18px по y)
+  const eps = 1e-4;
+  let d = `M ${xAt(0).toFixed(2)} ${yAt(0).toFixed(2)}`;
 
-  for (let i = 0; i < pts.length - 1; i++) {
-    const p0 = pts[i === 0 ? i : i - 1];
-    const p1 = pts[i];
-    const p2 = pts[i + 1];
-    const p3 = pts[i + 2 < pts.length ? i + 2 : i + 1];
-
-    const cp1x = p1.x + (p2.x - p0.x) * tension;
-    const cp1y = p1.y + (p2.y - p0.y) * tension;
-    const cp2x = p2.x - (p3.x - p1.x) * tension;
-    const cp2y = p2.y - (p3.y - p1.y) * tension;
-
-    d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+  for (let s = 0; s < segs; s++) {
+    const p0 = s / segs;
+    const p1 = (s + 1) / segs;
+    // Дотичні (dx/dp, dy/dp) на кінцях сегмента
+    const t0x = (xAt(Math.min(1, p0 + eps)) - xAt(Math.max(0, p0 - eps))) / (2 * eps);
+    const t0y = (yAt(Math.min(1, p0 + eps)) - yAt(Math.max(0, p0 - eps))) / (2 * eps);
+    const t1x = (xAt(Math.min(1, p1 + eps)) - xAt(Math.max(0, p1 - eps))) / (2 * eps);
+    const t1y = (yAt(Math.min(1, p1 + eps)) - yAt(Math.max(0, p1 - eps))) / (2 * eps);
+    const dp = p1 - p0;
+    // Контрольні точки: 1/3 довжини сегмента вздовж дотичної
+    const c1x = xAt(p0) + (t0x * dp) / 3;
+    const c1y = yAt(p0) + (t0y * dp) / 3;
+    const c2x = xAt(p1) - (t1x * dp) / 3;
+    const c2y = yAt(p1) - (t1y * dp) / 3;
+    d += ` C ${c1x.toFixed(2)} ${c1y.toFixed(2)}, ${c2x.toFixed(2)} ${c2y.toFixed(2)}, ${xAt(p1).toFixed(2)} ${yAt(p1).toFixed(2)}`;
   }
-
   return d;
 }
 
-const trailPath = computed(() => buildSmoothPath(trailPoints.value));
+const trailPath = computed(() => buildTrailPath());
 
 function stopStyle(idx: number): Record<string, string> {
   const pt = trailPoints.value[idx];
@@ -334,7 +363,9 @@ watch(
   position: relative;
   min-height: 100vh;
   overflow-x: hidden;
-  padding-bottom: 84px;
+  /* Нижній відступ не потрібен: q-page-container уже враховує висоту
+     фіксованого футера (74px), а зайвий padding показував чорну смугу. */
+  padding-bottom: 0;
   background-color: #141c24;
 }
 
@@ -432,7 +463,8 @@ watch(
 }
 
 .summit-beacon {
-  transform: translate(-50%, -145%);
+  /* Зірочка-світіння над вершиною: піднята на 5px вище вузла */
+  transform: translate(-50%, calc(-145% - 5px));
   z-index: 4;
   filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.95));
   animation: pulseGlow 2.2s infinite ease-in-out;
@@ -448,10 +480,16 @@ watch(
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  /* Фіксований бокс, щоб кнопка-чекпоїнт була круглою, а не овалом */
+  width: 50px;
+  height: 50px;
 
   &__circle {
+    flex: none;
     width: 42px;
     height: 42px;
+    aspect-ratio: 1 / 1;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -461,6 +499,7 @@ watch(
     color: #e4e4e7;
     font-weight: 800;
     font-size: 0.95rem;
+    line-height: 1;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
     transition: transform 0.18s ease;
   }
@@ -510,6 +549,20 @@ watch(
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    /* Назва показується лише при наведенні/фокусі, щоб не захаращувати карту */
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 50%;
+    transform: translateX(-50%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+  }
+
+  &:hover &__label,
+  &:focus-visible &__label,
+  &--current &__label {
+    opacity: 1;
   }
 }
 
@@ -528,10 +581,10 @@ watch(
 @keyframes pulseGlow {
   0%,
   100% {
-    transform: translate(-50%, -145%) scale(1);
+    transform: translate(-50%, calc(-145% - 5px)) scale(1);
   }
   50% {
-    transform: translate(-50%, -145%) scale(1.16);
+    transform: translate(-50%, calc(-145% - 5px)) scale(1.16);
   }
 }
 </style>

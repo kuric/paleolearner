@@ -19,7 +19,9 @@
     "typecheck": "vue-tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "pnpm run typecheck && pnpm run lint && pnpm run format:check"
+    "check": "pnpm run typecheck && pnpm run lint && pnpm run format:check",
+    "android:build:apk": "pnpm tauri android build --apk",
+    "android:build:apk:release": "pnpm tauri android build --apk --target aarch64"
   },
   "dependencies": {
     "@quasar/extras": "^2.1.0",

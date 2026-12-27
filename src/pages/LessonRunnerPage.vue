@@ -22,6 +22,7 @@
 
       <!-- ТЕСТОВИЙ ШОРТКАТ: завершити урок без вправ (для розробки/перевірки) -->
       <q-btn
+        v-if="false"
         class="test-skip-btn full-width q-py-xs q-mb-sm"
         flat
         dense

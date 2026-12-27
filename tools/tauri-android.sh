@@ -2,7 +2,14 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+RELEASE_DIR="$ROOT_DIR/release"
+OUTPUTS_DIR="$ROOT_DIR/src-tauri/gen/android/app/build/outputs"
 cd "$ROOT_DIR"
+
+# Read package name & version from package.json
+APP_NAME="$(node -p "require('./package.json').name")"
+APP_VERSION="$(node -p "require('./package.json').version")"
+PKG_PREFIX="${APP_NAME}-${APP_VERSION}"
 
 # Auto-detect ANDROID_HOME
 if [[ -z "${ANDROID_HOME:-}" ]]; then
@@ -65,32 +72,99 @@ require_android_init() {
   fi
 }
 
+# Strip stray leading '--' (so both `--target aarch64` and `-- --target aarch64` work with pnpm)
+strip_leading_dashdash() {
+  ARGS=("$@")
+  if [[ "${#ARGS[@]}" -gt 0 && "${ARGS[0]}" == "--" ]]; then
+    ARGS=("${ARGS[@]:1}")
+  fi
+}
+
+copy_artifacts() {
+  local mode="${1:-all}"
+  mkdir -p "$RELEASE_DIR"
+  local found=0
+
+  if [[ "$mode" == "all" || "$mode" == "apk" || "$mode" == "apk-debug" ]]; then
+    local apk_root="$OUTPUTS_DIR/apk"
+    if [[ -d "$apk_root" ]]; then
+      while IFS= read -r -d '' file; do
+        if [[ "$mode" == "apk-debug" && "$file" != *"/debug/"* ]]; then
+          continue
+        fi
+        if [[ "$mode" == "apk" && "$file" != *"/release/"* ]]; then
+          continue
+        fi
+        local base dest_name
+        base="$(basename "$file")"
+        case "$base" in
+          app-universal-release-unsigned.apk) dest_name="${PKG_PREFIX}-release-unsigned.apk" ;;
+          app-universal-release.apk) dest_name="${PKG_PREFIX}-release.apk" ;;
+          app-universal-debug.apk) dest_name="${PKG_PREFIX}-debug.apk" ;;
+          app-*) dest_name="${PKG_PREFIX}-${base#app-}" ;;
+          *) dest_name="${PKG_PREFIX}-${base}" ;;
+        esac
+        cp -f "$file" "$RELEASE_DIR/$dest_name"
+        echo "Copied APK -> release/$dest_name"
+        found=1
+      done < <(find "$apk_root" -type f -name '*.apk' -print0)
+    fi
+  fi
+
+  if [[ "$mode" == "all" || "$mode" == "aab" ]]; then
+    local aab_root="$OUTPUTS_DIR/bundle"
+    if [[ -d "$aab_root" ]]; then
+      while IFS= read -r -d '' file; do
+        local base dest_name
+        base="$(basename "$file")"
+        case "$base" in
+          app-universal-release.aab) dest_name="${PKG_PREFIX}-release.aab" ;;
+          app-*) dest_name="${PKG_PREFIX}-${base#app-}" ;;
+          *) dest_name="${PKG_PREFIX}-${base}" ;;
+        esac
+        cp -f "$file" "$RELEASE_DIR/$dest_name"
+        echo "Copied AAB -> release/$dest_name"
+        found=1
+      done < <(find "$aab_root" -type f -name '*.aab' -print0)
+    fi
+  fi
+
+  if [[ "$found" -eq 0 ]]; then
+    echo "Warning: no APK/AAB artifacts found under $OUTPUTS_DIR" >&2
+  fi
+}
+
 CMD="${1:-help}"
 shift || true
+strip_leading_dashdash "$@"
 
 case "$CMD" in
   init)
-    run_tauri android init "$@"
+    run_tauri android init "${ARGS[@]}"
     ;;
   dev)
     require_android_init
-    run_tauri android dev "$@"
+    run_tauri android dev "${ARGS[@]}"
     ;;
   build)
     require_android_init
-    run_tauri android build "$@"
+    run_tauri android build "${ARGS[@]}"
+    copy_artifacts all
     ;;
   apk)
     require_android_init
-    run_tauri android build --apk "$@"
+    run_tauri android build --apk "${ARGS[@]}"
+    copy_artifacts apk
     ;;
   apk-debug)
     require_android_init
-    run_tauri android build --debug --apk "$@"
+    run_tauri android build --debug --apk "${ARGS[@]}"
+    copy_artifacts apk-debug
     ;;
   aab)
     require_android_init
-    run_tauri android build --aab "$@"
+    run_tauri android build --aab "${ARGS[@]}"
+    copy_artifacts aab
     ;;
   sign)
     LATEST_BT="$(ls -1 "$ANDROID_HOME/build-tools" 2>/dev/null | sort -V | tail -n 1 || true)"
@@ -98,12 +172,20 @@ case "$CMD" in
       echo "Error: apksigner not found under $ANDROID_HOME/build-tools." >&2
       exit 1
     fi
-    KEYSTORE="${ANDROID_KEYSTORE:-$HOME/my-release-key.jks}"
-    INPUT_APK="${1:-src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk}"
-    OUTPUT_APK="${2:-app-release-signed.apk}"
+    KEYSTORE="${ANDROID_KEYSTORE:-$ROOT_DIR/src-tauri/keystore/release.keystore}"
+    if [[ ! -f "$KEYSTORE" && -f "$HOME/my-release-key.jks" ]]; then
+      KEYSTORE="$HOME/my-release-key.jks"
+    fi
+    DEFAULT_IN="$RELEASE_DIR/${PKG_PREFIX}-release-unsigned.apk"
+    if [[ ! -f "$DEFAULT_IN" ]]; then
+      DEFAULT_IN="$OUTPUTS_DIR/apk/universal/release/app-universal-release-unsigned.apk"
+    fi
+    INPUT_APK="${ARGS[0]:-$DEFAULT_IN}"
+    OUTPUT_APK="${ARGS[1]:-$RELEASE_DIR/${PKG_PREFIX}-release-signed.apk}"
+    mkdir -p "$(dirname "$OUTPUT_APK")"
     if [[ ! -f "$KEYSTORE" ]]; then
       echo "Error: keystore not found at '$KEYSTORE'." >&2
-      echo "Set ANDROID_KEYSTORE=/path/to/key.jks or create $HOME/my-release-key.jks." >&2
+      echo "Set ANDROID_KEYSTORE=/path/to/key.jks (default: src-tauri/keystore/release.keystore)." >&2
       exit 1
     fi
     if [[ ! -f "$INPUT_APK" ]]; then

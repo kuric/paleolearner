@@ -45,8 +45,10 @@ export async function getStoredExercises(
 export async function seedLessonExercises(langCode: string, lessonId: string): Promise<number> {
   const lesson = await getLessonContent(langCode, lessonId);
   if (!lesson) return 0;
-  const generated = generateExercises(langCode, lesson, 'uk-UA');
-  if (!generated.length) return 0;
+  const generatedEn = generateExercises(langCode, lesson, 'en-US');
+  const generatedUk = generateExercises(langCode, lesson, 'uk-UA');
+  if (!generatedUk.length) return 0;
+  const enById = new Map(generatedEn.map((ex) => [ex.id, ex]));
 
   const db = await getLanguageDb(langCode);
   try {
@@ -59,15 +61,22 @@ export async function seedLessonExercises(langCode: string, lessonId: string): P
       prompt_uk TEXT,
       payload_json TEXT NOT NULL
     )`);
-    for (let i = 0; i < generated.length; i++) {
-      const ex = generated[i];
+    for (let i = 0; i < generatedUk.length; i++) {
+      const ex = generatedUk[i];
+      const exEn = enById.get(ex.id) || ex;
       const payload = JSON.stringify({
-        prompt: ex.prompt,
-        options: ex.options || [],
-        correct: ex.correct ?? null,
-        hint: ex.hint || null,
-        explanation: ex.explanation || null,
-        answer: ex.answer || null,
+        prompt: exEn.prompt,
+        promptUk: ex.prompt,
+        options: exEn.options || [],
+        optionsUk: ex.options || [],
+        correct: exEn.correct ?? null,
+        correctUk: ex.correct ?? null,
+        hint: exEn.hint || null,
+        hintUk: ex.hint || null,
+        explanation: exEn.explanation || null,
+        explanationUk: ex.explanation || null,
+        answer: exEn.answer || null,
+        answerUk: ex.answer || null,
         termKey: ex.termKey || null,
         cards: ex.cards || null,
         correctKey: ex.correctKey || null,
@@ -82,10 +91,10 @@ export async function seedLessonExercises(langCode: string, lessonId: string): P
            prompt = excluded.prompt,
            prompt_uk = excluded.prompt_uk,
            payload_json = excluded.payload_json`,
-        [ex.id, lessonId, i + 1, ex.type, ex.prompt, ex.prompt, payload],
+        [ex.id, lessonId, i + 1, ex.type, exEn.prompt, ex.prompt, payload],
       );
     }
-    return generated.length;
+    return generatedUk.length;
   } catch (e) {
     console.warn('seedLessonExercises:', e);
     return 0;

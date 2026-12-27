@@ -192,6 +192,72 @@ export function generateExercises(
   return out;
 }
 
+/**
+ * Оновлює тексти вже згенерованої черги вправ під нову локаль,
+ * зберігаючи порядок вправ та порядок варіантів відповідей.
+ */
+export function relocalizeExercises(
+  queue: GeneratedExercise[],
+  lesson: LessonContent,
+  nextLocale: string,
+  prevLocale: string,
+): GeneratedExercise[] {
+  const vocab = lesson.vocabulary || [];
+  const meaningToVocab = new Map<string, LessonVocabularyItem>();
+  for (const v of vocab) {
+    const prevM = vocabMeaning(v, prevLocale);
+    if (prevM) meaningToVocab.set(prevM, v);
+  }
+  const mapMeaning = (text: string): string => {
+    const v = meaningToVocab.get(text);
+    return v ? vocabMeaning(v, nextLocale) : text;
+  };
+
+  return queue.map((ex) => {
+    if (ex.type === 'translate_choice') {
+      const nextCorrect =
+        typeof ex.correct === 'string'
+          ? ex.vocab
+            ? vocabMeaning(ex.vocab, nextLocale)
+            : mapMeaning(ex.correct)
+          : ex.correct;
+      return {
+        ...ex,
+        correct: nextCorrect,
+        options: ex.options?.map(mapMeaning),
+      };
+    }
+    if (ex.type === 'ainu_choice') {
+      return {
+        ...ex,
+        prompt: ex.vocab ? vocabMeaning(ex.vocab, nextLocale) : mapMeaning(ex.prompt),
+      };
+    }
+    if (ex.type === 'image_choice' && ex.cards) {
+      return {
+        ...ex,
+        cards: ex.cards.map((c) => {
+          const v = vocab.find((x) => x.ainu.trim().toLowerCase() === c.key);
+          return { ...c, translation: v ? vocabMeaning(v, nextLocale) : c.translation };
+        }),
+      };
+    }
+    if (ex.type === 'open' && ex.id.startsWith('open-')) {
+      const idx = Number(ex.id.slice(5));
+      const src = lesson.exercises?.[idx];
+      if (!src) return ex;
+      return {
+        ...ex,
+        prompt: pickText(nextLocale, src.promptUk, src.prompt),
+        answer: pickText(nextLocale, src.answerUk, src.answer),
+        hint: pickText(nextLocale, src.hintUk, src.hint),
+        explanation: pickText(nextLocale, src.explanationUk, src.explanation),
+      };
+    }
+    return ex;
+  });
+}
+
 /** Чи є слово з речення перекладом прикладу (helper для юніт-тестів / майбутніх вправ). */
 export function normalize(s: string): string {
   return s.trim().toLowerCase().normalize('NFC');

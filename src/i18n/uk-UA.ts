@@ -32,6 +32,7 @@ export default {
     correct: 'Правильно!',
     wrong: 'Неправильно',
     listen: 'Прослухати',
+    tapToContinue: 'Натисніть, щоб продовжити',
   },
   home: {
     title: 'Вивчення',

@@ -32,6 +32,7 @@ export default {
     correct: 'Correct!',
     wrong: 'Not quite',
     listen: 'Listen',
+    tapToContinue: 'Tap to continue',
   },
   home: {
     title: 'Learn',

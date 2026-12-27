@@ -1,9 +1,10 @@
 import { defineStore } from 'pinia';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { initUserDatabase } from 'src/boot/database';
 import { getLessonContent, getLexicon } from 'src/services/CourseDatabaseService';
 import {
   generateExercises,
+  relocalizeExercises,
   vocabMeaning,
   type GeneratedExercise,
 } from 'src/services/ExerciseGenerator';
@@ -238,6 +239,14 @@ export const useLessonStore = defineStore('lesson', () => {
     mistakesCount.value = 0;
     learnedTermKeys.value.clear();
   }
+
+  watch(
+    () => app.locale,
+    (nextLocale, prevLocale) => {
+      if (!lesson.value || !queue.value.length || !prevLocale || nextLocale === prevLocale) return;
+      queue.value = relocalizeExercises(queue.value, lesson.value, nextLocale, prevLocale);
+    },
+  );
 
   return {
     activeLang,

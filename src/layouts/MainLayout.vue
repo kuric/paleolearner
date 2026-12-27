@@ -1,60 +1,8 @@
-<template>
-  <q-layout view="hHh lpR fFf" class="main-bg">
-    <!-- Верхній статус-бар: мова UI · стрік · XP -->
-    <q-header class="app-header">
-      <div class="top-bar">
-        <q-btn round flat class="pill" :aria-label="t('profile.language')" @click="toggleLang">
-          <span class="text-weight-bold" style="font-size: 13px">{{ localeShort }}</span>
-        </q-btn>
-
-        <div class="row items-center q-gutter-x-sm">
-          <div class="pill pill--gold">
-            <q-icon name="local_fire_department" size="18px" />
-            <span>{{ userStore.streakDays }} {{ t('common.days') }}</span>
-          </div>
-          <div class="pill">
-            <q-icon name="bolt" size="18px" color="accent" />
-            <span>{{ userStore.totalXp }} XP</span>
-          </div>
-        </div>
-
-        <q-btn
-          round
-          flat
-          class="pill"
-          icon="inventory_2"
-          aria-label="packs"
-          @click="$router.push('/packs')"
-        />
-      </div>
-    </q-header>
-
-    <q-page-container>
-      <router-view />
-    </q-page-container>
-
-    <!-- Нижня навігація: 6 вкладок, центральна кнопка — челендж -->
-    <q-footer class="app-footer no-shadow">
-      <nav class="bottom-nav">
-        <router-link
-          v-for="item in navItems"
-          :key="item.name"
-          :to="item.to"
-          class="bottom-nav__item"
-          :class="{ 'is-active': activeTab === item.name }"
-        >
-          <q-icon :name="item.icon" />
-          <span>{{ t(item.label) }}</span>
-        </router-link>
-      </nav>
-    </q-footer>
-  </q-layout>
-</template>
-
 <script setup lang="ts">
 import { computed, onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
+import BearGreeting from 'src/components/common/BearGreeting.vue';
 import { useAppStore } from 'src/stores/useAppStore';
 import { useUserStore } from 'src/stores/useUserStore';
 import { getActiveLangCode } from 'src/boot/database';
@@ -63,6 +11,8 @@ const appStore = useAppStore();
 const userStore = useUserStore();
 const { t, locale } = useI18n();
 const route = useRoute();
+
+const showGreeting = computed(() => !appStore.hasShownGreeting);
 
 const localeShort = computed(() => (appStore.locale === 'uk-UA' ? 'UA' : 'EN'));
 
@@ -91,6 +41,10 @@ function toggleLang() {
   locale.value = next;
 }
 
+function handleGreetingFinished() {
+  appStore.markGreetingShown();
+}
+
 onMounted(async () => {
   appStore.loadLocale();
   locale.value = appStore.locale;
@@ -101,3 +55,83 @@ onMounted(async () => {
   });
 });
 </script>
+
+<template>
+  <q-layout view="hHh lpR fFf" class="main-bg">
+    <!-- Верхній статус-бар: мова UI · стрік · XP -->
+    <q-header class="app-header">
+      <div class="top-bar">
+        <q-btn
+          round
+          flat
+          dense
+          class="pill pill--icon"
+          :aria-label="t('profile.language')"
+          @click="toggleLang"
+        >
+          <span class="pill__lang">{{ localeShort }}</span>
+        </q-btn>
+        <div class="top-bar__stats">
+          <div class="pill pill--gold">
+            <q-icon name="local_fire_department" size="16px" />
+            <span>{{ userStore.streakDays }} {{ t('common.days') }}</span>
+          </div>
+          <div class="pill">
+            <q-icon name="bolt" size="16px" color="accent" />
+            <span>{{ userStore.totalXp }} XP</span>
+          </div>
+        </div>
+
+        <q-btn
+          round
+          flat
+          dense
+          class="pill pill--icon"
+          icon="inventory_2"
+          size="13px"
+          aria-label="packs"
+          @click="$router.push('/packs')"
+        />
+      </div>
+    </q-header>
+
+    <q-page-container>
+      <router-view />
+    </q-page-container>
+
+    <!-- Нижня навігація: 6 вкладок, центральна кнопка — челендж -->
+    <q-footer class="app-footer no-shadow">
+      <nav class="bottom-nav">
+        <router-link
+          v-for="item in navItems"
+          :key="item.name"
+          :to="item.to"
+          class="bottom-nav__item"
+          :class="{ 'is-active': activeTab === item.name }"
+        >
+          <q-icon :name="item.icon" />
+          <span>{{ t(item.label) }}</span>
+        </router-link>
+      </nav>
+    </q-footer>
+
+    <!-- Повноекранне привітання при відкритті застосунку (1 раз за сесію) -->
+    <Teleport to="body">
+      <Transition name="fade-overlay">
+        <BearGreeting v-if="showGreeting" fullscreen @finished="handleGreetingFinished" />
+      </Transition>
+    </Teleport>
+  </q-layout>
+</template>
+
+<style scoped lang="scss">
+.fade-overlay-enter-active,
+.fade-overlay-leave-active {
+  transition: opacity 0.35s ease;
+}
+
+.fade-overlay-enter-from,
+.fade-overlay-leave-to {
+  opacity: 0;
+}
+</style>

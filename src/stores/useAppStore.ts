@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { ref } from 'vue';
+import { ref, shallowRef } from 'vue';
 
 export type UiLocale = 'uk-UA' | 'en-US';
 
@@ -25,6 +25,8 @@ export const useAppStore = defineStore('app', () => {
   const autoPlayVoice = ref(true);
   /** Активний мовний курс (код пакета: 'ainu', 'cholti', ...). */
   const activeLang = ref<string>('ainu');
+  /** Чи показувалося повноекранне привітання в поточній сесії запуску (не персиститься). */
+  const hasShownGreeting = shallowRef(false);
 
   function setLocale(l: UiLocale) {
     locale.value = l;
@@ -43,13 +45,19 @@ export const useAppStore = defineStore('app', () => {
     activeLang.value = code;
   }
 
+  function markGreetingShown() {
+    hasShownGreeting.value = true;
+  }
+
   return {
     locale,
     sfxEnabled,
     autoPlayVoice,
     activeLang,
+    hasShownGreeting,
     setLocale,
     loadLocale,
     setActiveLang,
+    markGreetingShown,
   };
 });

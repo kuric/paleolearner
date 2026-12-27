@@ -2,7 +2,7 @@
 
 Офійний список збірок та сторінка завантаження:
 
-- **Сторінка завантаження:** http://kuric.github.io/paleoquest-releases/
+- **Сторінка завантаження:** https://kuric.github.io/paleoquest-releases/
 - **GitHub Releases:** https://github.com/kuric/paleolearner/releases
 
 ## Android
@@ -12,3 +12,5 @@
 - `paleo-quest-0.0.1.apk` — APK поточного релізу
 
 Команди збірки описані в [ANDROID_BUILD.md](ANDROID_BUILD.md).
+
+Повна покрокова інструкція публікації нової версії: [PUBLISH_RELEASE.md](PUBLISH_RELEASE.md).

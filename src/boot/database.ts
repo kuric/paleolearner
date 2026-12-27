@@ -506,19 +506,28 @@ export async function getLanguageDb(langCode: string): Promise<DbLike> {
   const packDir = await join(dataDir, 'packs', langCode);
   const dbPath = await join(packDir, `${langCode}.sqlite`);
 
-  if (!(await fs.exists(dbPath))) {
-    // Вбудована база (ainu.sqlite) копіюється з ресурсів при першому запуску.
-    if (langCode === 'ainu') {
-      try {
-        const { BaseDirectory } = await import('@tauri-apps/api/path');
-        const data = await fs.readFile('ainu.sqlite', { baseDir: BaseDirectory.Resource });
-        if (!(await fs.exists(packDir))) await fs.mkdir(packDir, { recursive: true });
-        // readFile/writeFile працює на Android (асети APK через BaseDirectory.Resource);
-        // copyFile з повними шляхами може не працювати, бо асети APK — лише для читання.
-        await fs.writeFile(dbPath, data);
-      } catch (e) {
-        console.warn('Не вдалося скопіювати вбудовану базу ainu.sqlite:', e);
-      }
+  if (!(await fs.exists(packDir))) {
+    await fs.mkdir(packDir, { recursive: true });
+  }
+
+  let needsCopy = !(await fs.exists(dbPath));
+  if (!needsCopy && langCode === 'ainu') {
+    try {
+      const info = await fs.stat(dbPath);
+      if (info.size === 0) needsCopy = true;
+    } catch {
+      needsCopy = true;
+    }
+  }
+
+  if (needsCopy && langCode === 'ainu') {
+    try {
+      const res = await fetch('./ainu.sqlite');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const buf = await res.arrayBuffer();
+      await fs.writeFile(dbPath, new Uint8Array(buf));
+    } catch (e) {
+      console.warn('Не вдалося скопіювати вбудовану базу ainu.sqlite:', e);
     }
   }
 

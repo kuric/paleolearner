@@ -1,6 +1,6 @@
 {
   "name": "paleo-quest",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "private": true,
   "scripts": {
     "dev": "quasar dev",
@@ -24,7 +24,8 @@
     "format:check": "prettier --check .",
     "check": "pnpm run typecheck && pnpm run lint && pnpm run format:check",
     "android:build:apk": "bash tools/tauri-android.sh release",
-    "android:build:apk:release": "bash tools/tauri-android.sh release --target aarch64"
+    "android:build:apk:release": "bash tools/tauri-android.sh release --target aarch64",
+    "db:build": "python3 tools/build_ainu_db.py"
   },
   "dependencies": {
     "@quasar/extras": "^2.1.0",

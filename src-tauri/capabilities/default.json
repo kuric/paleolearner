@@ -13,6 +13,10 @@
     "fs:default",
     "fs:allow-app-read-recursive",
     "fs:allow-app-write-recursive",
+    "fs:allow-resource-read-recursive",
+    "fs:allow-read-file",
+    "fs:allow-write-file",
+    "fs:allow-stat",
     "fs:allow-copy-file",
     "fs:allow-mkdir",
     "fs:allow-exists",
@@ -21,11 +25,11 @@
     {
       "identifier": "fs:scope",
       "allow": [
-        { "path": "$RESOURCE/ainu.sqlite" },
         { "path": "$RESOURCE/resources/ainu.sqlite" },
-        { "path": "$APPDATA/packs/**" },
-        { "path": "$APPDATA/user_progress.sqlite" }
+        { "path": "$RESOURCE/ainu.sqlite" },
+        { "path": "$APPDATA/**" }
       ]
     }
   ]
 }
+

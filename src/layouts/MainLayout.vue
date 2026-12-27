@@ -18,8 +18,6 @@ const showMain = ref(false);
 
 const localeShort = computed(() => (appStore.locale === 'uk-UA' ? 'UA' : 'EN'));
 
-const themeIcon = computed(() => (appStore.theme === 'light' ? 'brightness_7' : 'brightness_2'));
-
 const themeLabel = computed(() =>
   appStore.theme === 'light' ? t('profile.themeLight') : t('profile.themeDark'),
 );

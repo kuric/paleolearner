@@ -107,13 +107,25 @@
       </div>
       <div class="row q-col-gutter-sm">
         <div v-for="(v, i) in lesson.vocabulary" :key="i" class="col-12 col-sm-6">
-          <div class="glass-card q-pa-sm" style="background: var(--surface-2)">
-            <div class="row items-baseline q-gutter-x-xs">
-              <span class="text-weight-bold">{{ v.ainu }}</span>
-              <span v-if="v.kana" class="text-caption text-muted">{{ v.kana }}</span>
-              <span v-if="v.pos" class="text-caption text-gold">{{ v.pos }}</span>
+          <div
+            class="glass-card q-pa-sm row items-center no-wrap"
+            style="background: var(--surface-2)"
+          >
+            <img
+              v-if="wordImage(v.ainu)"
+              :src="wordImage(v.ainu)!"
+              :alt="v.ainu"
+              loading="lazy"
+              class="theory-word-thumb q-mr-sm"
+            />
+            <div style="min-width: 0; flex: 1 1 auto">
+              <div class="row items-baseline q-gutter-x-xs">
+                <span class="text-weight-bold">{{ v.ainu }}</span>
+                <span v-if="v.kana" class="text-caption text-muted">{{ v.kana }}</span>
+                <span v-if="v.pos" class="text-caption text-gold">{{ v.pos }}</span>
+              </div>
+              <div class="text-body2">{{ loc(v.meaningUk, v.meaning) }}</div>
             </div>
-            <div class="text-body2">{{ loc(v.meaningUk, v.meaning) }}</div>
           </div>
         </div>
       </div>
@@ -139,6 +151,7 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { LessonContent, LessonSection } from 'src/types/models';
+import { imageForLemma } from 'src/components/lesson/assetRegistry';
 
 const props = defineProps<{ lesson: LessonContent | null }>();
 const { t, locale } = useI18n();
@@ -146,6 +159,10 @@ const { t, locale } = useI18n();
 function loc(uk?: string | null, en?: string | null): string {
   if (locale.value === 'uk-UA') return (uk && uk.trim()) || en || uk || '';
   return (en && en.trim()) || uk || en || '';
+}
+
+function wordImage(lemma: string): string | null {
+  return imageForLemma(lemma);
 }
 
 const objectives = computed(() => {
@@ -192,5 +209,12 @@ function rowsOf(sec: LessonSection): string[][] {
   max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+}
+.theory-word-thumb {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  object-fit: contain;
+  border-radius: 10px;
 }
 </style>

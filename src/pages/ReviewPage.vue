@@ -84,8 +84,15 @@
         <div
           v-for="term in store.filteredEntries"
           :key="term.key"
-          class="glass-card q-pa-md row items-center justify-between card-hover"
+          class="glass-card q-pa-md row items-center justify-between no-wrap card-hover"
         >
+          <img
+            v-if="wordImage(term.lemma)"
+            :src="wordImage(term.lemma)!"
+            :alt="term.lemma"
+            loading="lazy"
+            class="word-thumb q-mr-sm"
+          />
           <div class="q-pr-sm" style="min-width: 0; flex: 1 1 auto; overflow-wrap: anywhere">
             <div class="row items-baseline q-gutter-x-xs">
               <span class="text-weight-bold text-body1" style="overflow-wrap: anywhere">{{
@@ -99,7 +106,7 @@
             </div>
             <div v-if="term.gloss" class="text-caption text-gold">gloss: {{ term.gloss }}</div>
           </div>
-          <div class="row q-gutter-x-xs">
+          <div class="row no-wrap q-gutter-x-xs">
             <q-btn round flat icon="volume_up" :disable="!hasAudio" @click="playSingle(term.key)" />
             <q-btn
               round
@@ -118,15 +125,28 @@
         {{ t('review.noResults') }}
       </div>
       <div v-else class="column q-gutter-y-sm q-pb-md">
-        <div v-for="(entry, i) in filteredDictionary" :key="i" class="glass-card q-pa-md">
-          <div class="row items-baseline q-gutter-x-xs">
-            <span class="text-weight-bold">{{ entry.transliteration }}</span>
-            <span v-if="entry.grammar" class="text-caption text-gold">{{ entry.grammar }}</span>
+        <div
+          v-for="(entry, i) in filteredDictionary"
+          :key="i"
+          class="glass-card q-pa-md row items-center no-wrap"
+        >
+          <img
+            v-if="wordImage(entry.transliteration)"
+            :src="wordImage(entry.transliteration)!"
+            :alt="entry.transliteration"
+            loading="lazy"
+            class="word-thumb q-mr-sm"
+          />
+          <div style="min-width: 0; flex: 1 1 auto">
+            <div class="row items-baseline q-gutter-x-xs">
+              <span class="text-weight-bold">{{ entry.transliteration }}</span>
+              <span v-if="entry.grammar" class="text-caption text-gold">{{ entry.grammar }}</span>
+            </div>
+            <div class="text-body2 text-muted">
+              {{ loc(entry.ukrainian, entry.translation) }}
+            </div>
+            <div v-if="entry.ipa" class="text-caption text-dim">IPA: {{ entry.ipa }}</div>
           </div>
-          <div class="text-body2 text-muted">
-            {{ loc(entry.ukrainian, entry.translation) }}
-          </div>
-          <div v-if="entry.ipa" class="text-caption text-dim">IPA: {{ entry.ipa }}</div>
         </div>
       </div>
     </template>
@@ -139,6 +159,7 @@ import { useI18n } from 'vue-i18n';
 import { useLexiconStore } from 'src/stores/useLexiconStore';
 import { useAppStore } from 'src/stores/useAppStore';
 import { useMedia } from 'src/composables/useMedia';
+import { imageForLemma } from 'src/components/lesson/assetRegistry';
 
 const store = useLexiconStore();
 const app = useAppStore();
@@ -152,6 +173,10 @@ const playing = ref(false);
 function loc(uk?: string | null, en?: string | null): string {
   if (locale.value === 'uk-UA') return (uk && uk.trim()) || en || uk || '';
   return (en && en.trim()) || uk || en || '';
+}
+
+function wordImage(lemma: string): string | null {
+  return imageForLemma(lemma);
 }
 
 const filteredDictionary = computed(() => {
@@ -199,3 +224,13 @@ watch(
   },
 );
 </script>
+
+<style scoped>
+.word-thumb {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+</style>

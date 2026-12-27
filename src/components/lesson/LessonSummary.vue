@@ -28,9 +28,18 @@
         {{ t('lesson.learnedWords') }} ({{ learnedWords.length }})
       </div>
       <div v-for="(w, i) in learnedWords" :key="i" class="summary-word">
-        <div>
-          <div class="summary-word__ainu">{{ w.ainu }}</div>
-          <div v-if="w.kana" class="text-caption text-dim">{{ w.kana }}</div>
+        <div class="row items-center no-wrap" style="min-width: 0">
+          <img
+            v-if="wordImage(w.ainu)"
+            :src="wordImage(w.ainu)!"
+            :alt="w.ainu"
+            loading="lazy"
+            class="summary-word__thumb q-mr-sm"
+          />
+          <div>
+            <div class="summary-word__ainu">{{ w.ainu }}</div>
+            <div v-if="w.kana" class="text-caption text-dim">{{ w.kana }}</div>
+          </div>
         </div>
         <div class="summary-word__tr text-right" style="max-width: 55%">
           {{ w.translation }}
@@ -52,6 +61,7 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
+import { imageForLemma } from 'src/components/lesson/assetRegistry';
 
 withDefaults(
   defineProps<{
@@ -63,4 +73,18 @@ withDefaults(
 );
 defineEmits(['done', 'restart']);
 const { t } = useI18n();
+
+function wordImage(lemma: string): string | null {
+  return imageForLemma(lemma);
+}
 </script>
+
+<style scoped>
+.summary-word__thumb {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+</style>

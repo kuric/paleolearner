@@ -2,7 +2,12 @@
 // Двомовний: підказки, переклади та варіанти беруться з полів uk або en залежно від локалі UI.
 
 import type { LessonContent, LessonVocabularyItem } from 'src/types/models';
-import { IMAGE_WORDS, imageForLemma } from 'src/components/lesson/assetRegistry';
+import {
+  illustratedWordsByTier,
+  imageFileForLemma,
+  imageForLemma,
+  imageTierForLemma,
+} from 'src/components/lesson/assetRegistry';
 
 export type ExerciseType =
   'translate_choice' | 'ainu_choice' | 'image_choice' | 'fill_blank' | 'sentence_build' | 'open';
@@ -147,29 +152,69 @@ export function generateExercises(
     });
   });
 
-  // 3.5 Вправа «4 картинки» (для слів із локальними ілюстраціями)
+  // 3.5 Вправа «4 картинки» (пріоритет — AI-ілюстрації, далі SVG-емблеми з 500-слівного реєстру).
   // Відкладаємо її на початок списку, щоб вона йшла першою, як у макеті.
-  const imageWord = vocab.find((v) => imageForLemma(v.ainu));
+  const imageWord =
+    vocab.find((v) => imageTierForLemma(v.ainu) === 'ai') ||
+    vocab.find((v) => imageForLemma(v.ainu));
   if (imageWord) {
     const correctKey = imageWord.ainu.trim().toLowerCase();
-    const others = IMAGE_WORDS.filter((w) => w.key !== correctKey).slice(0, 3);
-    const cards: ImageChoiceCard[] = [
-      { key: correctKey, ainu: imageWord.ainu, translation: vocabMeaning(imageWord, locale) },
-      ...others.map((w) => {
+    const correctFile = imageFileForLemma(imageWord.ainu);
+    const tier = imageTierForLemma(imageWord.ainu) || 'svg';
+    const usedFiles = new Set<string>(correctFile ? [correctFile] : []);
+
+    // Спершу підбираємо дистрактори з лексикону поточного уроку того ж стилю,
+    // а потім доповнюємо із загального реєстру без повторів картинок.
+    const others: ImageChoiceCard[] = [];
+    const lessonDistractors = shuffle(
+      vocab.filter(
+        (x) =>
+          x.ainu.trim().toLowerCase() !== correctKey &&
+          imageTierForLemma(x.ainu) === tier &&
+          imageForLemma(x.ainu),
+      ),
+    );
+    for (const v of lessonDistractors) {
+      if (others.length >= 3) break;
+      const f = imageFileForLemma(v.ainu);
+      if (!f || usedFiles.has(f)) continue;
+      usedFiles.add(f);
+      others.push({
+        key: v.ainu.trim().toLowerCase(),
+        ainu: v.ainu,
+        translation: vocabMeaning(v, locale),
+      });
+    }
+    if (others.length < 3) {
+      const globalPool = shuffle(illustratedWordsByTier(tier));
+      for (const w of globalPool) {
+        if (others.length >= 3) break;
+        if (usedFiles.has(w.file) || w.key === correctKey) continue;
+        usedFiles.add(w.file);
         const v = vocab.find((x) => x.ainu.trim().toLowerCase() === w.key);
-        return { key: w.key, ainu: w.ainu, translation: v ? vocabMeaning(v, locale) : undefined };
-      }),
-    ];
-    out.unshift({
-      id: `image-${correctKey}`,
-      type: 'image_choice',
-      prompt: imageWord.ainu,
-      transcription: imageWord.kana,
-      cards: shuffle(cards),
-      correctKey,
-      termKey: correctKey,
-      vocab: imageWord,
-    });
+        others.push({
+          key: w.key,
+          ainu: w.ainu,
+          translation: v ? vocabMeaning(v, locale) : undefined,
+        });
+      }
+    }
+    if (others.length >= 2) {
+      const cards: ImageChoiceCard[] = [
+        { key: correctKey, ainu: imageWord.ainu, translation: vocabMeaning(imageWord, locale) },
+        ...others,
+      ];
+      out.unshift({
+        id: `image-${correctKey}`,
+        type: 'image_choice',
+        prompt: imageWord.ainu,
+        transcription: imageWord.kana,
+        cards: shuffle(cards),
+        correctKey,
+        termKey: correctKey,
+        vocab: imageWord,
+      });
+    }
   }
 
   // 4. Складання речення (якщо є приклади)

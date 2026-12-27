@@ -20,6 +20,22 @@ declare module '*.webp' {
   export default src;
 }
 
+declare module '*.svg' {
+  const src: string;
+  export default src;
+}
+
+interface ImportMeta {
+  glob<T = unknown>(
+    pattern: string | string[],
+    options?: {
+      eager?: boolean;
+      import?: string;
+      query?: string | Record<string, string | number | boolean>;
+    },
+  ): Record<string, T>;
+}
+
 declare module '*.woff2' {
   const src: string;
   export default src;

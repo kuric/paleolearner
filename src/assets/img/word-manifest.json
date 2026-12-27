@@ -1,0 +1,3032 @@
+{
+  "total": 504,
+  "primaryCount": 500,
+  "aiCount": 12,
+  "svgCount": 488,
+  "items": {
+    "aynu": {
+      "file": "words/aynu.svg",
+      "tier": "svg",
+      "ainu": "aynu",
+      "category": "person"
+    },
+    "itak": {
+      "file": "words/itak.svg",
+      "tier": "svg",
+      "ainu": "itak",
+      "category": "speech"
+    },
+    "teeta": {
+      "file": "words/teeta.svg",
+      "tier": "svg",
+      "ainu": "teeta",
+      "category": "place"
+    },
+    "teta": {
+      "file": "words/teta.svg",
+      "tier": "svg",
+      "ainu": "teta",
+      "category": "place"
+    },
+    "sap / san": {
+      "file": "words/sap_san.svg",
+      "tier": "svg",
+      "ainu": "sap / san",
+      "category": "verb"
+    },
+    "sak": {
+      "file": "words/sak.svg",
+      "tier": "svg",
+      "ainu": "sak",
+      "category": "fire"
+    },
+    "sam": {
+      "file": "words/sam.svg",
+      "tier": "svg",
+      "ainu": "sam",
+      "category": "place"
+    },
+    "cep": {
+      "file": "cep.webp",
+      "tier": "ai",
+      "ainu": "cep",
+      "category": "hero"
+    },
+    "pirka": {
+      "file": "words/pirka.svg",
+      "tier": "svg",
+      "ainu": "pirka",
+      "category": "place"
+    },
+    "apkas": {
+      "file": "words/apkas.svg",
+      "tier": "svg",
+      "ainu": "apkas",
+      "category": "verb"
+    },
+    "húre": {
+      "file": "words/hure.svg",
+      "tier": "svg",
+      "ainu": "húre",
+      "category": "place"
+    },
+    "mína": {
+      "file": "words/mina.svg",
+      "tier": "svg",
+      "ainu": "mína",
+      "category": "speech"
+    },
+    "húci": {
+      "file": "words/huci.svg",
+      "tier": "svg",
+      "ainu": "húci",
+      "category": "person"
+    },
+    "ékas": {
+      "file": "words/ekas.svg",
+      "tier": "svg",
+      "ainu": "ékas",
+      "category": "person"
+    },
+    "nítek": {
+      "file": "tree.webp",
+      "tier": "ai",
+      "ainu": "nítek",
+      "category": "hero"
+    },
+    "kaye": {
+      "file": "words/kaye.svg",
+      "tier": "svg",
+      "ainu": "kaye",
+      "category": "nature"
+    },
+    "mintar": {
+      "file": "words/mintar.svg",
+      "tier": "svg",
+      "ainu": "mintar",
+      "category": "place"
+    },
+    "nima": {
+      "file": "words/nima.svg",
+      "tier": "svg",
+      "ainu": "nima",
+      "category": "home"
+    },
+    "tokuy": {
+      "file": "words/tokuy.svg",
+      "tier": "svg",
+      "ainu": "tokuy",
+      "category": "person"
+    },
+    "pon": {
+      "file": "words/pon.svg",
+      "tier": "svg",
+      "ainu": "pon",
+      "category": "place"
+    },
+    "wen": {
+      "file": "words/wen.svg",
+      "tier": "svg",
+      "ainu": "wen",
+      "category": "place"
+    },
+    "kor": {
+      "file": "words/kor.svg",
+      "tier": "svg",
+      "ainu": "kor",
+      "category": "place"
+    },
+    "irankarapte": {
+      "file": "words/irankarapte.svg",
+      "tier": "svg",
+      "ainu": "irankarapte",
+      "category": "speech"
+    },
+    "iyayraykere": {
+      "file": "words/iyayraykere.svg",
+      "tier": "svg",
+      "ainu": "iyayraykere",
+      "category": "person"
+    },
+    "iwanke": {
+      "file": "words/iwanke.svg",
+      "tier": "svg",
+      "ainu": "iwanke",
+      "category": "place"
+    },
+    "siko": {
+      "file": "words/siko.svg",
+      "tier": "svg",
+      "ainu": "siko",
+      "category": "place"
+    },
+    "rehe": {
+      "file": "words/rehe.svg",
+      "tier": "svg",
+      "ainu": "rehe",
+      "category": "person"
+    },
+    "iisoneka": {
+      "file": "words/iisoneka.svg",
+      "tier": "svg",
+      "ainu": "iisoneka",
+      "category": "nature"
+    },
+    "apunno": {
+      "file": "words/apunno.svg",
+      "tier": "svg",
+      "ainu": "apunno",
+      "category": "verb"
+    },
+    "ne": {
+      "file": "words/ne.svg",
+      "tier": "svg",
+      "ainu": "ne",
+      "category": "place"
+    },
+    "tanpe": {
+      "file": "words/tanpe.svg",
+      "tier": "svg",
+      "ainu": "tanpe",
+      "category": "grammar"
+    },
+    "cápe": {
+      "file": "words/cape.svg",
+      "tier": "svg",
+      "ainu": "cápe",
+      "category": "animal"
+    },
+    "seta": {
+      "file": "seta.webp",
+      "tier": "ai",
+      "ainu": "seta",
+      "category": "hero"
+    },
+    "moyuk": {
+      "file": "words/moyuk.svg",
+      "tier": "svg",
+      "ainu": "moyuk",
+      "category": "animal"
+    },
+    "cikoykip": {
+      "file": "words/cikoykip.svg",
+      "tier": "svg",
+      "ainu": "cikoykip",
+      "category": "animal"
+    },
+    "nonno": {
+      "file": "nonno.webp",
+      "tier": "ai",
+      "ainu": "nonno",
+      "category": "hero"
+    },
+    "tapkar": {
+      "file": "words/tapkar.svg",
+      "tier": "svg",
+      "ainu": "tapkar",
+      "category": "place"
+    },
+    "ya / a": {
+      "file": "words/ya_a.svg",
+      "tier": "svg",
+      "ainu": "ya / a",
+      "category": "nature"
+    },
+    "e": {
+      "file": "words/e.svg",
+      "tier": "svg",
+      "ainu": "e",
+      "category": "nature"
+    },
+    "somo": {
+      "file": "words/somo.svg",
+      "tier": "svg",
+      "ainu": "somo",
+      "category": "body"
+    },
+    "na": {
+      "file": "words/na.svg",
+      "tier": "svg",
+      "ainu": "na",
+      "category": "person"
+    },
+    "wa": {
+      "file": "words/wa.svg",
+      "tier": "svg",
+      "ainu": "wa",
+      "category": "body"
+    },
+    "sonno": {
+      "file": "words/sonno.svg",
+      "tier": "svg",
+      "ainu": "sonno",
+      "category": "verb"
+    },
+    "kito": {
+      "file": "words/kito.svg",
+      "tier": "svg",
+      "ainu": "kito",
+      "category": "nature"
+    },
+    "ku= / k=": {
+      "file": "words/ku_k.svg",
+      "tier": "svg",
+      "ainu": "ku= / k=",
+      "category": "person"
+    },
+    "e=": {
+      "file": "words/e_45.svg",
+      "tier": "svg",
+      "ainu": "e=",
+      "category": "person"
+    },
+    "hosipi": {
+      "file": "words/hosipi.svg",
+      "tier": "svg",
+      "ainu": "hosipi",
+      "category": "home"
+    },
+    "ekimne": {
+      "file": "words/ekimne.svg",
+      "tier": "svg",
+      "ainu": "ekimne",
+      "category": "verb"
+    },
+    "mukkuri": {
+      "file": "words/mukkuri.svg",
+      "tier": "svg",
+      "ainu": "mukkuri",
+      "category": "nature"
+    },
+    "rette": {
+      "file": "words/rette.svg",
+      "tier": "svg",
+      "ainu": "rette",
+      "category": "home"
+    },
+    "ruyanpe / apto": {
+      "file": "words/ruyanpe_apto.svg",
+      "tier": "svg",
+      "ainu": "ruyanpe / apto",
+      "category": "water"
+    },
+    "iku": {
+      "file": "words/iku.svg",
+      "tier": "svg",
+      "ainu": "iku",
+      "category": "water"
+    },
+    "osura": {
+      "file": "words/osura.svg",
+      "tier": "svg",
+      "ainu": "osura",
+      "category": "place"
+    },
+    "isam": {
+      "file": "words/isam.svg",
+      "tier": "svg",
+      "ainu": "isam",
+      "category": "place"
+    },
+    "eraman / erampewtek": {
+      "file": "words/eraman_erampewtek.svg",
+      "tier": "svg",
+      "ainu": "eraman / erampewtek",
+      "category": "place"
+    },
+    "=as / ci=": {
+      "file": "words/as_ci.svg",
+      "tier": "svg",
+      "ainu": "=as / ci=",
+      "category": "person"
+    },
+    "=an / a=": {
+      "file": "words/an_a.svg",
+      "tier": "svg",
+      "ainu": "=an / a=",
+      "category": "person"
+    },
+    "eci=": {
+      "file": "words/eci.svg",
+      "tier": "svg",
+      "ainu": "eci=",
+      "category": "person"
+    },
+    "rimse": {
+      "file": "words/rimse.svg",
+      "tier": "svg",
+      "ainu": "rimse",
+      "category": "place"
+    },
+    "suwe": {
+      "file": "words/suwe.svg",
+      "tier": "svg",
+      "ainu": "suwe",
+      "category": "fire"
+    },
+    "sinki": {
+      "file": "words/sinki.svg",
+      "tier": "svg",
+      "ainu": "sinki",
+      "category": "time"
+    },
+    "hunara": {
+      "file": "words/hunara.svg",
+      "tier": "svg",
+      "ainu": "hunara",
+      "category": "place"
+    },
+    "kóre": {
+      "file": "words/kore.svg",
+      "tier": "svg",
+      "ainu": "kóre",
+      "category": "body"
+    },
+    "kúre": {
+      "file": "words/kure.svg",
+      "tier": "svg",
+      "ainu": "kúre",
+      "category": "water"
+    },
+    "epakasnu": {
+      "file": "words/epakasnu.svg",
+      "tier": "svg",
+      "ainu": "epakasnu",
+      "category": "place"
+    },
+    "wakka": {
+      "file": "wakka.webp",
+      "tier": "ai",
+      "ainu": "wakka",
+      "category": "hero"
+    },
+    "icen": {
+      "file": "words/icen.svg",
+      "tier": "svg",
+      "ainu": "icen",
+      "category": "food"
+    },
+    "ukuran": {
+      "file": "words/ukuran.svg",
+      "tier": "svg",
+      "ainu": "ukuran",
+      "category": "time"
+    },
+    "pirkano": {
+      "file": "words/pirkano.svg",
+      "tier": "svg",
+      "ainu": "pirkano",
+      "category": "nature"
+    },
+    "en= / un=": {
+      "file": "words/en_un.svg",
+      "tier": "svg",
+      "ainu": "en= / un=",
+      "category": "person"
+    },
+    "i=": {
+      "file": "words/i.svg",
+      "tier": "svg",
+      "ainu": "i=",
+      "category": "person"
+    },
+    "hotuypakar": {
+      "file": "words/hotuypakar.svg",
+      "tier": "svg",
+      "ainu": "hotuypakar",
+      "category": "speech"
+    },
+    "reska": {
+      "file": "words/reska.svg",
+      "tier": "svg",
+      "ainu": "reska",
+      "category": "person"
+    },
+    "nospa": {
+      "file": "words/nospa.svg",
+      "tier": "svg",
+      "ainu": "nospa",
+      "category": "verb"
+    },
+    "epunkine": {
+      "file": "words/epunkine.svg",
+      "tier": "svg",
+      "ainu": "epunkine",
+      "category": "body"
+    },
+    "apehucikamuy": {
+      "file": "words/apehucikamuy.svg",
+      "tier": "svg",
+      "ainu": "apehucikamuy",
+      "category": "animal"
+    },
+    "kuani / kani": {
+      "file": "words/kuani_kani.svg",
+      "tier": "svg",
+      "ainu": "kuani / kani",
+      "category": "person"
+    },
+    "coka / aoka": {
+      "file": "words/coka_aoka.svg",
+      "tier": "svg",
+      "ainu": "coka / aoka",
+      "category": "person"
+    },
+    "eani / ecioka": {
+      "file": "words/eani_ecioka.svg",
+      "tier": "svg",
+      "ainu": "eani / ecioka",
+      "category": "person"
+    },
+    "rewsire": {
+      "file": "words/rewsire.svg",
+      "tier": "svg",
+      "ainu": "rewsire",
+      "category": "home"
+    },
+    "hutne": {
+      "file": "words/hutne.svg",
+      "tier": "svg",
+      "ainu": "hutne",
+      "category": "place"
+    },
+    "koysoytak": {
+      "file": "words/koysoytak.svg",
+      "tier": "svg",
+      "ainu": "koysoytak",
+      "category": "speech"
+    },
+    "hem / ka": {
+      "file": "words/hem_ka.svg",
+      "tier": "svg",
+      "ainu": "hem / ka",
+      "category": "grammar"
+    },
+    "yan": {
+      "file": "words/yan.svg",
+      "tier": "svg",
+      "ainu": "yan",
+      "category": "person"
+    },
+    "iteki": {
+      "file": "words/iteki.svg",
+      "tier": "svg",
+      "ainu": "iteki",
+      "category": "body"
+    },
+    "eciki": {
+      "file": "words/eciki.svg",
+      "tier": "svg",
+      "ainu": "eciki",
+      "category": "body"
+    },
+    "ro / rok": {
+      "file": "words/ro_rok.svg",
+      "tier": "svg",
+      "ainu": "ro / rok",
+      "category": "grammar"
+    },
+    "oyra": {
+      "file": "words/oyra.svg",
+      "tier": "svg",
+      "ainu": "oyra",
+      "category": "place"
+    },
+    "sini": {
+      "file": "words/sini.svg",
+      "tier": "svg",
+      "ainu": "sini",
+      "category": "time"
+    },
+    "iyaykipte": {
+      "file": "words/iyaykipte.svg",
+      "tier": "svg",
+      "ainu": "iyaykipte",
+      "category": "place"
+    },
+    "makiri": {
+      "file": "words/makiri.svg",
+      "tier": "svg",
+      "ainu": "makiri",
+      "category": "home"
+    },
+    "ikor": {
+      "file": "words/ikor.svg",
+      "tier": "svg",
+      "ainu": "ikor",
+      "category": "food"
+    },
+    "kampisos": {
+      "file": "words/kampisos.svg",
+      "tier": "svg",
+      "ainu": "kampisos",
+      "category": "home"
+    },
+    "toankur": {
+      "file": "words/toankur.svg",
+      "tier": "svg",
+      "ainu": "toankur",
+      "category": "person"
+    },
+    "takne": {
+      "file": "words/takne.svg",
+      "tier": "svg",
+      "ainu": "takne",
+      "category": "place"
+    },
+    "tek / teke": {
+      "file": "tek.webp",
+      "tier": "ai",
+      "ainu": "tek / teke",
+      "category": "hero"
+    },
+    "sik / siki": {
+      "file": "sik.webp",
+      "tier": "ai",
+      "ainu": "sik / siki",
+      "category": "hero"
+    },
+    "sapa / sapaha": {
+      "file": "words/sapa_sapaha.svg",
+      "tier": "svg",
+      "ainu": "sapa / sapaha",
+      "category": "home"
+    },
+    "kema / kemaha": {
+      "file": "words/kema_kemaha.svg",
+      "tier": "svg",
+      "ainu": "kema / kemaha",
+      "category": "body"
+    },
+    "kisara": {
+      "file": "words/kisara.svg",
+      "tier": "svg",
+      "ainu": "kisara",
+      "category": "body"
+    },
+    "arka": {
+      "file": "words/arka.svg",
+      "tier": "svg",
+      "ainu": "arka",
+      "category": "place"
+    },
+    "tuye": {
+      "file": "words/tuye.svg",
+      "tier": "svg",
+      "ainu": "tuye",
+      "category": "home"
+    },
+    "totto / unuhu": {
+      "file": "words/totto_unuhu.svg",
+      "tier": "svg",
+      "ainu": "totto / unuhu",
+      "category": "person"
+    },
+    "ona / onaha": {
+      "file": "words/ona_onaha.svg",
+      "tier": "svg",
+      "ainu": "ona / onaha",
+      "category": "person"
+    },
+    "yupo / saha": {
+      "file": "words/yupo_saha.svg",
+      "tier": "svg",
+      "ainu": "yupo / saha",
+      "category": "person"
+    },
+    "turesi / mataki": {
+      "file": "words/turesi_mataki.svg",
+      "tier": "svg",
+      "ainu": "turesi / mataki",
+      "category": "person"
+    },
+    "ak / akihi": {
+      "file": "words/ak_akihi.svg",
+      "tier": "svg",
+      "ainu": "ak / akihi",
+      "category": "person"
+    },
+    "karku": {
+      "file": "words/karku.svg",
+      "tier": "svg",
+      "ainu": "karku",
+      "category": "person"
+    },
+    "kemeyki": {
+      "file": "words/kemeyki.svg",
+      "tier": "svg",
+      "ainu": "kemeyki",
+      "category": "place"
+    },
+    "sine / sinep / sinen": {
+      "file": "words/sine_sinep_sinen.svg",
+      "tier": "svg",
+      "ainu": "sine / sinep / sinen",
+      "category": "person"
+    },
+    "wan / wanpe": {
+      "file": "words/wan_wanpe.svg",
+      "tier": "svg",
+      "ainu": "wan / wanpe",
+      "category": "num"
+    },
+    "ikasma": {
+      "file": "words/ikasma.svg",
+      "tier": "svg",
+      "ainu": "ikasma",
+      "category": "place"
+    },
+    "hotne": {
+      "file": "words/hotne.svg",
+      "tier": "svg",
+      "ainu": "hotne",
+      "category": "num"
+    },
+    "hempak": {
+      "file": "words/hempak.svg",
+      "tier": "svg",
+      "ainu": "hempak",
+      "category": "speech"
+    },
+    "to": {
+      "file": "words/to.svg",
+      "tier": "svg",
+      "ainu": "to",
+      "category": "place"
+    },
+    "tutko / rerko": {
+      "file": "words/tutko_rerko.svg",
+      "tier": "svg",
+      "ainu": "tutko / rerko",
+      "category": "num"
+    },
+    "pa": {
+      "file": "words/pa.svg",
+      "tier": "svg",
+      "ainu": "pa",
+      "category": "time"
+    },
+    "suy / arsuy": {
+      "file": "words/suy_arsuy.svg",
+      "tier": "svg",
+      "ainu": "suy / arsuy",
+      "category": "time"
+    },
+    "rewsi": {
+      "file": "words/rewsi.svg",
+      "tier": "svg",
+      "ainu": "rewsi",
+      "category": "home"
+    },
+    "ta / un / wa": {
+      "file": "words/ta_un_wa.svg",
+      "tier": "svg",
+      "ainu": "ta / un / wa",
+      "category": "place"
+    },
+    "ene / ekota": {
+      "file": "words/ene_ekota.svg",
+      "tier": "svg",
+      "ainu": "ene / ekota",
+      "category": "place"
+    },
+    "or / oro": {
+      "file": "words/or_oro.svg",
+      "tier": "svg",
+      "ainu": "or / oro",
+      "category": "place"
+    },
+    "kotan": {
+      "file": "words/kotan.svg",
+      "tier": "svg",
+      "ainu": "kotan",
+      "category": "place"
+    },
+    "kim": {
+      "file": "words/kim.svg",
+      "tier": "svg",
+      "ainu": "kim",
+      "category": "nature"
+    },
+    "pis": {
+      "file": "words/pis.svg",
+      "tier": "svg",
+      "ainu": "pis",
+      "category": "water"
+    },
+    "ka / enka": {
+      "file": "words/ka_enka.svg",
+      "tier": "svg",
+      "ainu": "ka / enka",
+      "category": "place"
+    },
+    "corpok": {
+      "file": "words/corpok.svg",
+      "tier": "svg",
+      "ainu": "corpok",
+      "category": "place"
+    },
+    "sam / samake": {
+      "file": "words/sam_samake.svg",
+      "tier": "svg",
+      "ainu": "sam / samake",
+      "category": "place"
+    },
+    "cisekitay": {
+      "file": "words/cisekitay.svg",
+      "tier": "svg",
+      "ainu": "cisekitay",
+      "category": "place"
+    },
+    "niskur": {
+      "file": "words/niskur.svg",
+      "tier": "svg",
+      "ainu": "niskur",
+      "category": "sky"
+    },
+    "rew": {
+      "file": "words/rew.svg",
+      "tier": "svg",
+      "ainu": "rew",
+      "category": "place"
+    },
+    "etoko / kotcake": {
+      "file": "words/etoko_kotcake.svg",
+      "tier": "svg",
+      "ainu": "etoko / kotcake",
+      "category": "place"
+    },
+    "okake / osmake": {
+      "file": "words/okake_osmake.svg",
+      "tier": "svg",
+      "ainu": "okake / osmake",
+      "category": "place"
+    },
+    "kuma": {
+      "file": "words/kuma.svg",
+      "tier": "svg",
+      "ainu": "kuma",
+      "category": "home"
+    },
+    "sike": {
+      "file": "words/sike.svg",
+      "tier": "svg",
+      "ainu": "sike",
+      "category": "grammar"
+    },
+    "ama": {
+      "file": "words/ama.svg",
+      "tier": "svg",
+      "ainu": "ama",
+      "category": "place"
+    },
+    "ani": {
+      "file": "words/ani.svg",
+      "tier": "svg",
+      "ainu": "ani",
+      "category": "grammar"
+    },
+    "akkari": {
+      "file": "words/akkari.svg",
+      "tier": "svg",
+      "ainu": "akkari",
+      "category": "num"
+    },
+    "tura / turano": {
+      "file": "words/tura_turano.svg",
+      "tier": "svg",
+      "ainu": "tura / turano",
+      "category": "person"
+    },
+    "pakno": {
+      "file": "words/pakno.svg",
+      "tier": "svg",
+      "ainu": "pakno",
+      "category": "place"
+    },
+    "eramasu": {
+      "file": "words/eramasu.svg",
+      "tier": "svg",
+      "ainu": "eramasu",
+      "category": "place"
+    },
+    "marek": {
+      "file": "words/marek.svg",
+      "tier": "svg",
+      "ainu": "marek",
+      "category": "animal"
+    },
+    "an / oka": {
+      "file": "words/an_oka.svg",
+      "tier": "svg",
+      "ainu": "an / oka",
+      "category": "home"
+    },
+    "ek / arki": {
+      "file": "words/ek_arki.svg",
+      "tier": "svg",
+      "ainu": "ek / arki",
+      "category": "verb"
+    },
+    "arpa / paye": {
+      "file": "words/arpa_paye.svg",
+      "tier": "svg",
+      "ainu": "arpa / paye",
+      "category": "verb"
+    },
+    "a / rok": {
+      "file": "words/a_rok.svg",
+      "tier": "svg",
+      "ainu": "a / rok",
+      "category": "place"
+    },
+    "as / roski": {
+      "file": "words/as_roski.svg",
+      "tier": "svg",
+      "ainu": "as / roski",
+      "category": "body"
+    },
+    "utar": {
+      "file": "words/utar.svg",
+      "tier": "svg",
+      "ainu": "utar",
+      "category": "person"
+    },
+    "san / sap": {
+      "file": "words/san_sap.svg",
+      "tier": "svg",
+      "ainu": "san / sap",
+      "category": "verb"
+    },
+    "ahun / ahup": {
+      "file": "words/ahun_ahup.svg",
+      "tier": "svg",
+      "ainu": "ahun / ahup",
+      "category": "home"
+    },
+    "hosipi / hosippa": {
+      "file": "words/hosipi_hosippa.svg",
+      "tier": "svg",
+      "ainu": "hosipi / hosippa",
+      "category": "verb"
+    },
+    "rayke / ronnu": {
+      "file": "words/rayke_ronnu.svg",
+      "tier": "svg",
+      "ainu": "rayke / ronnu",
+      "category": "place"
+    },
+    "uk / uina": {
+      "file": "words/uk_uina.svg",
+      "tier": "svg",
+      "ainu": "uk / uina",
+      "category": "body"
+    },
+    "tan / ne / toan": {
+      "file": "words/tan_ne_toan.svg",
+      "tier": "svg",
+      "ainu": "tan / ne / toan",
+      "category": "grammar"
+    },
+    "pe / -p": {
+      "file": "words/pe_p.svg",
+      "tier": "svg",
+      "ainu": "pe / -p",
+      "category": "num"
+    },
+    "kur": {
+      "file": "words/kur.svg",
+      "tier": "svg",
+      "ainu": "kur",
+      "category": "person"
+    },
+    "uske": {
+      "file": "words/uske.svg",
+      "tier": "svg",
+      "ainu": "uske",
+      "category": "place"
+    },
+    "kewtumu": {
+      "file": "words/kewtumu.svg",
+      "tier": "svg",
+      "ainu": "kewtumu",
+      "category": "body"
+    },
+    "ma": {
+      "file": "words/ma.svg",
+      "tier": "svg",
+      "ainu": "ma",
+      "category": "water"
+    },
+    "ponno / poronno": {
+      "file": "words/ponno_poronno.svg",
+      "tier": "svg",
+      "ainu": "ponno / poronno",
+      "category": "adj"
+    },
+    "sino / earkinne": {
+      "file": "words/sino_earkinne.svg",
+      "tier": "svg",
+      "ainu": "sino / earkinne",
+      "category": "adj"
+    },
+    "opitta": {
+      "file": "words/opitta.svg",
+      "tier": "svg",
+      "ainu": "opitta",
+      "category": "adj"
+    },
+    "anak / anakne": {
+      "file": "words/anak_anakne.svg",
+      "tier": "svg",
+      "ainu": "anak / anakne",
+      "category": "grammar"
+    },
+    "patek": {
+      "file": "words/patek.svg",
+      "tier": "svg",
+      "ainu": "patek",
+      "category": "num"
+    },
+    "poka": {
+      "file": "words/poka.svg",
+      "tier": "svg",
+      "ainu": "poka",
+      "category": "grammar"
+    },
+    "hemanta / nep": {
+      "file": "words/hemanta_nep.svg",
+      "tier": "svg",
+      "ainu": "hemanta / nep",
+      "category": "speech"
+    },
+    "nen / hunna": {
+      "file": "words/nen_hunna.svg",
+      "tier": "svg",
+      "ainu": "nen / hunna",
+      "category": "speech"
+    },
+    "nepkusu": {
+      "file": "words/nepkusu.svg",
+      "tier": "svg",
+      "ainu": "nepkusu",
+      "category": "speech"
+    },
+    "makanak / nékon": {
+      "file": "words/makanak_nekon.svg",
+      "tier": "svg",
+      "ainu": "makanak / nékon",
+      "category": "speech"
+    },
+    "ki": {
+      "file": "words/ki.svg",
+      "tier": "svg",
+      "ainu": "ki",
+      "category": "place"
+    },
+    "ye": {
+      "file": "words/ye.svg",
+      "tier": "svg",
+      "ainu": "ye",
+      "category": "speech"
+    },
+    "hunak / ney": {
+      "file": "words/hunak_ney.svg",
+      "tier": "svg",
+      "ainu": "hunak / ney",
+      "category": "place"
+    },
+    "hempara / hempar": {
+      "file": "words/hempara_hempar.svg",
+      "tier": "svg",
+      "ainu": "hempara / hempar",
+      "category": "time"
+    },
+    "nean": {
+      "file": "words/nean.svg",
+      "tier": "svg",
+      "ainu": "nean",
+      "category": "speech"
+    },
+    "nep ka": {
+      "file": "words/nep_ka.svg",
+      "tier": "svg",
+      "ainu": "nep ka",
+      "category": "body"
+    },
+    "ney ta ka": {
+      "file": "words/ney_ta_ka.svg",
+      "tier": "svg",
+      "ainu": "ney ta ka",
+      "category": "verb"
+    },
+    "híne": {
+      "file": "words/hine.svg",
+      "tier": "svg",
+      "ainu": "híne",
+      "category": "grammar"
+    },
+    "hok": {
+      "file": "words/hok.svg",
+      "tier": "svg",
+      "ainu": "hok",
+      "category": "food"
+    },
+    "cinita": {
+      "file": "words/cinita.svg",
+      "tier": "svg",
+      "ainu": "cinita",
+      "category": "time"
+    },
+    "acapo / unarpe": {
+      "file": "words/acapo_unarpe.svg",
+      "tier": "svg",
+      "ainu": "acapo / unarpe",
+      "category": "person"
+    },
+    "kusu": {
+      "file": "words/kusu.svg",
+      "tier": "svg",
+      "ainu": "kusu",
+      "category": "place"
+    },
+    "korka": {
+      "file": "words/korka.svg",
+      "tier": "svg",
+      "ainu": "korka",
+      "category": "grammar"
+    },
+    "yakka": {
+      "file": "words/yakka.svg",
+      "tier": "svg",
+      "ainu": "yakka",
+      "category": "speech"
+    },
+    "yakun": {
+      "file": "words/yakun.svg",
+      "tier": "svg",
+      "ainu": "yakun",
+      "category": "speech"
+    },
+    "ciki": {
+      "file": "words/ciki.svg",
+      "tier": "svg",
+      "ainu": "ciki",
+      "category": "time"
+    },
+    "soyne": {
+      "file": "words/soyne.svg",
+      "tier": "svg",
+      "ainu": "soyne",
+      "category": "place"
+    },
+    "kor an / oka": {
+      "file": "words/kor_an_oka.svg",
+      "tier": "svg",
+      "ainu": "kor an / oka",
+      "category": "place"
+    },
+    "wa an / oka": {
+      "file": "words/wa_an_oka.svg",
+      "tier": "svg",
+      "ainu": "wa an / oka",
+      "category": "place"
+    },
+    "okere": {
+      "file": "words/okere.svg",
+      "tier": "svg",
+      "ainu": "okere",
+      "category": "place"
+    },
+    "nisa": {
+      "file": "words/nisa.svg",
+      "tier": "svg",
+      "ainu": "nisa",
+      "category": "verb"
+    },
+    "oasi": {
+      "file": "words/oasi.svg",
+      "tier": "svg",
+      "ainu": "oasi",
+      "category": "place"
+    },
+    "hotke": {
+      "file": "words/hotke.svg",
+      "tier": "svg",
+      "ainu": "hotke",
+      "category": "verb"
+    },
+    "rusuy": {
+      "file": "words/rusuy.svg",
+      "tier": "svg",
+      "ainu": "rusuy",
+      "category": "place"
+    },
+    "easkay / eaykap": {
+      "file": "words/easkay_eaykap.svg",
+      "tier": "svg",
+      "ainu": "easkay / eaykap",
+      "category": "verb"
+    },
+    "nankor": {
+      "file": "words/nankor.svg",
+      "tier": "svg",
+      "ainu": "nankor",
+      "category": "verb"
+    },
+    "noyne": {
+      "file": "words/noyne.svg",
+      "tier": "svg",
+      "ainu": "noyne",
+      "category": "place"
+    },
+    "amkir / erameskare": {
+      "file": "words/amkir_erameskare.svg",
+      "tier": "svg",
+      "ainu": "amkir / erameskare",
+      "category": "body"
+    },
+    "wentarap": {
+      "file": "words/wentarap.svg",
+      "tier": "svg",
+      "ainu": "wentarap",
+      "category": "time"
+    },
+    "asinuma / aoka": {
+      "file": "words/asinuma_aoka.svg",
+      "tier": "svg",
+      "ainu": "asinuma / aoka",
+      "category": "person"
+    },
+    "yaykata": {
+      "file": "words/yaykata.svg",
+      "tier": "svg",
+      "ainu": "yaykata",
+      "category": "verb"
+    },
+    "tumasnu": {
+      "file": "words/tumasnu.svg",
+      "tier": "svg",
+      "ainu": "tumasnu",
+      "category": "place"
+    },
+    "nokunneywano": {
+      "file": "words/nokunneywano.svg",
+      "tier": "svg",
+      "ainu": "nokunneywano",
+      "category": "fire"
+    },
+    "ruwe": {
+      "file": "words/ruwe.svg",
+      "tier": "svg",
+      "ainu": "ruwe",
+      "category": "home"
+    },
+    "hawe": {
+      "file": "words/hawe.svg",
+      "tier": "svg",
+      "ainu": "hawe",
+      "category": "speech"
+    },
+    "siri": {
+      "file": "words/siri.svg",
+      "tier": "svg",
+      "ainu": "siri",
+      "category": "body"
+    },
+    "humi": {
+      "file": "words/humi.svg",
+      "tier": "svg",
+      "ainu": "humi",
+      "category": "body"
+    },
+    "tapan": {
+      "file": "words/tapan.svg",
+      "tier": "svg",
+      "ainu": "tapan",
+      "category": "grammar"
+    },
+    "arikiki": {
+      "file": "words/arikiki.svg",
+      "tier": "svg",
+      "ainu": "arikiki",
+      "category": "body"
+    },
+    "sekor": {
+      "file": "words/sekor.svg",
+      "tier": "svg",
+      "ainu": "sekor",
+      "category": "grammar"
+    },
+    "yak": {
+      "file": "words/yak.svg",
+      "tier": "svg",
+      "ainu": "yak",
+      "category": "speech"
+    },
+    "kuni": {
+      "file": "words/kuni.svg",
+      "tier": "svg",
+      "ainu": "kuni",
+      "category": "grammar"
+    },
+    "ramu / yaynu": {
+      "file": "words/ramu_yaynu.svg",
+      "tier": "svg",
+      "ainu": "ramu / yaynu",
+      "category": "body"
+    },
+    "inu": {
+      "file": "words/inu.svg",
+      "tier": "svg",
+      "ainu": "inu",
+      "category": "body"
+    },
+    "amip": {
+      "file": "words/amip.svg",
+      "tier": "svg",
+      "ainu": "amip",
+      "category": "home"
+    },
+    "mici": {
+      "file": "words/mici.svg",
+      "tier": "svg",
+      "ainu": "mici",
+      "category": "person"
+    },
+    "yukar / uepeker": {
+      "file": "words/yukar_uepeker.svg",
+      "tier": "svg",
+      "ainu": "yukar / uepeker",
+      "category": "home"
+    },
+    "nispa": {
+      "file": "words/nispa.svg",
+      "tier": "svg",
+      "ainu": "nispa",
+      "category": "food"
+    },
+    "cepkoyki": {
+      "file": "words/cepkoyki.svg",
+      "tier": "svg",
+      "ainu": "cepkoyki",
+      "category": "animal"
+    },
+    "akusu": {
+      "file": "words/akusu.svg",
+      "tier": "svg",
+      "ainu": "akusu",
+      "category": "time"
+    },
+    "yay- / u-": {
+      "file": "words/yay_u.svg",
+      "tier": "svg",
+      "ainu": "yay- / u-",
+      "category": "grammar"
+    },
+    "pe": {
+      "file": "words/pe.svg",
+      "tier": "svg",
+      "ainu": "pe",
+      "category": "water"
+    },
+    "kamuy": {
+      "file": "words/kamuy.svg",
+      "tier": "svg",
+      "ainu": "kamuy",
+      "category": "animal"
+    },
+    "sa": {
+      "file": "words/sa.svg",
+      "tier": "svg",
+      "ainu": "sa",
+      "category": "person"
+    },
+    "sir": {
+      "file": "words/sir.svg",
+      "tier": "svg",
+      "ainu": "sir",
+      "category": "nature"
+    },
+    "ona": {
+      "file": "words/ona.svg",
+      "tier": "svg",
+      "ainu": "ona",
+      "category": "person"
+    },
+    "cise": {
+      "file": "cise.webp",
+      "tier": "ai",
+      "ainu": "cise",
+      "category": "hero"
+    },
+    "mat": {
+      "file": "words/mat.svg",
+      "tier": "svg",
+      "ainu": "mat",
+      "category": "person"
+    },
+    "menoko": {
+      "file": "words/menoko.svg",
+      "tier": "svg",
+      "ainu": "menoko",
+      "category": "person"
+    },
+    "huci": {
+      "file": "words/huci_228.svg",
+      "tier": "svg",
+      "ainu": "huci",
+      "category": "person"
+    },
+    "hike": {
+      "file": "words/hike.svg",
+      "tier": "svg",
+      "ainu": "hike",
+      "category": "grammar"
+    },
+    "apa": {
+      "file": "words/apa.svg",
+      "tier": "svg",
+      "ainu": "apa",
+      "category": "home"
+    },
+    "ni": {
+      "file": "tree.webp",
+      "tier": "ai",
+      "ainu": "ni",
+      "category": "hero"
+    },
+    "yaynu": {
+      "file": "words/yaynu.svg",
+      "tier": "svg",
+      "ainu": "yaynu",
+      "category": "place"
+    },
+    "sake": {
+      "file": "words/sake.svg",
+      "tier": "svg",
+      "ainu": "sake",
+      "category": "food"
+    },
+    "yuk": {
+      "file": "words/yuk.svg",
+      "tier": "svg",
+      "ainu": "yuk",
+      "category": "animal"
+    },
+    "so": {
+      "file": "words/so.svg",
+      "tier": "svg",
+      "ainu": "so",
+      "category": "home"
+    },
+    "tures": {
+      "file": "words/tures.svg",
+      "tier": "svg",
+      "ainu": "tures",
+      "category": "person"
+    },
+    "sik": {
+      "file": "sik.webp",
+      "tier": "ai",
+      "ainu": "sik",
+      "category": "hero"
+    },
+    "tek": {
+      "file": "tek.webp",
+      "tier": "ai",
+      "ainu": "tek",
+      "category": "hero"
+    },
+    "kem": {
+      "file": "words/kem.svg",
+      "tier": "svg",
+      "ainu": "kem",
+      "category": "home"
+    },
+    "hoku": {
+      "file": "words/hoku.svg",
+      "tier": "svg",
+      "ainu": "hoku",
+      "category": "person"
+    },
+    "kes": {
+      "file": "words/kes.svg",
+      "tier": "svg",
+      "ainu": "kes",
+      "category": "home"
+    },
+    "pet": {
+      "file": "words/pet.svg",
+      "tier": "svg",
+      "ainu": "pet",
+      "category": "water"
+    },
+    "inaw": {
+      "file": "words/inaw.svg",
+      "tier": "svg",
+      "ainu": "inaw",
+      "category": "animal"
+    },
+    "hekaci": {
+      "file": "words/hekaci.svg",
+      "tier": "svg",
+      "ainu": "hekaci",
+      "category": "person"
+    },
+    "kam": {
+      "file": "words/kam.svg",
+      "tier": "svg",
+      "ainu": "kam",
+      "category": "food"
+    },
+    "nay": {
+      "file": "words/nay.svg",
+      "tier": "svg",
+      "ainu": "nay",
+      "category": "water"
+    },
+    "at": {
+      "file": "words/at.svg",
+      "tier": "svg",
+      "ainu": "at",
+      "category": "home"
+    },
+    "matkaci": {
+      "file": "words/matkaci.svg",
+      "tier": "svg",
+      "ainu": "matkaci",
+      "category": "person"
+    },
+    "kewtum": {
+      "file": "words/kewtum.svg",
+      "tier": "svg",
+      "ainu": "kewtum",
+      "category": "body"
+    },
+    "ancikar": {
+      "file": "words/ancikar.svg",
+      "tier": "svg",
+      "ainu": "ancikar",
+      "category": "time"
+    },
+    "horkew": {
+      "file": "words/horkew.svg",
+      "tier": "svg",
+      "ainu": "horkew",
+      "category": "animal"
+    },
+    "sapa": {
+      "file": "words/sapa.svg",
+      "tier": "svg",
+      "ainu": "sapa",
+      "category": "home"
+    },
+    "sisam": {
+      "file": "words/sisam.svg",
+      "tier": "svg",
+      "ainu": "sisam",
+      "category": "person"
+    },
+    "upas": {
+      "file": "words/upas.svg",
+      "tier": "svg",
+      "ainu": "upas",
+      "category": "water"
+    },
+    "kera": {
+      "file": "words/kera.svg",
+      "tier": "svg",
+      "ainu": "kera",
+      "category": "food"
+    },
+    "nupuri": {
+      "file": "words/nupuri.svg",
+      "tier": "svg",
+      "ainu": "nupuri",
+      "category": "nature"
+    },
+    "sintoko": {
+      "file": "words/sintoko.svg",
+      "tier": "svg",
+      "ainu": "sintoko",
+      "category": "home"
+    },
+    "ay": {
+      "file": "words/ay.svg",
+      "tier": "svg",
+      "ainu": "ay",
+      "category": "home"
+    },
+    "rep": {
+      "file": "words/rep.svg",
+      "tier": "svg",
+      "ainu": "rep",
+      "category": "num"
+    },
+    "cikuni": {
+      "file": "words/cikuni.svg",
+      "tier": "svg",
+      "ainu": "cikuni",
+      "category": "nature"
+    },
+    "cikap": {
+      "file": "words/cikap.svg",
+      "tier": "svg",
+      "ainu": "cikap",
+      "category": "animal"
+    },
+    "atuy": {
+      "file": "words/atuy.svg",
+      "tier": "svg",
+      "ainu": "atuy",
+      "category": "water"
+    },
+    "cape": {
+      "file": "words/cape_263.svg",
+      "tier": "svg",
+      "ainu": "cape",
+      "category": "animal"
+    },
+    "hoka": {
+      "file": "words/hoka.svg",
+      "tier": "svg",
+      "ainu": "hoka",
+      "category": "home"
+    },
+    "kina": {
+      "file": "words/kina.svg",
+      "tier": "svg",
+      "ainu": "kina",
+      "category": "nature"
+    },
+    "cironnup": {
+      "file": "words/cironnup.svg",
+      "tier": "svg",
+      "ainu": "cironnup",
+      "category": "animal"
+    },
+    "etu": {
+      "file": "words/etu.svg",
+      "tier": "svg",
+      "ainu": "etu",
+      "category": "home"
+    },
+    "pone": {
+      "file": "words/pone.svg",
+      "tier": "svg",
+      "ainu": "pone",
+      "category": "home"
+    },
+    "nan": {
+      "file": "words/nan.svg",
+      "tier": "svg",
+      "ainu": "nan",
+      "category": "home"
+    },
+    "pake": {
+      "file": "words/pake.svg",
+      "tier": "svg",
+      "ainu": "pake",
+      "category": "home"
+    },
+    "pan": {
+      "file": "words/pan.svg",
+      "tier": "svg",
+      "ainu": "pan",
+      "category": "home"
+    },
+    "santek": {
+      "file": "words/santek.svg",
+      "tier": "svg",
+      "ainu": "santek",
+      "category": "home"
+    },
+    "saranip": {
+      "file": "words/saranip.svg",
+      "tier": "svg",
+      "ainu": "saranip",
+      "category": "home"
+    },
+    "cup": {
+      "file": "words/cup.svg",
+      "tier": "svg",
+      "ainu": "cup",
+      "category": "fire"
+    },
+    "kikir": {
+      "file": "words/kikir.svg",
+      "tier": "svg",
+      "ainu": "kikir",
+      "category": "home"
+    },
+    "ruyanpe": {
+      "file": "words/ruyanpe.svg",
+      "tier": "svg",
+      "ainu": "ruyanpe",
+      "category": "water"
+    },
+    "sinotca": {
+      "file": "words/sinotca.svg",
+      "tier": "svg",
+      "ainu": "sinotca",
+      "category": "speech"
+    },
+    "unarpe": {
+      "file": "words/unarpe.svg",
+      "tier": "svg",
+      "ainu": "unarpe",
+      "category": "person"
+    },
+    "isepo": {
+      "file": "words/isepo.svg",
+      "tier": "svg",
+      "ainu": "isepo",
+      "category": "animal"
+    },
+    "kap": {
+      "file": "words/kap.svg",
+      "tier": "svg",
+      "ainu": "kap",
+      "category": "home"
+    },
+    "kisar": {
+      "file": "words/kisar.svg",
+      "tier": "svg",
+      "ainu": "kisar",
+      "category": "animal"
+    },
+    "nis": {
+      "file": "words/nis.svg",
+      "tier": "svg",
+      "ainu": "nis",
+      "category": "sky"
+    },
+    "etor": {
+      "file": "words/etor.svg",
+      "tier": "svg",
+      "ainu": "etor",
+      "category": "home"
+    },
+    "iso": {
+      "file": "words/iso.svg",
+      "tier": "svg",
+      "ainu": "iso",
+      "category": "animal"
+    },
+    "kema": {
+      "file": "words/kema.svg",
+      "tier": "svg",
+      "ainu": "kema",
+      "category": "body"
+    },
+    "osoma": {
+      "file": "words/osoma.svg",
+      "tier": "svg",
+      "ainu": "osoma",
+      "category": "person"
+    },
+    "puta": {
+      "file": "words/puta.svg",
+      "tier": "svg",
+      "ainu": "puta",
+      "category": "home"
+    },
+    "rera": {
+      "file": "words/rera.svg",
+      "tier": "svg",
+      "ainu": "rera",
+      "category": "home"
+    },
+    "sinep": {
+      "file": "words/sinep.svg",
+      "tier": "svg",
+      "ainu": "sinep",
+      "category": "num"
+    },
+    "apto": {
+      "file": "words/apto.svg",
+      "tier": "svg",
+      "ainu": "apto",
+      "category": "water"
+    },
+    "asam": {
+      "file": "words/asam.svg",
+      "tier": "svg",
+      "ainu": "asam",
+      "category": "place"
+    },
+    "poru": {
+      "file": "words/poru.svg",
+      "tier": "svg",
+      "ainu": "poru",
+      "category": "nature"
+    },
+    "riki": {
+      "file": "words/riki.svg",
+      "tier": "svg",
+      "ainu": "riki",
+      "category": "home"
+    },
+    "suma": {
+      "file": "words/suma.svg",
+      "tier": "svg",
+      "ainu": "suma",
+      "category": "nature"
+    },
+    "ayay": {
+      "file": "words/ayay.svg",
+      "tier": "svg",
+      "ainu": "ayay",
+      "category": "person"
+    },
+    "cin": {
+      "file": "words/cin.svg",
+      "tier": "svg",
+      "ainu": "cin",
+      "category": "place"
+    },
+    "ham": {
+      "file": "words/ham.svg",
+      "tier": "svg",
+      "ainu": "ham",
+      "category": "nature"
+    },
+    "hapo": {
+      "file": "words/hapo.svg",
+      "tier": "svg",
+      "ainu": "hapo",
+      "category": "person"
+    },
+    "kinasut": {
+      "file": "words/kinasut.svg",
+      "tier": "svg",
+      "ainu": "kinasut",
+      "category": "home"
+    },
+    "mose": {
+      "file": "words/mose.svg",
+      "tier": "svg",
+      "ainu": "mose",
+      "category": "home"
+    },
+    "nitay": {
+      "file": "words/nitay.svg",
+      "tier": "svg",
+      "ainu": "nitay",
+      "category": "nature"
+    },
+    "otasam": {
+      "file": "words/otasam.svg",
+      "tier": "svg",
+      "ainu": "Otasam",
+      "category": "home"
+    },
+    "raka": {
+      "file": "words/raka.svg",
+      "tier": "svg",
+      "ainu": "raka",
+      "category": "home"
+    },
+    "sarak": {
+      "file": "words/sarak.svg",
+      "tier": "svg",
+      "ainu": "sarak",
+      "category": "home"
+    },
+    "umma": {
+      "file": "words/umma.svg",
+      "tier": "svg",
+      "ainu": "umma",
+      "category": "animal"
+    },
+    "an": {
+      "file": "words/an.svg",
+      "tier": "svg",
+      "ainu": "an",
+      "category": "place"
+    },
+    "re": {
+      "file": "words/re.svg",
+      "tier": "svg",
+      "ainu": "re",
+      "category": "num"
+    },
+    "poro": {
+      "file": "words/poro.svg",
+      "tier": "svg",
+      "ainu": "poro",
+      "category": "adj"
+    },
+    "nukar": {
+      "file": "words/nukar.svg",
+      "tier": "svg",
+      "ainu": "nukar",
+      "category": "body"
+    },
+    "nu": {
+      "file": "words/nu.svg",
+      "tier": "svg",
+      "ainu": "nu",
+      "category": "body"
+    },
+    "ray": {
+      "file": "words/ray.svg",
+      "tier": "svg",
+      "ainu": "ray",
+      "category": "place"
+    },
+    "sine": {
+      "file": "words/sine.svg",
+      "tier": "svg",
+      "ainu": "sine",
+      "category": "num"
+    },
+    "inkar": {
+      "file": "words/inkar.svg",
+      "tier": "svg",
+      "ainu": "inkar",
+      "category": "body"
+    },
+    "cis": {
+      "file": "words/cis.svg",
+      "tier": "svg",
+      "ainu": "cis",
+      "category": "speech"
+    },
+    "tu": {
+      "file": "words/tu.svg",
+      "tier": "svg",
+      "ainu": "tu",
+      "category": "num"
+    },
+    "ramu": {
+      "file": "words/ramu.svg",
+      "tier": "svg",
+      "ainu": "ramu",
+      "category": "place"
+    },
+    "okkayo": {
+      "file": "words/okkayo.svg",
+      "tier": "svg",
+      "ainu": "okkayo",
+      "category": "person"
+    },
+    "aykap": {
+      "file": "words/aykap.svg",
+      "tier": "svg",
+      "ainu": "aykap",
+      "category": "place"
+    },
+    "ku": {
+      "file": "words/ku.svg",
+      "tier": "svg",
+      "ainu": "ku",
+      "category": "water"
+    },
+    "retar": {
+      "file": "words/retar.svg",
+      "tier": "svg",
+      "ainu": "retar",
+      "category": "place"
+    },
+    "iwan": {
+      "file": "words/iwan.svg",
+      "tier": "svg",
+      "ainu": "iwan",
+      "category": "num"
+    },
+    "epitta": {
+      "file": "words/epitta.svg",
+      "tier": "svg",
+      "ainu": "epitta",
+      "category": "adj"
+    },
+    "ronnu": {
+      "file": "words/ronnu.svg",
+      "tier": "svg",
+      "ainu": "ronnu",
+      "category": "place"
+    },
+    "uhuy": {
+      "file": "words/uhuy.svg",
+      "tier": "svg",
+      "ainu": "uhuy",
+      "category": "fire"
+    },
+    "hure": {
+      "file": "words/hure_325.svg",
+      "tier": "svg",
+      "ainu": "hure",
+      "category": "place"
+    },
+    "eramuoka": {
+      "file": "words/eramuoka.svg",
+      "tier": "svg",
+      "ainu": "eramuoka",
+      "category": "place"
+    },
+    "ine": {
+      "file": "words/ine.svg",
+      "tier": "svg",
+      "ainu": "ine",
+      "category": "num"
+    },
+    "kot": {
+      "file": "words/kot.svg",
+      "tier": "svg",
+      "ainu": "kot",
+      "category": "nature"
+    },
+    "nerok": {
+      "file": "words/nerok.svg",
+      "tier": "svg",
+      "ainu": "nerok",
+      "category": "home"
+    },
+    "tup": {
+      "file": "words/tup.svg",
+      "tier": "svg",
+      "ainu": "tup",
+      "category": "num"
+    },
+    "ahun": {
+      "file": "words/ahun.svg",
+      "tier": "svg",
+      "ainu": "ahun",
+      "category": "home"
+    },
+    "no": {
+      "file": "words/no.svg",
+      "tier": "svg",
+      "ainu": "no",
+      "category": "body"
+    },
+    "oka": {
+      "file": "words/oka.svg",
+      "tier": "svg",
+      "ainu": "oka",
+      "category": "person"
+    },
+    "nep": {
+      "file": "words/nep.svg",
+      "tier": "svg",
+      "ainu": "nep",
+      "category": "speech"
+    },
+    "okay": {
+      "file": "words/okay.svg",
+      "tier": "svg",
+      "ainu": "okay",
+      "category": "person"
+    },
+    "asinuma": {
+      "file": "words/asinuma.svg",
+      "tier": "svg",
+      "ainu": "asinuma",
+      "category": "num"
+    },
+    "nen": {
+      "file": "words/nen.svg",
+      "tier": "svg",
+      "ainu": "nen",
+      "category": "speech"
+    },
+    "makanak": {
+      "file": "words/makanak.svg",
+      "tier": "svg",
+      "ainu": "makanak",
+      "category": "speech"
+    },
+    "hemanta": {
+      "file": "words/hemanta.svg",
+      "tier": "svg",
+      "ainu": "hemanta",
+      "category": "speech"
+    },
+    "aoka": {
+      "file": "words/aoka.svg",
+      "tier": "svg",
+      "ainu": "aoka",
+      "category": "person"
+    },
+    "eani": {
+      "file": "words/eani.svg",
+      "tier": "svg",
+      "ainu": "eani",
+      "category": "person"
+    },
+    "hunak": {
+      "file": "words/hunak.svg",
+      "tier": "svg",
+      "ainu": "hunak",
+      "category": "place"
+    },
+    "hunna": {
+      "file": "words/hunna.svg",
+      "tier": "svg",
+      "ainu": "hunna",
+      "category": "speech"
+    },
+    "ecioka": {
+      "file": "words/ecioka.svg",
+      "tier": "svg",
+      "ainu": "ecioka",
+      "category": "person"
+    },
+    "numan": {
+      "file": "words/numan.svg",
+      "tier": "svg",
+      "ainu": "numan",
+      "category": "place"
+    },
+    "kani": {
+      "file": "words/kani.svg",
+      "tier": "svg",
+      "ainu": "kani",
+      "category": "person"
+    },
+    "sinuma": {
+      "file": "words/sinuma.svg",
+      "tier": "svg",
+      "ainu": "sinuma",
+      "category": "person"
+    },
+    "ka": {
+      "file": "words/ka.svg",
+      "tier": "svg",
+      "ainu": "ka",
+      "category": "place"
+    },
+    "hine": {
+      "file": "words/hine_349.svg",
+      "tier": "svg",
+      "ainu": "hine",
+      "category": "grammar"
+    },
+    "ta": {
+      "file": "words/ta.svg",
+      "tier": "svg",
+      "ainu": "ta",
+      "category": "grammar"
+    },
+    "haw": {
+      "file": "words/haw.svg",
+      "tier": "svg",
+      "ainu": "haw",
+      "category": "speech"
+    },
+    "orano": {
+      "file": "words/orano.svg",
+      "tier": "svg",
+      "ainu": "orano",
+      "category": "grammar"
+    },
+    "or": {
+      "file": "words/or.svg",
+      "tier": "svg",
+      "ainu": "or",
+      "category": "place"
+    },
+    "ko": {
+      "file": "words/ko.svg",
+      "tier": "svg",
+      "ainu": "ko",
+      "category": "place"
+    },
+    "ora": {
+      "file": "words/ora.svg",
+      "tier": "svg",
+      "ainu": "ora",
+      "category": "grammar"
+    },
+    "ene": {
+      "file": "words/ene.svg",
+      "tier": "svg",
+      "ainu": "ene",
+      "category": "grammar"
+    },
+    "sorekusu": {
+      "file": "words/sorekusu.svg",
+      "tier": "svg",
+      "ainu": "sorekusu",
+      "category": "grammar"
+    },
+    "kar": {
+      "file": "words/kar.svg",
+      "tier": "svg",
+      "ainu": "kar",
+      "category": "body"
+    },
+    "un": {
+      "file": "words/un.svg",
+      "tier": "svg",
+      "ainu": "un",
+      "category": "grammar"
+    },
+    "arpa": {
+      "file": "words/arpa.svg",
+      "tier": "svg",
+      "ainu": "arpa",
+      "category": "verb"
+    },
+    "yup": {
+      "file": "words/yup.svg",
+      "tier": "svg",
+      "ainu": "yup",
+      "category": "grammar"
+    },
+    "tura": {
+      "file": "words/tura.svg",
+      "tier": "svg",
+      "ainu": "tura",
+      "category": "grammar"
+    },
+    "konto": {
+      "file": "words/konto.svg",
+      "tier": "svg",
+      "ainu": "konto",
+      "category": "grammar"
+    },
+    "kane": {
+      "file": "words/kane.svg",
+      "tier": "svg",
+      "ainu": "kane",
+      "category": "grammar"
+    },
+    "kus": {
+      "file": "words/kus.svg",
+      "tier": "svg",
+      "ainu": "kus",
+      "category": "grammar"
+    },
+    "nea": {
+      "file": "words/nea.svg",
+      "tier": "svg",
+      "ainu": "nea",
+      "category": "grammar"
+    },
+    "te": {
+      "file": "words/te.svg",
+      "tier": "svg",
+      "ainu": "te",
+      "category": "place"
+    },
+    "ayne": {
+      "file": "words/ayne.svg",
+      "tier": "svg",
+      "ainu": "ayne",
+      "category": "grammar"
+    },
+    "ho": {
+      "file": "words/ho.svg",
+      "tier": "svg",
+      "ainu": "ho",
+      "category": "place"
+    },
+    "ipe": {
+      "file": "words/ipe.svg",
+      "tier": "svg",
+      "ainu": "ipe",
+      "category": "food"
+    },
+    "ek": {
+      "file": "words/ek.svg",
+      "tier": "svg",
+      "ainu": "ek",
+      "category": "verb"
+    },
+    "soy": {
+      "file": "words/soy.svg",
+      "tier": "svg",
+      "ainu": "soy",
+      "category": "place"
+    },
+    "okkay": {
+      "file": "words/okkay.svg",
+      "tier": "svg",
+      "ainu": "okkay",
+      "category": "person"
+    },
+    "sorekus": {
+      "file": "words/sorekus.svg",
+      "tier": "svg",
+      "ainu": "sorekus",
+      "category": "grammar"
+    },
+    "suy": {
+      "file": "words/suy.svg",
+      "tier": "svg",
+      "ainu": "suy",
+      "category": "grammar"
+    },
+    "paye": {
+      "file": "words/paye.svg",
+      "tier": "svg",
+      "ainu": "paye",
+      "category": "verb"
+    },
+    "aw": {
+      "file": "words/aw.svg",
+      "tier": "svg",
+      "ainu": "aw",
+      "category": "grammar"
+    },
+    "pak": {
+      "file": "words/pak.svg",
+      "tier": "svg",
+      "ainu": "pak",
+      "category": "grammar"
+    },
+    "unu": {
+      "file": "words/unu.svg",
+      "tier": "svg",
+      "ainu": "unu",
+      "category": "person"
+    },
+    "suke": {
+      "file": "words/suke.svg",
+      "tier": "svg",
+      "ainu": "suke",
+      "category": "fire"
+    },
+    "tane": {
+      "file": "words/tane.svg",
+      "tier": "svg",
+      "ainu": "tane",
+      "category": "time"
+    },
+    "pun": {
+      "file": "words/pun.svg",
+      "tier": "svg",
+      "ainu": "pun",
+      "category": "place"
+    },
+    "neno": {
+      "file": "words/neno.svg",
+      "tier": "svg",
+      "ainu": "neno",
+      "category": "grammar"
+    },
+    "tap": {
+      "file": "words/tap.svg",
+      "tier": "svg",
+      "ainu": "tap",
+      "category": "grammar"
+    },
+    "as": {
+      "file": "words/as.svg",
+      "tier": "svg",
+      "ainu": "as",
+      "category": "body"
+    },
+    "hene": {
+      "file": "words/hene.svg",
+      "tier": "svg",
+      "ainu": "hene",
+      "category": "grammar"
+    },
+    "arki": {
+      "file": "words/arki.svg",
+      "tier": "svg",
+      "ainu": "arki",
+      "category": "verb"
+    },
+    "oraun": {
+      "file": "words/oraun.svg",
+      "tier": "svg",
+      "ainu": "oraun",
+      "category": "grammar"
+    },
+    "onne": {
+      "file": "words/onne.svg",
+      "tier": "svg",
+      "ainu": "onne",
+      "category": "grammar"
+    },
+    "ekas": {
+      "file": "words/ekas_390.svg",
+      "tier": "svg",
+      "ainu": "ekas",
+      "category": "person"
+    },
+    "se": {
+      "file": "words/se.svg",
+      "tier": "svg",
+      "ainu": "se",
+      "category": "grammar"
+    },
+    "orowa": {
+      "file": "words/orowa.svg",
+      "tier": "svg",
+      "ainu": "orowa",
+      "category": "grammar"
+    },
+    "katkemat": {
+      "file": "words/katkemat.svg",
+      "tier": "svg",
+      "ainu": "katkemat",
+      "category": "person"
+    },
+    "neun": {
+      "file": "words/neun.svg",
+      "tier": "svg",
+      "ainu": "neun",
+      "category": "place"
+    },
+    "siknu": {
+      "file": "words/siknu.svg",
+      "tier": "svg",
+      "ainu": "siknu",
+      "category": "grammar"
+    },
+    "sitoma": {
+      "file": "words/sitoma.svg",
+      "tier": "svg",
+      "ainu": "sitoma",
+      "category": "grammar"
+    },
+    "rapok": {
+      "file": "words/rapok.svg",
+      "tier": "svg",
+      "ainu": "rapok",
+      "category": "time"
+    },
+    "tan": {
+      "file": "words/tan.svg",
+      "tier": "svg",
+      "ainu": "tan",
+      "category": "grammar"
+    },
+    "tuy": {
+      "file": "words/tuy.svg",
+      "tier": "svg",
+      "ainu": "tuy",
+      "category": "home"
+    },
+    "uni": {
+      "file": "words/uni.svg",
+      "tier": "svg",
+      "ainu": "uni",
+      "category": "home"
+    },
+    "aca": {
+      "file": "words/aca.svg",
+      "tier": "svg",
+      "ainu": "aca",
+      "category": "person"
+    },
+    "eramiskari": {
+      "file": "words/eramiskari.svg",
+      "tier": "svg",
+      "ainu": "eramiskari",
+      "category": "grammar"
+    },
+    "ru": {
+      "file": "words/ru.svg",
+      "tier": "svg",
+      "ainu": "ru",
+      "category": "animal"
+    },
+    "iskar": {
+      "file": "words/iskar.svg",
+      "tier": "svg",
+      "ainu": "iskar",
+      "category": "grammar"
+    },
+    "us": {
+      "file": "words/us.svg",
+      "tier": "svg",
+      "ainu": "us",
+      "category": "grammar"
+    },
+    "emko": {
+      "file": "words/emko.svg",
+      "tier": "svg",
+      "ainu": "emko",
+      "category": "grammar"
+    },
+    "kas": {
+      "file": "words/kas.svg",
+      "tier": "svg",
+      "ainu": "kas",
+      "category": "place"
+    },
+    "tono": {
+      "file": "words/tono.svg",
+      "tier": "svg",
+      "ainu": "tono",
+      "category": "person"
+    },
+    "oma": {
+      "file": "words/oma.svg",
+      "tier": "svg",
+      "ainu": "oma",
+      "category": "home"
+    },
+    "etok": {
+      "file": "words/etok.svg",
+      "tier": "svg",
+      "ainu": "etok",
+      "category": "place"
+    },
+    "eun": {
+      "file": "words/eun.svg",
+      "tier": "svg",
+      "ainu": "eun",
+      "category": "verb"
+    },
+    "rura": {
+      "file": "words/rura.svg",
+      "tier": "svg",
+      "ainu": "rura",
+      "category": "body"
+    },
+    "iwak": {
+      "file": "words/iwak.svg",
+      "tier": "svg",
+      "ainu": "iwak",
+      "category": "verb"
+    },
+    "ape": {
+      "file": "ape.webp",
+      "tier": "ai",
+      "ainu": "ape",
+      "category": "hero"
+    },
+    "kopuntek": {
+      "file": "words/kopuntek.svg",
+      "tier": "svg",
+      "ainu": "kopuntek",
+      "category": "grammar"
+    },
+    "son": {
+      "file": "words/son.svg",
+      "tier": "svg",
+      "ainu": "son",
+      "category": "grammar"
+    },
+    "uk": {
+      "file": "words/uk.svg",
+      "tier": "svg",
+      "ainu": "uk",
+      "category": "body"
+    },
+    "kunak": {
+      "file": "words/kunak.svg",
+      "tier": "svg",
+      "ainu": "kunak",
+      "category": "grammar"
+    },
+    "hekote": {
+      "file": "words/hekote.svg",
+      "tier": "svg",
+      "ainu": "hekote",
+      "category": "place"
+    },
+    "ra": {
+      "file": "words/ra.svg",
+      "tier": "svg",
+      "ainu": "ra",
+      "category": "grammar"
+    },
+    "omap": {
+      "file": "words/omap.svg",
+      "tier": "svg",
+      "ainu": "omap",
+      "category": "grammar"
+    },
+    "ar": {
+      "file": "words/ar.svg",
+      "tier": "svg",
+      "ainu": "ar",
+      "category": "num"
+    },
+    "kunne": {
+      "file": "words/kunne.svg",
+      "tier": "svg",
+      "ainu": "kunne",
+      "category": "grammar"
+    },
+    "cip": {
+      "file": "words/cip.svg",
+      "tier": "svg",
+      "ainu": "cip",
+      "category": "water"
+    },
+    "hop": {
+      "file": "words/hop.svg",
+      "tier": "svg",
+      "ainu": "hop",
+      "category": "verb"
+    },
+    "yakne": {
+      "file": "words/yakne.svg",
+      "tier": "svg",
+      "ainu": "yakne",
+      "category": "time"
+    },
+    "hum": {
+      "file": "words/hum.svg",
+      "tier": "svg",
+      "ainu": "hum",
+      "category": "body"
+    },
+    "res": {
+      "file": "words/res.svg",
+      "tier": "svg",
+      "ainu": "res",
+      "category": "grammar"
+    },
+    "tak": {
+      "file": "words/tak.svg",
+      "tier": "svg",
+      "ainu": "tak",
+      "category": "grammar"
+    },
+    "usa": {
+      "file": "words/usa.svg",
+      "tier": "svg",
+      "ainu": "usa",
+      "category": "grammar"
+    },
+    "kuca": {
+      "file": "words/kuca.svg",
+      "tier": "svg",
+      "ainu": "kuca",
+      "category": "grammar"
+    },
+    "nani": {
+      "file": "words/nani.svg",
+      "tier": "svg",
+      "ainu": "nani",
+      "category": "grammar"
+    },
+    "mak": {
+      "file": "words/mak.svg",
+      "tier": "svg",
+      "ainu": "mak",
+      "category": "speech"
+    },
+    "puri": {
+      "file": "words/puri.svg",
+      "tier": "svg",
+      "ainu": "puri",
+      "category": "grammar"
+    },
+    "kat": {
+      "file": "words/kat.svg",
+      "tier": "svg",
+      "ainu": "kat",
+      "category": "grammar"
+    },
+    "koyki": {
+      "file": "words/koyki.svg",
+      "tier": "svg",
+      "ainu": "koyki",
+      "category": "grammar"
+    },
+    "onkami": {
+      "file": "words/onkami.svg",
+      "tier": "svg",
+      "ainu": "onkami",
+      "category": "grammar"
+    },
+    "terke": {
+      "file": "words/terke.svg",
+      "tier": "svg",
+      "ainu": "terke",
+      "category": "fire"
+    },
+    "usi": {
+      "file": "words/usi.svg",
+      "tier": "svg",
+      "ainu": "usi",
+      "category": "place"
+    },
+    "easir": {
+      "file": "words/easir.svg",
+      "tier": "svg",
+      "ainu": "easir",
+      "category": "grammar"
+    },
+    "erampewtek": {
+      "file": "words/erampewtek.svg",
+      "tier": "svg",
+      "ainu": "erampewtek",
+      "category": "grammar"
+    },
+    "ruska": {
+      "file": "words/ruska.svg",
+      "tier": "svg",
+      "ainu": "ruska",
+      "category": "grammar"
+    },
+    "ak": {
+      "file": "words/ak.svg",
+      "tier": "svg",
+      "ainu": "ak",
+      "category": "grammar"
+    },
+    "nuwe": {
+      "file": "words/nuwe.svg",
+      "tier": "svg",
+      "ainu": "nuwe",
+      "category": "grammar"
+    },
+    "peka": {
+      "file": "words/peka.svg",
+      "tier": "svg",
+      "ainu": "peka",
+      "category": "place"
+    },
+    "oripak": {
+      "file": "words/oripak.svg",
+      "tier": "svg",
+      "ainu": "oripak",
+      "category": "grammar"
+    },
+    "kuneywa": {
+      "file": "words/kuneywa.svg",
+      "tier": "svg",
+      "ainu": "kuneywa",
+      "category": "time"
+    },
+    "su": {
+      "file": "words/su.svg",
+      "tier": "svg",
+      "ainu": "su",
+      "category": "home"
+    },
+    "ari": {
+      "file": "words/ari.svg",
+      "tier": "svg",
+      "ainu": "ari",
+      "category": "grammar"
+    },
+    "os": {
+      "file": "words/os.svg",
+      "tier": "svg",
+      "ainu": "os",
+      "category": "place"
+    },
+    "rupne": {
+      "file": "words/rupne.svg",
+      "tier": "svg",
+      "ainu": "rupne",
+      "category": "grammar"
+    },
+    "kira": {
+      "file": "words/kira.svg",
+      "tier": "svg",
+      "ainu": "kira",
+      "category": "grammar"
+    },
+    "topattumi": {
+      "file": "words/topattumi.svg",
+      "tier": "svg",
+      "ainu": "topattumi",
+      "category": "grammar"
+    },
+    "earkinne": {
+      "file": "words/earkinne.svg",
+      "tier": "svg",
+      "ainu": "earkinne",
+      "category": "adj"
+    },
+    "hinak": {
+      "file": "words/hinak.svg",
+      "tier": "svg",
+      "ainu": "hinak",
+      "category": "place"
+    },
+    "hoski": {
+      "file": "words/hoski.svg",
+      "tier": "svg",
+      "ainu": "hoski",
+      "category": "place"
+    },
+    "nomi": {
+      "file": "words/nomi.svg",
+      "tier": "svg",
+      "ainu": "nomi",
+      "category": "grammar"
+    },
+    "hat": {
+      "file": "words/hat.svg",
+      "tier": "svg",
+      "ainu": "hat",
+      "category": "home"
+    },
+    "kari": {
+      "file": "words/kari.svg",
+      "tier": "svg",
+      "ainu": "kari",
+      "category": "grammar"
+    },
+    "puyar": {
+      "file": "words/puyar.svg",
+      "tier": "svg",
+      "ainu": "puyar",
+      "category": "home"
+    },
+    "tur": {
+      "file": "words/tur.svg",
+      "tier": "svg",
+      "ainu": "tur",
+      "category": "grammar"
+    },
+    "utur": {
+      "file": "words/utur.svg",
+      "tier": "svg",
+      "ainu": "utur",
+      "category": "grammar"
+    },
+    "ney": {
+      "file": "words/ney.svg",
+      "tier": "svg",
+      "ainu": "ney",
+      "category": "place"
+    },
+    "ikoytupa": {
+      "file": "words/ikoytupa.svg",
+      "tier": "svg",
+      "ainu": "ikoytupa",
+      "category": "grammar"
+    },
+    "pakasnu": {
+      "file": "words/pakasnu.svg",
+      "tier": "svg",
+      "ainu": "pakasnu",
+      "category": "grammar"
+    },
+    "tokap": {
+      "file": "words/tokap.svg",
+      "tier": "svg",
+      "ainu": "tokap",
+      "category": "grammar"
+    },
+    "hosip": {
+      "file": "words/hosip.svg",
+      "tier": "svg",
+      "ainu": "hosip",
+      "category": "verb"
+    },
+    "nina": {
+      "file": "words/nina.svg",
+      "tier": "svg",
+      "ainu": "nina",
+      "category": "grammar"
+    },
+    "askay": {
+      "file": "words/askay.svg",
+      "tier": "svg",
+      "ainu": "askay",
+      "category": "grammar"
+    },
+    "mun": {
+      "file": "words/mun.svg",
+      "tier": "svg",
+      "ainu": "mun",
+      "category": "grammar"
+    },
+    "pekor": {
+      "file": "words/pekor.svg",
+      "tier": "svg",
+      "ainu": "pekor",
+      "category": "grammar"
+    },
+    "toy": {
+      "file": "words/toy.svg",
+      "tier": "svg",
+      "ainu": "toy",
+      "category": "nature"
+    },
+    "pasrota": {
+      "file": "words/pasrota.svg",
+      "tier": "svg",
+      "ainu": "pasrota",
+      "category": "grammar"
+    },
+    "isoytak": {
+      "file": "words/isoytak.svg",
+      "tier": "svg",
+      "ainu": "isoytak",
+      "category": "speech"
+    },
+    "kopan": {
+      "file": "words/kopan.svg",
+      "tier": "svg",
+      "ainu": "kopan",
+      "category": "grammar"
+    },
+    "mosir": {
+      "file": "words/mosir.svg",
+      "tier": "svg",
+      "ainu": "mosir",
+      "category": "nature"
+    },
+    "nisatta": {
+      "file": "words/nisatta.svg",
+      "tier": "svg",
+      "ainu": "nisatta",
+      "category": "place"
+    },
+    "noski": {
+      "file": "words/noski.svg",
+      "tier": "svg",
+      "ainu": "noski",
+      "category": "place"
+    },
+    "tumam": {
+      "file": "words/tumam.svg",
+      "tier": "svg",
+      "ainu": "tumam",
+      "category": "grammar"
+    },
+    "yupet": {
+      "file": "words/yupet.svg",
+      "tier": "svg",
+      "ainu": "yupet",
+      "category": "grammar"
+    },
+    "asur": {
+      "file": "words/asur.svg",
+      "tier": "svg",
+      "ainu": "asur",
+      "category": "grammar"
+    },
+    "caranke": {
+      "file": "words/caranke.svg",
+      "tier": "svg",
+      "ainu": "caranke",
+      "category": "grammar"
+    },
+    "otke": {
+      "file": "words/otke.svg",
+      "tier": "svg",
+      "ainu": "otke",
+      "category": "grammar"
+    },
+    "put": {
+      "file": "words/put.svg",
+      "tier": "svg",
+      "ainu": "put",
+      "category": "grammar"
+    },
+    "sinot": {
+      "file": "words/sinot.svg",
+      "tier": "svg",
+      "ainu": "sinot",
+      "category": "grammar"
+    },
+    "sut": {
+      "file": "words/sut.svg",
+      "tier": "svg",
+      "ainu": "sut",
+      "category": "person"
+    },
+    "enune": {
+      "file": "words/enune.svg",
+      "tier": "svg",
+      "ainu": "enune",
+      "category": "grammar"
+    },
+    "hoyupu": {
+      "file": "words/hoyupu.svg",
+      "tier": "svg",
+      "ainu": "hoyupu",
+      "category": "verb"
+    },
+    "kay": {
+      "file": "words/kay.svg",
+      "tier": "svg",
+      "ainu": "kay",
+      "category": "grammar"
+    },
+    "osur": {
+      "file": "words/osur.svg",
+      "tier": "svg",
+      "ainu": "osur",
+      "category": "grammar"
+    },
+    "rerko": {
+      "file": "words/rerko.svg",
+      "tier": "svg",
+      "ainu": "rerko",
+      "category": "grammar"
+    },
+    "tunas": {
+      "file": "words/tunas.svg",
+      "tier": "svg",
+      "ainu": "tunas",
+      "category": "fire"
+    },
+    "coypep": {
+      "file": "words/coypep.svg",
+      "tier": "svg",
+      "ainu": "coypep",
+      "category": "home"
+    },
+    "onuman": {
+      "file": "words/onuman.svg",
+      "tier": "svg",
+      "ainu": "onuman",
+      "category": "time"
+    },
+    "par": {
+      "file": "words/par.svg",
+      "tier": "svg",
+      "ainu": "par",
+      "category": "grammar"
+    },
+    "rampokiwen": {
+      "file": "words/rampokiwen.svg",
+      "tier": "svg",
+      "ainu": "rampokiwen",
+      "category": "grammar"
+    },
+    "turasi": {
+      "file": "words/turasi.svg",
+      "tier": "svg",
+      "ainu": "turasi",
+      "category": "grammar"
+    },
+    "mippo": {
+      "file": "words/mippo.svg",
+      "tier": "svg",
+      "ainu": "mippo",
+      "category": "grammar"
+    },
+    "rankarap": {
+      "file": "words/rankarap.svg",
+      "tier": "svg",
+      "ainu": "rankarap",
+      "category": "speech"
+    },
+    "tree": {
+      "file": "tree.webp",
+      "tier": "ai",
+      "ainu": "Tree",
+      "category": "hero"
+    },
+    "nitek": {
+      "file": "tree.webp",
+      "tier": "ai",
+      "ainu": "Nitek",
+      "category": "hero"
+    },
+    "siki": {
+      "file": "sik.webp",
+      "tier": "ai",
+      "ainu": "Siki",
+      "category": "hero"
+    },
+    "teke": {
+      "file": "tek.webp",
+      "tier": "ai",
+      "ainu": "Teke",
+      "category": "hero"
+    }
+  }
+}

@@ -16,8 +16,8 @@
         "height": 800
       }
     ],
-    "security": {
-      "csp": "default-src 'self' asset: http://asset.localhost; media-src 'self' asset: http://asset.localhost blob: data:; img-src 'self' asset: http://asset.localhost blob: data:",
+        "security": {
+      "csp": null,
       "assetProtocol": {
         "enable": true,
         "scope": [
@@ -26,6 +26,7 @@
         ]
       }
     }
+
   },
   "bundle": {
     "resources": [

@@ -1,6 +1,6 @@
 # Як опублікувати новий реліз PaleoQuest
 
-Сторінка завантаження показує APK-файли проєкту без слова `release` у назві:
+Сторінка завантаження показує APK-файли проєкту без службових слів (`release`, `signed`, `unsigned`) у назві:
 
 - репозиторій релізів: https://github.com/kuric/paleoquest-releases
 - сторінка завантаження: https://kuric.github.io/paleoquest-releases/
@@ -8,7 +8,7 @@
 
 ## 1. Оновити версію
 
-Для прикладу нижче нова версія позначена як `0.0.2`. В одному оновленні змініть однакове значення у:
+Для прикладу нижче нова версія позначена як `0.0.2`. В одному оновленні змініть однакове значення у трьох файлах:
 
 - `package.json`
 - `src-tauri/tauri.conf.json`
@@ -16,25 +16,28 @@
 
 ## 2. Зібрати й підписати Android APK
 
+Запустіть єдину команду для збірки під архітектуру `aarch64`, копіювання в папку `release/` та підпису ключем:
+
 ```bash
-pnpm run tauri:android:apk --target aarch64
-pnpm run tauri:android:sign
+pnpm run tauri:android:release:arm64
 ```
 
-Після підпису скрипт збірки використовує назви з папки `release/`, у яких можуть бути службові слова `release`, `unsigned` чи `signed`. Для зручного прямого скачування скопіюйте потрібний підписаний APK під короткою назвою без слова `release`:
+Після завершення роботи скрипту та введення пароля від ключа у папці `release/` з'явиться підписаний файл `paleo-quest-0.0.2-release-signed.apk`.
+
+Скопіюйте або перейменуйте його під фінальною короткою назвою для релізу без службових суфіксів:
 
 ```bash
 cp release/paleo-quest-0.0.2-release-signed.apk \
   release/paleo-quest-0.0.2.apk
 ```
 
-Якщо підписаний APK поки не потрібен, можна використовувати інший готовий APK, але фінальна назва завантаження повинна мати формат:
+Фінальна назва файлу для публікації завжди повинна мати формат:
 
 ```text
 paleo-quest-<версія>.apk
 ```
 
-Не додавайте на сторінку файли з `release`, `unsigned` або `signed` у назві.
+> **Важливо:** не завантажуйте на сторінку релізів файли зі словами `release`, `unsigned` або `signed` у назві.
 
 ## 3. Перевірити файл
 
@@ -42,19 +45,19 @@ paleo-quest-<версія>.apk
 ls -lh release/paleo-quest-0.0.2.apk
 ```
 
-Переконайтеся, що це APK із новою версією і що назва не містить службових суфіксів.
+Переконайтеся, що це свіжий підписаний APK із новою версією і що його назва не містить службових суфіксів.
 
-## 4. Додати APK до репозиторію
+## 4. Додати зміни та APK до репозиторію
 
 ```bash
-git add release/paleo-quest-0.0.2.apk
-git commit -m "Add PaleoQuest 0.0.2 APK"
+git add package.json src-tauri/tauri.conf.json src-tauri/Cargo.toml release/paleo-quest-0.0.2.apk
+git commit -m "Release PaleoQuest 0.0.2"
 git push origin main
 ```
 
-Також закомітьте зміни версії у `package.json`, `src-tauri/tauri.conf.json` і `src-tauri/Cargo.toml`.
-
 ## 5. Створити GitHub Release
+
+Перевірте авторизацію та опублікуйте реліз із прикріпленим APK-файлом:
 
 ```bash
 gh auth status
@@ -66,9 +69,7 @@ gh release create v0.0.2 \
   release/paleo-quest-0.0.2.apk
 ```
 
-Команда публікує реліз і прикріплює до нього тільки APK-файл `paleo-quest-0.0.2.apk`.
-
-Якщо реліз потрібно публікувати не одразу, використайте:
+Якщо реліз потрібно створити як чернетку (`--draft`), щоб опублікувати пізніше:
 
 ```bash
 gh release create v0.0.2 \
@@ -80,7 +81,7 @@ gh release create v0.0.2 \
   release/paleo-quest-0.0.2.apk
 ```
 
-Публікацію чернетки можна виконати пізніше з репозитерію GitHub або командою:
+Опублікувати чернетку пізніше можна через інтерфейс GitHub або командою:
 
 ```bash
 gh release edit v0.0.2 --repo kuric/paleolearner --draft=false
@@ -88,7 +89,7 @@ gh release edit v0.0.2 --repo kuric/paleolearner --draft=false
 
 ## 6. Оновити посилання на сторінці завантаження
 
-У репозиторії `kuric/paleoquest-releases` змініть у `index.html` посилання на нову назву файла:
+У репозиторії `kuric/paleoquest-releases` оновіть у файлі `index.html` посилання та текст кнопки під нову версію:
 
 ```html
 <a href="https://github.com/kuric/paleolearner/releases/download/v0.0.2/paleo-quest-0.0.2.apk">
@@ -96,4 +97,4 @@ gh release edit v0.0.2 --repo kuric/paleolearner --draft=false
 </a>
 ```
 
-Після commit і push оновлення сторінка буде оновлена через GitHub Pages.
+Після `git commit` і `git push` у репозиторій `paleoquest-releases` сторінка завантаження автоматично оновиться через GitHub Pages.

@@ -6,7 +6,8 @@ export default defineConfig(() => ({
   extras: ['material-icons'],
   build: {
     target: { browser: ['es2022'], node: 'node20' },
-    vueRouterMode: 'history',
+    vueRouterMode: 'hash', // Обов'язково 'hash', бо 'history' дає порожню сторінку на Android
+    publicPath: './', // Обов'язково відносний шлях для локальних асетів
   },
   devServer: { port: 9000, open: false },
   framework: { config: {}, plugins: ['Notify'] },

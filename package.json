@@ -14,14 +14,17 @@
     "tauri:android:apk:debug": "bash tools/tauri-android.sh apk-debug",
     "tauri:android:aab": "bash tools/tauri-android.sh aab",
     "tauri:android:sign": "bash tools/tauri-android.sh sign",
+    "tauri:android:release": "bash tools/tauri-android.sh release",
+    "tauri:android:release:arm64": "bash tools/tauri-android.sh release --target aarch64",
+    "tauri:android:release:x64": "bash tools/tauri-android.sh release --target x86_64",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "typecheck": "vue-tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "pnpm run typecheck && pnpm run lint && pnpm run format:check",
-    "android:build:apk": "pnpm tauri android build --apk",
-    "android:build:apk:release": "pnpm tauri android build --apk --target aarch64"
+    "android:build:apk": "bash tools/tauri-android.sh release",
+    "android:build:apk:release": "bash tools/tauri-android.sh release --target aarch64"
   },
   "dependencies": {
     "@quasar/extras": "^2.1.0",

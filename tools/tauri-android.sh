@@ -134,6 +134,42 @@ copy_artifacts() {
   fi
 }
 
+sign_apk() {
+  LATEST_BT="$(ls -1 "$ANDROID_HOME/build-tools" 2>/dev/null | sort -V | tail -n 1 || true)"
+  if [[ -z "$LATEST_BT" || ! -x "$ANDROID_HOME/build-tools/$LATEST_BT/apksigner" ]]; then
+    echo "Error: apksigner not found under $ANDROID_HOME/build-tools." >&2
+    exit 1
+  fi
+  KEYSTORE="${ANDROID_KEYSTORE:-$ROOT_DIR/src-tauri/keystore/release.keystore}"
+  if [[ ! -f "$KEYSTORE" && -f "$HOME/my-release-key.jks" ]]; then
+    KEYSTORE="$HOME/my-release-key.jks"
+  fi
+  DEFAULT_IN="$RELEASE_DIR/${PKG_PREFIX}-release-unsigned.apk"
+  if [[ ! -f "$DEFAULT_IN" ]]; then
+    DEFAULT_IN="$RELEASE_DIR/${PKG_PREFIX}-release.apk"
+  fi
+  if [[ ! -f "$DEFAULT_IN" ]]; then
+    DEFAULT_IN="$OUTPUTS_DIR/apk/universal/release/app-universal-release-unsigned.apk"
+  fi
+  INPUT_APK="${1:-$DEFAULT_IN}"
+  OUTPUT_APK="${2:-$RELEASE_DIR/${PKG_PREFIX}-release-signed.apk}"
+  mkdir -p "$(dirname "$OUTPUT_APK")"
+  if [[ ! -f "$KEYSTORE" ]]; then
+    echo "Error: keystore not found at '$KEYSTORE'." >&2
+    echo "Set ANDROID_KEYSTORE=/path/to/key.jks (default: src-tauri/keystore/release.keystore)." >&2
+    exit 1
+  fi
+  if [[ ! -f "$INPUT_APK" ]]; then
+    echo "Error: APK not found at '$INPUT_APK'." >&2
+    exit 1
+  fi
+  "$ANDROID_HOME/build-tools/$LATEST_BT/apksigner" sign \
+    --ks "$KEYSTORE" \
+    --out "$OUTPUT_APK" \
+    "$INPUT_APK"
+  echo "Signed APK written to: $OUTPUT_APK"
+}
+
 CMD="${1:-help}"
 shift || true
 strip_leading_dashdash "$@"
@@ -167,40 +203,16 @@ case "$CMD" in
     copy_artifacts aab
     ;;
   sign)
-    LATEST_BT="$(ls -1 "$ANDROID_HOME/build-tools" 2>/dev/null | sort -V | tail -n 1 || true)"
-    if [[ -z "$LATEST_BT" || ! -x "$ANDROID_HOME/build-tools/$LATEST_BT/apksigner" ]]; then
-      echo "Error: apksigner not found under $ANDROID_HOME/build-tools." >&2
-      exit 1
-    fi
-    KEYSTORE="${ANDROID_KEYSTORE:-$ROOT_DIR/src-tauri/keystore/release.keystore}"
-    if [[ ! -f "$KEYSTORE" && -f "$HOME/my-release-key.jks" ]]; then
-      KEYSTORE="$HOME/my-release-key.jks"
-    fi
-    DEFAULT_IN="$RELEASE_DIR/${PKG_PREFIX}-release-unsigned.apk"
-    if [[ ! -f "$DEFAULT_IN" ]]; then
-      DEFAULT_IN="$OUTPUTS_DIR/apk/universal/release/app-universal-release-unsigned.apk"
-    fi
-    INPUT_APK="${ARGS[0]:-$DEFAULT_IN}"
-    OUTPUT_APK="${ARGS[1]:-$RELEASE_DIR/${PKG_PREFIX}-release-signed.apk}"
-    mkdir -p "$(dirname "$OUTPUT_APK")"
-    if [[ ! -f "$KEYSTORE" ]]; then
-      echo "Error: keystore not found at '$KEYSTORE'." >&2
-      echo "Set ANDROID_KEYSTORE=/path/to/key.jks (default: src-tauri/keystore/release.keystore)." >&2
-      exit 1
-    fi
-    if [[ ! -f "$INPUT_APK" ]]; then
-      echo "Error: unsigned APK not found at '$INPUT_APK'." >&2
-      echo "Run 'pnpm run tauri:android:apk' first." >&2
-      exit 1
-    fi
-    "$ANDROID_HOME/build-tools/$LATEST_BT/apksigner" sign \
-      --ks "$KEYSTORE" \
-      --out "$OUTPUT_APK" \
-      "$INPUT_APK"
-    echo "Signed APK written to: $OUTPUT_APK"
+    sign_apk "${ARGS[0]:-}" "${ARGS[1]:-}"
+    ;;
+  release)
+    require_android_init
+    run_tauri android build --apk "${ARGS[@]}"
+    copy_artifacts apk
+    sign_apk
     ;;
   *)
-    echo "Usage: $0 {init|dev|build|apk|apk-debug|aab|sign} [args...]" >&2
+    echo "Usage: $0 {init|dev|build|apk|apk-debug|aab|sign|release} [args...]" >&2
     exit 1
     ;;
 esac

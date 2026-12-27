@@ -60,18 +60,20 @@
         >
           {{ loc(sec.table.captionUk, sec.table.caption) }}
         </div>
-        <table class="theory-table full-width">
-          <thead>
-            <tr>
-              <th v-for="(h, i) in headersOf(sec)" :key="i">{{ h }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(row, ri) in rowsOf(sec)" :key="ri">
-              <td v-for="(cell, ci) in row" :key="ci">{{ cell }}</td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="theory-table-wrap">
+          <table class="theory-table full-width">
+            <thead>
+              <tr>
+                <th v-for="(h, i) in headersOf(sec)" :key="i">{{ h }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(row, ri) in rowsOf(sec)" :key="ri">
+                <td v-for="(cell, ci) in row" :key="ci">{{ cell }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <!-- Приклади -->
@@ -176,3 +178,19 @@ function rowsOf(sec: LessonSection): string[][] {
   return locale.value === 'uk-UA' ? (uk.length ? uk : en) : en.length ? en : uk;
 }
 </script>
+
+<style scoped>
+/* .theory-section — flex-column: діти не мають розтягуватись до min-content
+   таблиці (min-width:auto за замовчуванням у flex-елементів). */
+.theory-section > * {
+  min-width: 0;
+  max-width: 100%;
+}
+/* Таблиця теорії може бути ширшою за екран (кілька колонок) — на маленьких
+   телефонах прокручуємо лише таблицю, а не всю сторінку. */
+.theory-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+</style>

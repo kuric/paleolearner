@@ -86,9 +86,11 @@
           :key="term.key"
           class="glass-card q-pa-md row items-center justify-between card-hover"
         >
-          <div class="q-pr-sm" style="min-width: 0">
+          <div class="q-pr-sm" style="min-width: 0; flex: 1 1 auto; overflow-wrap: anywhere">
             <div class="row items-baseline q-gutter-x-xs">
-              <span class="text-weight-bold text-body1">{{ term.lemma }}</span>
+              <span class="text-weight-bold text-body1" style="overflow-wrap: anywhere">{{
+                term.lemma
+              }}</span>
               <span v-if="term.pos" class="text-caption text-gold">{{ term.pos }}</span>
             </div>
             <div class="text-body2 text-muted">{{ term.translation }}</div>

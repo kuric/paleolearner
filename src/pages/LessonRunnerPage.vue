@@ -123,6 +123,7 @@ import { useAppStore } from 'src/stores/useAppStore';
 import LessonTheoryView from 'src/components/lesson/LessonTheoryView.vue';
 import LessonSummary from 'src/components/lesson/LessonSummary.vue';
 import ExChoice from 'src/components/lesson/exercises/ExChoice.vue';
+import ExImageChoice from 'src/components/lesson/exercises/ExImageChoice.vue';
 import ExSentenceBuild from 'src/components/lesson/exercises/ExSentenceBuild.vue';
 import ExFillBlank from 'src/components/lesson/exercises/ExFillBlank.vue';
 import ExOpenAnswer from 'src/components/lesson/exercises/ExOpenAnswer.vue';

@@ -18,6 +18,8 @@ export const useCourseStore = defineStore('course', () => {
   const loading = ref(false);
   const loadedLang = ref<string | null>(null);
 
+  // Рівні в порядку проходження: Foundations (уроки 1..9) → … → Intermediate (36 вгорі).
+  // Всередині рівня уроки сортуються за номером.
   const levels = computed<CourseLevelGroup[]>(() => {
     const map = new Map<string, LessonRow[]>();
     for (const l of lessons.value) {
@@ -25,9 +27,13 @@ export const useCourseStore = defineStore('course', () => {
       if (!map.has(key)) map.set(key, []);
       map.get(key)!.push(l);
     }
+    for (const list of map.values()) {
+      list.sort((a, b) => a.lesson_number - b.lesson_number);
+    }
     const keys = [...map.keys()].sort((a, b) => {
       const ia = LEVEL_ORDER.indexOf(a);
       const ib = LEVEL_ORDER.indexOf(b);
+      if (ia === -1 && ib === -1) return a.localeCompare(b);
       if (ia === -1) return 1;
       if (ib === -1) return -1;
       return ia - ib;

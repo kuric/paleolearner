@@ -959,3 +959,296 @@ h6,
 .w-full {
   width: 100%;
 }
+
+/* ============================================================
+   КАРТА КУРСУ (MapPage) — гора + звивиста стежка 36 зупинок
+   ============================================================ */
+
+.map-page {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Гора: шар закріплений як sticky-фон (height:0), тож їде вниз за екраном,
+   поки видно верхню частину стежки, а потім залишається вгорі під заголовком
+   і поступово розчиняється у папір через mask-image. */
+.map-bg {
+  position: sticky;
+  top: var(--header-h);
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 0;
+}
+.map-bg__img {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  width: 100%;
+  height: 320px;
+  object-fit: cover;
+  object-position: center 42%;
+  opacity: 0.95;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 48%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 48%, transparent 100%);
+}
+.map-bg__veil {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 320px;
+  background: linear-gradient(
+    180deg,
+    rgba(244, 241, 232, 0.04) 0%,
+    rgba(244, 241, 232, 0.3) 55%,
+    rgba(244, 241, 232, 0.92) 100%
+  );
+}
+@media (prefers-color-scheme: dark) {
+  .map-bg__img {
+    opacity: 0.42;
+    filter: saturate(0.75) brightness(0.7);
+  }
+  .map-bg__veil {
+    background: linear-gradient(
+      180deg,
+      rgba(18, 26, 24, 0.22) 0%,
+      rgba(18, 26, 24, 0.6) 55%,
+      rgba(18, 26, 24, 0.96) 100%
+    );
+  }
+}
+
+/* Верхня панель поверх гори */
+.map-top {
+  position: relative;
+  z-index: 2;
+  padding: 6px 14px 4px;
+}
+.map-top__inner {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.map-top__title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--ink);
+  text-shadow: 0 1px 0 rgba(244, 241, 232, 0.7);
+}
+@media (prefers-color-scheme: dark) {
+  .map-top__title {
+    text-shadow: 0 1px 0 rgba(18, 26, 24, 0.7);
+  }
+}
+.map-top__bar {
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 254, 250, 0.92);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+@media (prefers-color-scheme: dark) {
+  .map-top__bar {
+    background: rgba(27, 37, 34, 0.9);
+  }
+}
+.map-top__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 3px;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  color: var(--muted);
+}
+.map-top__corpus {
+  text-align: right;
+}
+
+/* Стежка */
+.map-trail {
+  position: relative;
+  z-index: 1;
+  padding: 0;
+  flex: 1;
+  min-height: 0;
+}
+.map-trail__svg {
+  display: block;
+  width: 100%;
+  z-index: 1;
+  position: relative;
+}
+.trail-shadow {
+  fill: none;
+  stroke: rgba(20, 30, 25, 0.18);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.trail {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 0;
+}
+@media (prefers-color-scheme: dark) {
+  .trail-shadow {
+    stroke: rgba(0, 0, 0, 0.45);
+  }
+}
+
+.map-trail__nodes {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+/* Зупинки (маленькі кружечки) */
+.stop {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+  z-index: 2;
+}
+.stop__circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  color: var(--accent-strong);
+  box-shadow: 0 2px 6px rgba(20, 30, 25, 0.22);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
+}
+.stop__num {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+}
+.stop:hover .stop__circle,
+.stop:focus-visible .stop__circle {
+  transform: scale(1.25);
+  box-shadow:
+    0 0 0 3px var(--glow-accent),
+    0 4px 10px rgba(20, 30, 25, 0.3);
+}
+.stop--done .stop__circle {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+.stop--locked .stop__circle {
+  background: var(--surface-2);
+  border-color: var(--line);
+  color: var(--muted);
+  box-shadow: none;
+}
+.stop--current .stop__circle {
+  border-color: var(--gold);
+  box-shadow:
+    0 0 0 3px var(--glow-gold),
+    0 4px 10px rgba(125, 95, 28, 0.35);
+  background: var(--gold);
+  color: var(--accent-contrast);
+}
+.stop--current .stop__num {
+  color: var(--accent-contrast);
+}
+
+/* Підказка при наведенні / фокусі */
+.stop__tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%) translateY(4px);
+  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+  z-index: 5;
+}
+.stop__tip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--ink);
+}
+.stop__tip-stars {
+  display: inline-flex;
+  gap: 1px;
+}
+.stop:hover .stop__tip,
+.stop:focus-visible .stop__tip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+/* Для вузлів зліва/справа підказка не вилізає за екран завдяки max-width */
+.stop__tip-title {
+  max-width: 74vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Ведмідь, що стоїть біля 1-го чекпоінту (низ стежки) */
+.map-bear {
+  position: absolute;
+  width: 52px;
+  height: auto;
+  /* Ведмідь стоїть НА вузлі уроку 1: центр збігається з центром кружечка,
+     трохи вище — щоб лапи «стояли» на кружечку. */
+  transform: translate(-50%, -78%);
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 14px rgba(20, 30, 25, 0.35));
+}
+@media (max-width: 380px) {
+  .map-bear {
+    width: 40px;
+  }
+}

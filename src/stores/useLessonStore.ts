@@ -7,13 +7,19 @@ import {
   vocabMeaning,
   type GeneratedExercise,
 } from 'src/services/ExerciseGenerator';
+import { seedLessonExercises, saveExerciseResult } from 'src/services/practiceService';
+import { evaluateAchievements } from 'src/services/progressService';
 import type { LessonContent, LexiconLemma } from 'src/types/models';
 import { useAppStore } from 'src/stores/useAppStore';
+import { useUserStore } from 'src/stores/useUserStore';
 
 export type LessonPhase = 'theory' | 'practice' | 'summary';
 
 export const useLessonStore = defineStore('lesson', () => {
   const app = useAppStore();
+  const userStore = useUserStore();
+  /** Час початку показу поточної вправи (для elapsed_sec). */
+  const exerciseShownAt = ref(0);
 
   const activeLang = ref<string>('ainu');
   const lessonId = ref<string | null>(null);
@@ -88,6 +94,8 @@ export const useLessonStore = defineStore('lesson', () => {
       lexIndex.value = new Map(lexicon.map((l) => [l.lemma.trim().toLowerCase(), l]));
 
       queue.value = generateExercises(langCode, content, app.locale);
+      // Фіксуємо вправи уроку в БД (стабільні exercise_id для прогресу)
+      void seedLessonExercises(langCode, id).catch(() => {});
     } catch (e: any) {
       console.error(e);
       error.value = e?.message || String(e);
@@ -99,6 +107,7 @@ export const useLessonStore = defineStore('lesson', () => {
   function startPractice() {
     if (!queue.value.length) return;
     phase.value = 'practice';
+    exerciseShownAt.value = Date.now();
   }
 
   function backToTheory() {
@@ -106,10 +115,14 @@ export const useLessonStore = defineStore('lesson', () => {
   }
 
   function submitAnswer(isCorrect: boolean, termKeys: string[] = []) {
+    const ex = currentExercise.value;
+    const elapsedSec = exerciseShownAt.value
+      ? Math.max(0, Math.round((Date.now() - exerciseShownAt.value) / 1000))
+      : 0;
+    exerciseShownAt.value = Date.now();
     if (isCorrect) {
       termKeys.forEach((k) => learnedTermKeys.value.add(k.trim().toLowerCase()));
       // Слово/фраза з вибіркової вправи також зараховується до вивчених
-      const ex = currentExercise.value;
       if (ex?.termKey && ex.type !== 'open') {
         learnedTermKeys.value.add(ex.termKey.trim().toLowerCase());
       }
@@ -117,6 +130,18 @@ export const useLessonStore = defineStore('lesson', () => {
       mistakesCount.value++;
       // Помилкові вправи не повторюємо у тій самій сесії (глибока черга)),
       // щоб не зациклитись на відкритих питаннях; просто фіксуємо помилку.
+    }
+    // Записуємо результат вправи в БД (user_exercises)
+    if (ex && lessonId.value) {
+      void saveExerciseResult({
+        langCode: activeLang.value,
+        lessonId: lessonId.value,
+        exerciseId: ex.id,
+        exerciseType: ex.type,
+        termKey: ex.termKey || null,
+        correct: isCorrect,
+        elapsedSec,
+      }).catch((e) => console.warn('saveExerciseResult:', e));
     }
   }
 
@@ -153,15 +178,41 @@ export const useLessonStore = defineStore('lesson', () => {
       await userDb.execute(
         `INSERT INTO daily_activity (activity_date, lang_code, xp_earned, time_spent_sec, daily_lesson_done)
          VALUES (?, ?, ?, ?, 1)
-         ON CONFLICT(activity_date) DO UPDATE SET
+         ON CONFLICT(activity_date, lang_code) DO UPDATE SET
          xp_earned = xp_earned + excluded.xp_earned,
          time_spent_sec = time_spent_sec + excluded.time_spent_sec,
          daily_lesson_done = 1`,
         [today, activeLang.value, xpEarned.value, durationSec],
       );
+      // Досягнення (перераховуємо після оновлення статистики)
+      await userStore.loadUserStats(activeLang.value);
+      const lessonsDone = Object.keys(courseCompleted(await getAllCompletedLessons())).length;
+      const perfect = starsEarned.value === 3 ? 1 : 0;
+      const unlocked = await evaluateAchievements(activeLang.value, {
+        lessons: lessonsDone,
+        streak: userStore.streakDays,
+        words: userStore.totalLearnedWords,
+        xp: userStore.totalXp,
+        perfect,
+      });
+      if (unlocked.length) console.info('Нові досягнення:', unlocked);
     } catch (e) {
       console.warn('Не вдалося зберегти прогрес уроку:', e);
     }
+  }
+
+  async function getAllCompletedLessons(): Promise<string[]> {
+    const db = await initUserDatabase();
+    const rows = await db.select<any[]>('SELECT lesson_id FROM user_lessons WHERE lang_code = ?', [
+      activeLang.value,
+    ]);
+    return rows.map((r) => String(r.lesson_id));
+  }
+
+  function courseCompleted(ids: string[]): Record<string, true> {
+    const out: Record<string, true> = {};
+    for (const id of ids) out[id] = true;
+    return out;
   }
 
   function reset() {

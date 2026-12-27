@@ -168,6 +168,7 @@ export default {
     notFound: 'Text not found',
   },
   profile: {
+    userName: 'User name',
     title: 'Profile',
     learner: 'Learner',
     progress: 'Progress',

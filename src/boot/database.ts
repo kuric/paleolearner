@@ -56,7 +56,32 @@ function createWebUserDb(): DbLike {
         return (t.installed_packs || []) as T;
       }
       if (/FROM\s+app_state/i.test(query)) {
+        if (/WHERE\s+key\s*=\s*\?/i.test(query)) {
+          return (t.app_state || []).filter((r) => r.key === bindings[0]) as T;
+        }
         return (t.app_state || []) as T;
+      }
+      if (/FROM\s+user_profile/i.test(query)) {
+        const rows = (t.user_profile || []).filter((r) => r.lang_code === bindings[0]);
+        if (/WHERE\s+lang_code\s*=\s*\?/i.test(query)) return rows as T;
+        return (t.user_profile || []) as T;
+      }
+      if (/FROM\s+user_exercises/i.test(query)) {
+        let rows = (t.user_exercises || []).filter((r) => r.lang_code === bindings[0]);
+        if (/AND\s+lesson_id\s*=\s*\?/i.test(query)) {
+          rows = rows.filter((r) => r.lesson_id === bindings[1]);
+        }
+        return rows as T;
+      }
+      if (/FROM\s+user_achievements/i.test(query)) {
+        const rows = (t.user_achievements || []).filter((r) => r.lang_code === bindings[0]);
+        return rows as T;
+      }
+      if (/PRAGMA\s+user_version/i.test(query)) {
+        return [{ user_version: 2 }] as unknown as T;
+      }
+      if (/PRAGMA\s+table_info/i.test(query)) {
+        return [] as unknown as T;
       }
       return [] as unknown as T;
     },
@@ -130,7 +155,88 @@ function createWebUserDb(): DbLike {
             time_spent_sec: Number(time_spent_sec) || 0,
             daily_lesson_done: 1,
           },
-          (r) => r.activity_date,
+          (r) => `${r.activity_date}|${r.lang_code}`,
+        );
+      } else if (/^INSERT INTO user_profile/i.test(q)) {
+        const [lang_code, name, avatar, daily_goal_lessons, created_at, updated_at] = bindings as [
+          string,
+          string,
+          string,
+          number,
+          string,
+          string,
+        ];
+        upsert(
+          'user_profile',
+          { lang_code, name, avatar, daily_goal_lessons, created_at, updated_at },
+          (r) => r.lang_code,
+        );
+      } else if (/^UPDATE\s+user_profile/i.test(q)) {
+        const [name, avatar, daily_goal_lessons, updated_at, lang_code] = bindings as [
+          string,
+          string,
+          number,
+          string,
+          string,
+        ];
+        upsert(
+          'user_profile',
+          { lang_code, name, avatar, daily_goal_lessons, updated_at },
+          (r) => r.lang_code,
+        );
+      } else if (/^INSERT INTO user_exercises/i.test(q)) {
+        const [
+          lang_code,
+          lesson_id,
+          exercise_id,
+          exercise_type,
+          term_key,
+          correct,
+          attempts,
+          elapsed_sec,
+        ] = bindings as [string, string, string, string, string | null, number, number, number];
+        const prev = (t.user_exercises || []).find(
+          (r) =>
+            r.lang_code === lang_code && r.lesson_id === lesson_id && r.exercise_id === exercise_id,
+        );
+        upsert(
+          'user_exercises',
+          {
+            lang_code,
+            lesson_id,
+            exercise_id,
+            exercise_type,
+            term_key,
+            correct: prev ? Math.max(prev.correct || 0, correct) : correct,
+            attempts: (prev?.attempts || 0) + (attempts || 1),
+            elapsed_sec: (prev?.elapsed_sec || 0) + (elapsed_sec || 0),
+            answered_at: new Date().toISOString(),
+          },
+          (r) => `${r.lang_code}|${r.lesson_id}|${r.exercise_id}`,
+        );
+      } else if (/^INSERT INTO user_achievements/i.test(q)) {
+        const [lang_code, achievement_id, unlocked_at, progress_value] = bindings as [
+          string,
+          string,
+          string,
+          number,
+        ];
+        upsert(
+          'user_achievements',
+          {
+            lang_code,
+            achievement_id,
+            unlocked_at: unlocked_at || new Date().toISOString(),
+            progress_value: Number(progress_value) || 0,
+          },
+          (r) => `${r.lang_code}|${r.achievement_id}`,
+        );
+      } else if (/^UPDATE\s+user_achievements/i.test(q)) {
+        const [progress_value, lang_code, achievement_id] = bindings as [number, string, string];
+        upsert(
+          'user_achievements',
+          { lang_code, achievement_id, progress_value },
+          (r) => `${r.lang_code}|${r.achievement_id}`,
         );
       } else if (/^INSERT INTO installed_packs/i.test(q)) {
         const [lang_code, name_uk, name_en, db_filename] = bindings as [
@@ -255,12 +361,14 @@ export async function initUserDatabase(): Promise<DbLike> {
       next_review_at TEXT,
       PRIMARY KEY (lang_code, term_key)
     )`,
+    // PK (activity_date, lang_code): в одній даті може бути кілька мов.
     `CREATE TABLE IF NOT EXISTS daily_activity (
-      activity_date TEXT PRIMARY KEY,
+      activity_date TEXT NOT NULL,
       lang_code TEXT NOT NULL,
       xp_earned INTEGER DEFAULT 0,
       time_spent_sec INTEGER DEFAULT 0,
-      daily_lesson_done INTEGER DEFAULT 0
+      daily_lesson_done INTEGER DEFAULT 0,
+      PRIMARY KEY (activity_date, lang_code)
     )`,
     `CREATE TABLE IF NOT EXISTS installed_packs (
       lang_code TEXT PRIMARY KEY,
@@ -273,13 +381,88 @@ export async function initUserDatabase(): Promise<DbLike> {
       key TEXT PRIMARY KEY,
       value TEXT
     )`,
+    // Профіль користувача (на одну мову курсу).
+    `CREATE TABLE IF NOT EXISTS user_profile (
+      lang_code TEXT PRIMARY KEY,
+      name TEXT NOT NULL DEFAULT 'Learner',
+      avatar TEXT DEFAULT '',
+      daily_goal_lessons INTEGER DEFAULT 1,
+      created_at TEXT,
+      updated_at TEXT
+    )`,
+    // Історія практичних завдань: яка вправа, коли, скільки спроб, чи правильно.
+    `CREATE TABLE IF NOT EXISTS user_exercises (
+      lang_code TEXT NOT NULL,
+      lesson_id TEXT NOT NULL,
+      exercise_id TEXT NOT NULL,
+      exercise_type TEXT NOT NULL,
+      term_key TEXT,
+      correct INTEGER DEFAULT 0,
+      attempts INTEGER DEFAULT 1,
+      elapsed_sec INTEGER DEFAULT 0,
+      answered_at TEXT,
+      PRIMARY KEY (lang_code, lesson_id, exercise_id)
+    )`,
+    // Досягнення (видані користувачу).
+    `CREATE TABLE IF NOT EXISTS user_achievements (
+      lang_code TEXT NOT NULL,
+      achievement_id TEXT NOT NULL,
+      unlocked_at TEXT,
+      progress_value INTEGER DEFAULT 0,
+      PRIMARY KEY (lang_code, achievement_id)
+    )`,
   ];
   for (const sql of statements) {
     await db.execute(sql);
   }
+  await migrateUserDatabase(db as DbLike);
   const wrapped = db as DbLike;
   userDb = wrapped;
   return wrapped;
+}
+
+/**
+ * Міграції за PRAGMA user_version.
+ * v1 — базова схема; v2 — user_profile/user_exercises/user_achievements + PK daily_activity.
+ */
+async function migrateUserDatabase(db: DbLike): Promise<void> {
+  let version = 0;
+  try {
+    const rows = await db.select<any[]>('PRAGMA user_version');
+    version = Number(rows[0]?.user_version) || 0;
+  } catch {
+    // PRAGMA недоступний — вважаємо свіжу базу
+  }
+  if (version < 1) {
+    // Схема створюється CREATE TABLE IF NOT EXISTS; тут лише фіксуємо версію.
+    await db.execute('PRAGMA user_version = 1');
+  }
+  if (version < 2) {
+    // daily_activity: якщо стара таблиця з PK лише activity_date — перебудуємо.
+    try {
+      const cols = await db.select<any[]>('PRAGMA table_info(daily_activity)');
+      const pkCols = cols.filter((c) => Number(c.pk) > 0).map((c) => c.name);
+      if (pkCols.length === 1 && pkCols[0] === 'activity_date') {
+        await db.execute(`
+          CREATE TABLE IF NOT EXISTS daily_activity_new (
+            activity_date TEXT NOT NULL,
+            lang_code TEXT NOT NULL,
+            xp_earned INTEGER DEFAULT 0,
+            time_spent_sec INTEGER DEFAULT 0,
+            daily_lesson_done INTEGER DEFAULT 0,
+            PRIMARY KEY (activity_date, lang_code)
+          )`);
+        await db.execute(`
+          INSERT OR IGNORE INTO daily_activity_new (activity_date, lang_code, xp_earned, time_spent_sec, daily_lesson_done)
+          SELECT activity_date, lang_code, xp_earned, time_spent_sec, daily_lesson_done FROM daily_activity`);
+        await db.execute('DROP TABLE daily_activity');
+        await db.execute('ALTER TABLE daily_activity_new RENAME TO daily_activity');
+      }
+    } catch (e) {
+      console.warn('migrate daily_activity:', e);
+    }
+    await db.execute('PRAGMA user_version = 2');
+  }
 }
 
 export async function getActiveLangCode(): Promise<string> {

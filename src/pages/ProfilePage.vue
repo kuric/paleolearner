@@ -4,8 +4,9 @@
       <q-avatar size="80px" color="accent" text-color="accent-contrast" class="text-h4">
         {{ (userStore.userName || 'L').charAt(0) }}
       </q-avatar>
-      <div class="text-h5 text-weight-bold q-mt-sm">
-        {{ userStore.userName }}
+      <div class="row items-center q-gutter-x-xs q-mt-sm">
+        <div class="text-h5 text-weight-bold">{{ userStore.userName }}</div>
+        <q-btn round flat dense icon="edit" size="sm" color="accent" @click="editName" />
       </div>
       <div class="text-caption text-muted">
         {{ userStore.streakDays }} {{ t('profile.days') }} · {{ t('profile.activeCourse') }}:
@@ -54,33 +55,16 @@
       </div>
     </div>
 
-    <!-- Досягнення -->
+    <!-- Досягнення (з БД: user_achievements) -->
     <div class="glass-card q-pa-md q-mb-md">
       <div class="text-subtitle1 text-weight-bold q-mb-sm">
         {{ t('profile.achievements') }}
       </div>
       <div class="row q-col-gutter-sm text-center">
-        <div class="col-4">
-          <q-icon name="bolt" size="36px" :color="userStore.streakDays >= 7 ? 'gold' : 'grey'" />
-          <div class="text-caption q-mt-xs">{{ t('profile.streak7') }}</div>
-        </div>
-        <div class="col-4">
-          <q-icon
-            name="auto_stories"
-            size="36px"
-            :color="userStore.totalLearnedWords >= 50 ? 'gold' : 'grey'"
-          />
-          <div class="text-caption q-mt-xs">{{ t('profile.words50') }}</div>
-        </div>
-        <div class="col-4">
-          <q-icon
-            name="emoji_events"
-            size="36px"
-            :color="courseStore.completedLessonIds.size >= 10 ? 'gold' : 'grey'"
-          />
-          <div class="text-caption q-mt-xs">
-            {{ t('profile.lessonMaster') }}
-          </div>
+        <div v-for="a in achievementList" :key="a.id" class="col-4">
+          <q-icon name="emoji_events" size="36px" :color="a.unlocked ? 'gold' : 'grey'" />
+          <div class="text-caption q-mt-xs">{{ a.title }}</div>
+          <div class="text-caption text-dim">{{ a.progress }}/{{ a.target }}</div>
         </div>
       </div>
     </div>
@@ -119,6 +103,7 @@ import { useI18n } from 'vue-i18n';
 import { useUserStore } from 'src/stores/useUserStore';
 import { useCourseStore } from 'src/stores/useCourseStore';
 import { useAppStore } from 'src/stores/useAppStore';
+import { ACHIEVEMENTS } from 'src/services/progressService';
 
 const userStore = useUserStore();
 const courseStore = useCourseStore();
@@ -137,6 +122,46 @@ const formattedTime = computed(() => {
   const m = Math.round(userStore.totalTimeSec / 60);
   return `${m} ${t('profile.minutesShort')}`;
 });
+
+const achievementList = computed(() => {
+  const metrics: Record<string, number> = {
+    lessons: courseStore.completedLessonIds.size,
+    streak: userStore.streakDays,
+    words: userStore.totalLearnedWords,
+    xp: userStore.totalXp,
+  };
+  return ACHIEVEMENTS.map((a) => {
+    const unlockedRow = userStore.achievements[a.id];
+    const value = metrics[a.metric] ?? 0;
+    return {
+      id: a.id,
+      title: locale.value === 'uk-UA' ? a.title_uk : a.title_en,
+      icon: a.icon,
+      target: a.target,
+      progress: Math.min(
+        a.target,
+        unlockedRow ? Math.max(unlockedRow.progress_value, value) : value,
+      ),
+      unlocked: !!unlockedRow || value >= a.target,
+    };
+  });
+});
+
+async function editName() {
+  try {
+    const { Dialog } = await import('quasar');
+    Dialog.create({
+      title: t('profile.userName'),
+      prompt: { model: userStore.userName, type: 'text' },
+      cancel: true,
+      persistent: false,
+    }).onOk(async (val: string) => {
+      await userStore.updateUserName(String(val ?? ''));
+    });
+  } catch (e) {
+    console.warn('editName:', e);
+  }
+}
 
 onMounted(async () => {
   await Promise.all([

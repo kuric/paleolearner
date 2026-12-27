@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import { initUserDatabase } from 'src/boot/database';
+import { getUserProfile, saveUserProfile } from 'src/services/progressService';
 
 export interface CalendarDay {
   date: string; // YYYY-MM-DD
@@ -8,8 +9,19 @@ export interface CalendarDay {
   done: boolean;
 }
 
+export interface UserAchievementView {
+  id: string;
+  title: string;
+  icon: string;
+  unlocked: boolean;
+  progress: number;
+  target: number;
+}
+
 export const useUserStore = defineStore('user', () => {
   const userName = ref('Learner');
+  const avatar = ref('');
+  const dailyGoalLessons = ref(1);
   const streakDays = ref(0);
   const totalXp = ref(0);
   const weeklyXp = ref(0);
@@ -17,6 +29,8 @@ export const useUserStore = defineStore('user', () => {
   const totalTimeSec = ref(0);
   const dailyActivity = ref<Record<string, { xp: number; time: number; done: boolean }>>({});
   const loadedLang = ref<string | null>(null);
+  /** Видані досягнення: id → { unlocked_at, progress_value }. */
+  const achievements = ref<Record<string, { unlocked_at: string; progress_value: number }>>({});
 
   const formattedTotalTime = computed(() => {
     const m = Math.round(totalTimeSec.value / 60);
@@ -47,6 +61,15 @@ export const useUserStore = defineStore('user', () => {
 
   async function loadUserStats(langCode: string) {
     try {
+      // Профіль із БД (ім'я, аватар, ціль)
+      try {
+        const prof = await getUserProfile(langCode);
+        userName.value = prof.name;
+        avatar.value = prof.avatar;
+        dailyGoalLessons.value = prof.daily_goal_lessons;
+      } catch (e) {
+        console.warn('getUserProfile:', e);
+      }
       const db = await initUserDatabase();
       const rows = await db.select<any[]>(
         'SELECT activity_date, xp_earned, time_spent_sec, daily_lesson_done FROM daily_activity WHERE lang_code = ?',
@@ -99,14 +122,56 @@ export const useUserStore = defineStore('user', () => {
         [langCode],
       );
       totalLearnedWords.value = terms.length;
+
+      // Досягнення з БД
+      try {
+        const ach = await db.select<any[]>(
+          'SELECT achievement_id, unlocked_at, progress_value FROM user_achievements WHERE lang_code = ?',
+          [langCode],
+        );
+        const map: Record<string, { unlocked_at: string; progress_value: number }> = {};
+        for (const a of ach) {
+          map[a.achievement_id] = {
+            unlocked_at: a.unlocked_at,
+            progress_value: Number(a.progress_value) || 0,
+          };
+        }
+        achievements.value = map;
+      } catch {
+        achievements.value = {};
+      }
       loadedLang.value = langCode;
     } catch (e) {
       console.warn('Не вдалося завантажити статистику користувача:', e);
     }
   }
 
+  /** Зберегти ім'я користувача (у user_profile). */
+  async function updateUserName(name: string) {
+    const lang = loadedLang.value || 'ainu';
+    userName.value = name.trim() || 'Learner';
+    try {
+      await saveUserProfile(lang, { name: userName.value });
+    } catch (e) {
+      console.warn('updateUserName:', e);
+    }
+  }
+
+  /** Зберегти ціль (уроків на день). */
+  async function updateDailyGoal(goal: number) {
+    const lang = loadedLang.value || 'ainu';
+    dailyGoalLessons.value = goal;
+    try {
+      await saveUserProfile(lang, { daily_goal_lessons: goal });
+    } catch (e) {
+      console.warn('updateDailyGoal:', e);
+    }
+  }
+
   return {
     userName,
+    avatar,
+    dailyGoalLessons,
     streakDays,
     totalXp,
     weeklyXp,
@@ -114,11 +179,14 @@ export const useUserStore = defineStore('user', () => {
     totalTimeSec,
     formattedTotalTime,
     dailyActivity,
+    achievements,
     loadedLang,
     xpToday,
     dailyDone,
     calendarDays,
     loadUserStats,
+    updateUserName,
+    updateDailyGoal,
   };
 });
 

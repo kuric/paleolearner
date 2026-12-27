@@ -168,6 +168,7 @@ export default {
     notFound: 'Текст не знайдено',
   },
   profile: {
+    userName: "Ім'я користувача",
     title: 'Профіль',
     learner: 'Учень',
     progress: 'Прогрес',

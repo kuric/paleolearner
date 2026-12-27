@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, shallowRef } from 'vue';
+import { computed, onMounted, ref, shallowRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import BearGreeting from 'src/components/common/BearGreeting.vue';
@@ -14,6 +14,7 @@ const route = useRoute();
 
 const profileReady = shallowRef(false);
 const showGreeting = computed(() => profileReady.value && !appStore.hasShownGreeting);
+const showMain = ref(false);
 
 const localeShort = computed(() => (appStore.locale === 'uk-UA' ? 'UA' : 'EN'));
 
@@ -44,6 +45,7 @@ function toggleLang() {
 
 function handleGreetingFinished() {
   appStore.markGreetingShown();
+  showMain.value = true;
 }
 
 onMounted(async () => {
@@ -55,6 +57,7 @@ onMounted(async () => {
     await userStore.loadProfile(lang);
   } finally {
     profileReady.value = true;
+    if (!showGreeting.value) showMain.value = true;
   }
   void userStore.loadUserStats(lang);
   window.addEventListener('paleoquest:lang-changed', (e: any) => {
@@ -67,7 +70,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <q-layout view="hHh lpR fFf" class="main-bg">
+    <q-layout v-if="showMain" view="hHh lpR fFf" class="main-bg">
     <!-- Верхній статус-бар: мова UI · стрік · XP -->
     <q-header class="app-header">
       <div class="top-bar">
@@ -124,6 +127,7 @@ onMounted(async () => {
         </router-link>
       </nav>
     </q-footer>
+  </q-layout>
 
     <!-- Повноекранне привітання при відкритті застосунку (1 раз за сесію) -->
     <Teleport to="body">
@@ -136,7 +140,6 @@ onMounted(async () => {
         />
       </Transition>
     </Teleport>
-  </q-layout>
 </template>
 
 <style scoped lang="scss">

@@ -69,6 +69,7 @@ export default {
     totalVocab: 'Words in course',
     corpus: 'Corpus',
     corpusStats: '{lemmas} lemmas · {tokens} tokens · {texts} texts',
+    testCompleteAll: 'Test: complete all lessons',
   },
   lesson: {
     theory: 'Theory',
@@ -110,6 +111,10 @@ export default {
     climbingNext: 'Climbing higher!',
     testFinish: 'Test: finish lesson without exercises',
     tapToContinue: 'Tap to open the map',
+    allDoneBadge: 'All lessons completed!',
+    allDoneTitle: 'You have reached the summit!',
+    allDoneSub: 'The course is complete — Kamuy the bear climbed the highest peak.',
+    replayAnimation: 'Replay animation',
     imageWordPrompt: 'What does this word mean?',
     wordPromptAinu: 'Which Ainu word means…',
   },

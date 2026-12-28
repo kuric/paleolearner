@@ -130,6 +130,9 @@
       :lesson-title="nextLessonTitle"
       @finished="goBack"
     />
+
+    <!-- Повноекранна сцена: ведмідь підіймається на вершину (усі уроки пройдено) -->
+    <BearSummitOverlay v-model="showSummit" @finished="goBack" />
   </q-page>
 </template>
 
@@ -143,6 +146,7 @@ import { useAppStore } from 'src/stores/useAppStore';
 import LessonTheoryView from 'src/components/lesson/LessonTheoryView.vue';
 import LessonSummary from 'src/components/lesson/LessonSummary.vue';
 import BearClimbOverlay from 'src/components/lesson/BearClimbOverlay.vue';
+import BearSummitOverlay from 'src/components/lesson/BearSummitOverlay.vue';
 import ExChoice from 'src/components/lesson/exercises/ExChoice.vue';
 import ExImageChoice from 'src/components/lesson/exercises/ExImageChoice.vue';
 import ExSentenceBuild from 'src/components/lesson/exercises/ExSentenceBuild.vue';
@@ -161,6 +165,8 @@ const exercise = computed(() => lessonStore.currentExercise);
 
 /** Оверлей кроку ведмедя після завершення уроку. */
 const showClimb = ref(false);
+/** Оверлей вершини — коли завершено останній урок курсу. */
+const showSummit = ref(false);
 
 function loc(uk?: string | null, en?: string | null): string {
   if (locale.value === 'uk-UA') return (uk && uk.trim()) || (en && en.trim()) || '';
@@ -184,10 +190,15 @@ const nextLessonTitle = computed(() => {
 });
 
 /** «Завершити» на підсумку → спершу показуємо сцену ведмедя, потім мапа. */
-function goToMapWithClimb() {
+async function goToMapWithClimb() {
   if (lessonStore.lesson) {
     // підтягнемо свіжий стан карти (щоб наступний урок уже був розблокований)
-    void courseStore.loadCourseMap(app.activeLang);
+    await courseStore.loadCourseMap(app.activeLang);
+  }
+  // Усі уроки курсу пройдено → показуємо сцену підйому на вершину
+  if (courseStore.totalLessonsCount > 0 && !courseStore.nextLesson()) {
+    showSummit.value = true;
+    return;
   }
   showClimb.value = true;
 }

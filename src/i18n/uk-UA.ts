@@ -69,6 +69,7 @@ export default {
     totalVocab: 'Слів у курсі',
     corpus: 'Корпус',
     corpusStats: '{lemmas} лем · {tokens} токенів · {texts} текстів',
+    testCompleteAll: 'Тест: завершити всі уроки',
   },
   lesson: {
     theory: 'Теорія',
@@ -112,6 +113,10 @@ export default {
     climbingNext: 'Піднімаємось вище!',
     testFinish: 'Тест: завершити урок без вправ',
     tapToContinue: 'Натисніть, щоб перейти на мапу',
+    allDoneBadge: 'Усі уроки пройдено!',
+    allDoneTitle: 'Ви на вершині гори!',
+    allDoneSub: 'Курс завершено — ведмідь Kamuy піднявся на найвищу вершину.',
+    replayAnimation: 'Повторити анімацію',
   },
   challenge: {
     title: 'Челендж',

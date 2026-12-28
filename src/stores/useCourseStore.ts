@@ -79,6 +79,27 @@ export const useCourseStore = defineStore('course', () => {
     return lessonId in completedStars.value;
   }
 
+  /**
+   * ТЕСТОВИЙ ШОРТКАТ: позначити всі уроки поточного курсу як пройдені (3 зірки).
+   * Записує їх у user_lessons одразу (без проходження уроків) та оновлює стан карти.
+   */
+  async function completeAllLessons(langCode: string, stars = 3): Promise<number> {
+    const userDb = await initUserDatabase();
+    const list = lessons.value.length ? lessons.value : await listLessonRows(langCode);
+    if (!lessons.value.length) lessons.value = list;
+    for (const l of list) {
+      await userDb.execute(
+        `INSERT INTO user_lessons (lang_code, lesson_id, stars, completed_at)
+         VALUES (?, ?, ?, datetime('now'))
+         ON CONFLICT(lang_code, lesson_id) DO UPDATE SET
+         stars = MAX(stars, excluded.stars), completed_at = excluded.completed_at`,
+        [langCode, l.id, stars],
+      );
+    }
+    await loadCourseMap(langCode);
+    return list.length;
+  }
+
   /** Доступ до уроку: перший урок і наступний після завершеного. */
   function isUnlocked(index: number): boolean {
     if (index <= 0) return true;
@@ -116,6 +137,7 @@ export const useCourseStore = defineStore('course', () => {
     totalStars,
     totalVocab,
     loadCourseMap,
+    completeAllLessons,
     isCompleted,
     isUnlocked,
     nextLesson,

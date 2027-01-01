@@ -27,6 +27,7 @@
       "allow": [
         { "path": "$RESOURCE/resources/ainu.sqlite" },
         { "path": "$RESOURCE/ainu.sqlite" },
+        { "path": "$RESOURCE/**" },
         { "path": "$APPDATA/**" }
       ]
     }

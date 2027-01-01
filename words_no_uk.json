@@ -1,0 +1,546 @@
+[
+  {
+    "lemma": "yay",
+    "count": 250,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "REFL-",
+    "uk": "REFL-"
+  },
+  {
+    "lemma": "na",
+    "count": 245,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "SGST",
+    "uk": "SGST"
+  },
+  {
+    "lemma": "rusuy",
+    "count": 154,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "DESID",
+    "uk": "DESID"
+  },
+  {
+    "lemma": "si",
+    "count": 109,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "REFL-",
+    "uk": "REFL-"
+  },
+  {
+    "lemma": "V1",
+    "count": 68,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "RFN1",
+    "uk": "RFN1"
+  },
+  {
+    "lemma": "iskar",
+    "count": 64,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "iskar",
+    "uk": "iskar"
+  },
+  {
+    "lemma": "rok",
+    "count": 51,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "ITR.PL",
+    "uk": "ITR.PL"
+  },
+  {
+    "lemma": "hawe",
+    "count": 45,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "REP.EV",
+    "uk": "REP.EV"
+  },
+  {
+    "lemma": "rewsi",
+    "count": 45,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "lodge",
+    "uk": " colocado"
+  },
+  {
+    "lemma": "ci",
+    "count": 44,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "RES-",
+    "uk": "RES-"
+  },
+  {
+    "lemma": "y",
+    "count": 43,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "EP-",
+    "uk": "EP-"
+  },
+  {
+    "lemma": "siri",
+    "count": 42,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "VIS.EV",
+    "uk": "VIS.EV"
+  },
+  {
+    "lemma": "w",
+    "count": 42,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "EP-",
+    "uk": "EP-"
+  },
+  {
+    "lemma": "yan",
+    "count": 36,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "IMP.POL",
+    "uk": "IMP.POL"
+  },
+  {
+    "lemma": "iteki",
+    "count": 33,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "PROH ー",
+    "uk": "PROH ー"
+  },
+  {
+    "lemma": "inne",
+    "count": 32,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "2PL.A=",
+    "uk": "2PL.A="
+  },
+  {
+    "lemma": "ehe",
+    "count": 24,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "POSS",
+    "uk": "POSS"
+  },
+  {
+    "lemma": "yupet",
+    "count": 24,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "Yupet",
+    "uk": "Yupet"
+  },
+  {
+    "lemma": "humi",
+    "count": 23,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "NONVIS.EV",
+    "uk": "NONVIS.EV"
+  },
+  {
+    "lemma": "Kusur",
+    "count": 14,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "Kusur",
+    "uk": "Kusur"
+  },
+  {
+    "lemma": "mintuci",
+    "count": 14,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "Mintuci",
+    "uk": "Mintuci"
+  },
+  {
+    "lemma": "aan",
+    "count": 12,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "ADM",
+    "uk": "ADM"
+  },
+  {
+    "lemma": "Kuttarusi",
+    "count": 12,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "Kuttarusi",
+    "uk": "Kuttarusi"
+  },
+  {
+    "lemma": "Tokapci",
+    "count": 9,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "Tokapci",
+    "uk": "Tokapci"
+  },
+  {
+    "lemma": "V2",
+    "count": 9,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "RFN2",
+    "uk": "RFN2"
+  },
+  {
+    "lemma": "anan",
+    "count": 7,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "ADM",
+    "uk": "ADM"
+  },
+  {
+    "lemma": "Cenpak",
+    "count": 7,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "Cenpak",
+    "uk": "Cenpak"
+  },
+  {
+    "lemma": "hoynasir",
+    "count": 7,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "Hoynasir",
+    "uk": "Hoynasir"
+  },
+  {
+    "lemma": "okikurmi",
+    "count": 7,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "Okikurumi",
+    "uk": "Okikurumi"
+  },
+  {
+    "lemma": "Osorkot",
+    "count": 6,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "Osorkot",
+    "uk": "Osorkot"
+  },
+  {
+    "lemma": "samayunkur",
+    "count": 6,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "Samayunkur",
+    "uk": "Samayunkur"
+  },
+  {
+    "lemma": "V3",
+    "count": 6,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "RFN3",
+    "uk": "RFN3"
+  },
+  {
+    "lemma": "ikuresuye",
+    "count": 5,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "Ikuresuye",
+    "uk": "Ikuresuye"
+  },
+  {
+    "lemma": "yehe",
+    "count": 5,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "POSS",
+    "uk": "POSS"
+  },
+  {
+    "lemma": "cicikew",
+    "count": 4,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "cicikew",
+    "uk": "cicikew"
+  },
+  {
+    "lemma": "hot",
+    "count": 4,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "20",
+    "uk": "20"
+  },
+  {
+    "lemma": "ipokas",
+    "count": 4,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "urgly",
+    "uk": " brzydki"
+  },
+  {
+    "lemma": "kemkacikappo",
+    "count": 4,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "kemkacikappo",
+    "uk": "kemkacikappo"
+  },
+  {
+    "lemma": "konna",
+    "count": 4,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "RTM",
+    "uk": "RTM"
+  },
+  {
+    "lemma": "kayki",
+    "count": 2,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "EMPH",
+    "uk": "EMPH"
+  },
+  {
+    "lemma": "Penanpe",
+    "count": 2,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "Penanpe",
+    "uk": "Penanpe"
+  },
+  {
+    "lemma": "…",
+    "count": 1,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": null,
+    "uk": "…"
+  },
+  {
+    "lemma": "anramasu",
+    "count": 1,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": null,
+    "uk": "anramasu"
+  },
+  {
+    "lemma": "ateyatenna",
+    "count": 1,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": null,
+    "uk": "ateyatenna"
+  },
+  {
+    "lemma": "atki",
+    "count": 1,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "INTR",
+    "uk": "INTR"
+  },
+  {
+    "lemma": "eham",
+    "count": 1,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "lodge",
+    "uk": " colocado"
+  },
+  {
+    "lemma": "emomnatara",
+    "count": 1,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": null,
+    "uk": "emomnatara"
+  },
+  {
+    "lemma": "enucisike",
+    "count": 1,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": null,
+    "uk": "enucisike"
+  },
+  {
+    "lemma": "eok",
+    "count": 1,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": null,
+    "uk": "eok"
+  },
+  {
+    "lemma": "kewpispare",
+    "count": 1,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": null,
+    "uk": "kewpispare"
+  },
+  {
+    "lemma": "KOMARU",
+    "count": 1,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": null,
+    "uk": "KOMARU"
+  },
+  {
+    "lemma": "koyankoyan",
+    "count": 1,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": null,
+    "uk": "koyankoyan"
+  },
+  {
+    "lemma": "ocakaipe",
+    "count": 1,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "ocakaipe",
+    "uk": "ocakaipe"
+  },
+  {
+    "lemma": "okita",
+    "count": 1,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": null,
+    "uk": "okita"
+  },
+  {
+    "lemma": "osorkot",
+    "count": 1,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "osorkot",
+    "uk": "osorkot"
+  },
+  {
+    "lemma": "Pananpe",
+    "count": 1,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "Pananpe",
+    "uk": "Pananpe"
+  },
+  {
+    "lemma": "Ponyaunpe",
+    "count": 1,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "Ponyaunpe",
+    "uk": "Ponyaunpe"
+  },
+  {
+    "lemma": "rapapse",
+    "count": 1,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": null,
+    "uk": "rapapse"
+  },
+  {
+    "lemma": "rokoka",
+    "count": 1,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "ADM.PL",
+    "uk": "ADM.PL"
+  },
+  {
+    "lemma": "Sinutapka",
+    "count": 1,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "Sinutapka",
+    "uk": "Sinutapka"
+  },
+  {
+    "lemma": "SITARA",
+    "count": 1,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": null,
+    "uk": "SITARA"
+  },
+  {
+    "lemma": "tuyka",
+    "count": 1,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": null,
+    "uk": "tuyka"
+  },
+  {
+    "lemma": "uko",
+    "count": 1,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "REC",
+    "uk": "REC"
+  },
+  {
+    "lemma": "Urayusnay",
+    "count": 1,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "Urayusnay",
+    "uk": "Urayusnay"
+  },
+  {
+    "lemma": "V1:apemerumeru",
+    "count": 1,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "RFN1",
+    "uk": "RFN1"
+  },
+  {
+    "lemma": "V3:apemerumeru",
+    "count": 1,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "RFN3",
+    "uk": "RFN3"
+  },
+  {
+    "lemma": "yayerap",
+    "count": 1,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "COMP",
+    "uk": "COMP"
+  },
+  {
+    "lemma": "yor",
+    "count": 1,
+    "pos": null,
+    "dictTranslation": null,
+    "gloss": "EP-place",
+    "uk": "EP-place"
+  }
+]

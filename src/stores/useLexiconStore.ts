@@ -32,27 +32,57 @@ export const useLexiconStore = defineStore('lexicon', () => {
 
   const locale = computed(() => app.locale);
 
+  /** Значення поля, якщо воно не є псевдо-перекладом (порожнє, сама лема або тег). */
+  function realTranslation(value: string | null | undefined, l: LexiconLemma): string {
+    const v = (value || '').trim();
+    if (!v) return '';
+    if (v.toLowerCase() === l.lemma.trim().toLowerCase()) return '';
+    if (v === (l.gloss || '').trim()) return '';
+    return v;
+  }
+
+  /** Переклад із словника за лемою (запасне джерело, якщо лексикон без uk/en). */
+  function dictEntryFor(lemma: string): DictionaryEntry | undefined {
+    const key = lemma.trim().toLowerCase();
+    return dictionary.value.find((d) => d.transliteration.trim().toLowerCase() === key);
+  }
+
   function translationOf(l: LexiconLemma): string {
-    if (isUk(locale.value)) return (l.uk && l.uk.trim()) || l.dictTranslation || l.gloss || '';
-    return (l.dictTranslation && l.dictTranslation.trim()) || l.uk || l.gloss || '';
+    const uk = realTranslation(l.uk, l);
+    const dt = realTranslation(l.dictTranslation, l);
+    if (isUk(locale.value)) return uk || dt || realTranslation(l.gloss, l) || '';
+    return dt || uk || realTranslation(l.gloss, l) || '';
   }
 
   function altTranslationOf(l: LexiconLemma): string {
-    if (isUk(locale.value)) return l.dictTranslation || '';
-    return l.uk || '';
+    if (isUk(locale.value)) return realTranslation(l.dictTranslation, l);
+    return realTranslation(l.uk, l);
   }
 
   const entries = computed<LexiconDisplay[]>(() =>
-    lexicon.value.map((l) => ({
-      key: l.lemma,
-      lemma: l.lemma,
-      translation: translationOf(l),
-      altTranslation: altTranslationOf(l),
-      gloss: l.gloss || '',
-      pos: l.pos || '',
-      count: l.count || 0,
-      isBookmarked: bookmarked.value.has(l.lemma),
-    })),
+    lexicon.value.map((l) => {
+      let translation = translationOf(l);
+      let altTranslation = altTranslationOf(l);
+      // Лексикон для частини слів має лише gloss-тег (напр. `lodge`/`colocado`)
+      // або порожній uk — тоді беремо переклад із словника морфем.
+      if (!translation) {
+        const d = dictEntryFor(l.lemma);
+        const en = (d?.translation || d?.meaningEn || '').trim();
+        const uk = (d?.ukrainian || d?.meaningUa || '').trim();
+        translation = isUk(locale.value) ? uk || en : en || uk;
+        altTranslation = isUk(locale.value) ? en : uk;
+      }
+      return {
+        key: l.lemma,
+        lemma: l.lemma,
+        translation,
+        altTranslation,
+        gloss: l.gloss || '',
+        pos: l.pos || '',
+        count: l.count || 0,
+        isBookmarked: bookmarked.value.has(l.lemma),
+      };
+    }),
   );
 
   const filteredEntries = computed(() => {

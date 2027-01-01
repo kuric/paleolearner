@@ -27,7 +27,11 @@
             @click="choose(card.key)"
           >
             <img :src="cardImage(card.key)" :alt="card.ainu" />
-            <div class="image-choice__label">{{ card.ainu }}</div>
+
+            <div v-if="card.translation" class="image-choice__sub">
+              {{ card.translation }}
+            </div>
+            <div v-else class="image-choice__label">{{ card.ainu }}</div>
           </div>
         </div>
       </div>
@@ -62,7 +66,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useMedia } from 'src/composables/useMedia';
+import { usePhraseAudio } from 'src/composables/usePhraseAudio';
 import { imageForLemma } from 'src/components/lesson/assetRegistry';
 
 export interface ImageCard {
@@ -81,7 +85,10 @@ const props = defineProps<{
 }>();
 const emit = defineEmits(['completed', 'mistake']);
 const { t } = useI18n();
-const { playPackAudio } = useMedia();
+// Голос із audio_clips (mp3-файли, які вже лежать у packs/<lang>/audio/),
+// а не застарілий шлях `audio/<слово>.ogg` (таких файлів у пакеті немає —
+// звідси й була NotSupportedError: «no supported source was found»).
+const { speak } = usePhraseAudio();
 
 const answered = ref(false);
 const lastCorrect = ref(false);
@@ -92,7 +99,7 @@ function cardImage(key: string): string {
 }
 
 function play() {
-  void playPackAudio(props.langCode, `audio/${props.ainuWord}.ogg`, true).catch(() => {});
+  void speak(props.ainuWord).catch(() => {});
 }
 
 function choose(key: string) {

@@ -86,6 +86,8 @@ export function generateExercises(
       uk?: string | null;
       en?: string | null;
     }[];
+    /** Мапа перекладу лем зі словника БД (ключ — lemma у нижньому регістрі). */
+    dictTranslations?: Map<string, string>;
   },
 ): GeneratedExercise[] {
   const vocab = lesson.vocabulary || [];
@@ -192,10 +194,14 @@ export function generateExercises(
         if (usedFiles.has(w.file) || w.key === correctKey) continue;
         usedFiles.add(w.file);
         const v = vocab.find((x) => x.ainu.trim().toLowerCase() === w.key);
+        const fromVocab = v ? vocabMeaning(v, locale) : undefined;
+        const dictTrans =
+          opts?.dictTranslations?.get(w.key.trim().toLowerCase()) ??
+          opts?.dictTranslations?.get(w.ainu.trim().toLowerCase());
         others.push({
           key: w.key,
           ainu: w.ainu,
-          translation: v ? vocabMeaning(v, locale) : undefined,
+          translation: dictTrans ?? fromVocab,
         });
       }
     }

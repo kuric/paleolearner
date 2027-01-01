@@ -147,6 +147,13 @@
             </div>
             <div v-if="entry.ipa" class="text-caption text-dim">IPA: {{ entry.ipa }}</div>
           </div>
+          <q-btn
+            round
+            flat
+            icon="volume_up"
+            :disable="!hasAudio"
+            @click="playSingle(entry.transliteration)"
+          />
         </div>
       </div>
     </template>
@@ -158,16 +165,18 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useLexiconStore } from 'src/stores/useLexiconStore';
 import { useAppStore } from 'src/stores/useAppStore';
-import { useMedia } from 'src/composables/useMedia';
+import { usePhraseAudio } from 'src/composables/usePhraseAudio';
 import { imageForLemma } from 'src/components/lesson/assetRegistry';
 
 const store = useLexiconStore();
 const app = useAppStore();
 const { t, locale } = useI18n();
-const { playPackAudio } = useMedia();
+// Голос із audio_clips: mp3-файли лежать у packs/<lang>/audio/, а не старі .ogg
+const { speak } = usePhraseAudio();
 
 const tab = ref<'lexicon' | 'dictionary'>('lexicon');
-const hasAudio = ref(false);
+// Аудіо в пакеті є (mp3 винесені з БД у файли) — кнопки активні
+const hasAudio = ref(true);
 const playing = ref(false);
 
 function loc(uk?: string | null, en?: string | null): string {
@@ -189,14 +198,9 @@ const filteredDictionary = computed(() => {
   );
 });
 
-// Аудіо в пакеті айну відсутнє (папка audio порожня) — кнопки дизейблимо, але логіка готова
-function detectAudio(): boolean {
-  return false;
-}
-
-function playSingle(_lemma: string) {
+function playSingle(lemma: string) {
   if (!hasAudio.value) return;
-  void playPackAudio(app.activeLang, `audio/${_lemma}.ogg`, true);
+  void speak(lemma).catch(() => {});
 }
 
 let stopFlag = false;
@@ -206,14 +210,13 @@ async function playAll() {
   stopFlag = false;
   for (const term of store.filteredEntries) {
     if (stopFlag) break;
-    await playPackAudio(app.activeLang, `audio/${term.key}.ogg`, true);
+    await speak(term.key).catch(() => {});
     await new Promise((r) => setTimeout(r, 900));
   }
   playing.value = false;
 }
 
 onMounted(async () => {
-  hasAudio.value = detectAudio();
   await store.loadLexicon(app.activeLang);
 });
 

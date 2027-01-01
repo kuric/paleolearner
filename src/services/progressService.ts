@@ -82,6 +82,14 @@ export const ACHIEVEMENTS: Achievement[] = [
     target: 1,
     metric: 'perfect',
   },
+  {
+    id: 'course_summit',
+    title_uk: 'Вершина',
+    title_en: 'Summit',
+    icon: 'terrain',
+    target: 1,
+    metric: 'course',
+  },
 ];
 
 const PROFILE_DEFAULTS = { name: 'Learner', avatar: '', daily_goal_lessons: 1 };
@@ -213,7 +221,14 @@ export async function getUnlockedAchievements(
 /** Оцінює досягнення за поточними метриками; повертає id нових. */
 export async function evaluateAchievements(
   langCode: string,
-  metrics: { lessons: number; streak: number; words: number; xp: number; perfect: number },
+  metrics: {
+    lessons: number;
+    streak: number;
+    words: number;
+    xp: number;
+    perfect: number;
+    course?: number;
+  },
 ): Promise<string[]> {
   const db = await initUserDatabase();
   const already = await getUnlockedAchievements(langCode);

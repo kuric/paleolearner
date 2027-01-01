@@ -70,6 +70,7 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useMedia } from 'src/composables/useMedia';
+import { usePhraseAudio } from 'src/composables/usePhraseAudio';
 
 export interface MatchCardData {
   id: string;
@@ -82,7 +83,8 @@ export interface MatchCardData {
 const props = defineProps<{ cardsData: MatchCardData[]; langCode: string }>();
 const emit = defineEmits(['completed', 'mistake']);
 const { t } = useI18n();
-const { playPackAudio, getPackAssetUrl } = useMedia();
+const { getPackAssetUrl } = useMedia();
+const { speak } = usePhraseAudio();
 
 const cards = ref(
   props.cardsData.map((c) => ({
@@ -109,7 +111,14 @@ function checkMatch(card: (typeof cards.value)[number]) {
   if (!currentChip.value || card.matched) return;
   if (card.id === currentChip.value.id) {
     card.matched = true;
-    void playPackAudio(props.langCode, card.audio_path || '', true);
+    // Голос — через speak() (шукає в audio_clips за текстом, або бере audio_path)
+    if (card.audio_path) {
+      void getPackAssetUrl(props.langCode, card.audio_path).then((url) => {
+        if (url) new Audio(url).play().catch(() => {});
+      });
+    } else {
+      void speak(card.target_text).catch(() => {});
+    }
     remainingQueue.value.shift();
   } else {
     card.wrongShake = true;

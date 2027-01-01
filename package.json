@@ -25,7 +25,9 @@
     "check": "pnpm run typecheck && pnpm run lint && pnpm run format:check",
     "android:build:apk": "bash tools/tauri-android.sh release",
     "android:build:apk:release": "bash tools/tauri-android.sh release --target aarch64",
-    "db:build": "python3 tools/build_ainu_db.py"
+    "db:build": "python3 tools/build_ainu_db.py",
+    "db:optimize": "python3 tools/optimize_ainu_db.py",
+    "db:export:web": "node tools/export_web_content.mjs"
   },
   "dependencies": {
     "@quasar/extras": "^2.1.0",

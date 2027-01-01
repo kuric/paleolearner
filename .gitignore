@@ -6,3 +6,8 @@ src-tauri/keystore/
 *.sqlite
 .env
 src-tauri/keystore/
+# Аудіо й контент винесені з БД у файли (tools/optimize_ainu_db.py, tools/export_content_files.py)
+public/audio/
+src-tauri/resources/audio/
+public/content/
+src-tauri/resources/content/

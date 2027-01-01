@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { computed, ref, watch } from 'vue';
 import { initUserDatabase } from 'src/boot/database';
-import { getLessonContent, getLexicon } from 'src/services/CourseDatabaseService';
+import { getLessonContent, getLexicon, listLessonRows } from 'src/services/CourseDatabaseService';
 import {
   generateExercises,
   relocalizeExercises,
@@ -94,7 +94,19 @@ export const useLessonStore = defineStore('lesson', () => {
       const lexicon = await getLexicon(langCode).catch(() => []);
       lexIndex.value = new Map(lexicon.map((l) => [l.lemma.trim().toLowerCase(), l]));
 
-      queue.value = generateExercises(langCode, content, app.locale);
+      // Переклади лем зі словника БД (AINU_LEXICON) для картинок-дистракторів,
+      // яких немає у vocabulary уроку.
+      const dictTranslations = new Map<string, string>();
+      for (const l of lexicon) {
+        const key = l.lemma.trim().toLowerCase();
+        if (dictTranslations.has(key)) continue;
+        const uk = (l.uk || '').trim();
+        const en = (l.dictTranslation || l.gloss || '').trim();
+        const trans = app.locale === 'uk-UA' ? uk || en || '' : en || uk || '';
+        if (trans) dictTranslations.set(key, trans);
+      }
+
+      queue.value = generateExercises(langCode, content, app.locale, { dictTranslations });
       // Фіксуємо вправи уроку в БД (стабільні exercise_id для прогресу)
       void seedLessonExercises(langCode, id).catch(() => {});
     } catch (e: any) {
@@ -201,14 +213,20 @@ export const useLessonStore = defineStore('lesson', () => {
       );
       // Досягнення (перераховуємо після оновлення статистики)
       await userStore.loadUserStats(activeLang.value);
-      const lessonsDone = Object.keys(courseCompleted(await getAllCompletedLessons())).length;
+      const completedIds = await getAllCompletedLessons();
+      const lessonsDone = Object.keys(courseCompleted(completedIds)).length;
       const perfect = starsEarned.value === 3 ? 1 : 0;
+      // «Вершина»: усі уроки курсу пройдено
+      const allLessonIds = (await listLessonRows(activeLang.value)).map((l) => l.id);
+      const course =
+        allLessonIds.length > 0 && allLessonIds.every((id) => completedIds.includes(id)) ? 1 : 0;
       const unlocked = await evaluateAchievements(activeLang.value, {
         lessons: lessonsDone,
         streak: userStore.streakDays,
         words: userStore.totalLearnedWords,
         xp: userStore.totalXp,
         perfect,
+        course,
       });
       if (unlocked.length) console.info('Нові досягнення:', unlocked);
     } catch (e) {

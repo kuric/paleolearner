@@ -29,7 +29,9 @@
   },
   "bundle": {
     "resources": [
-      "resources/ainu.sqlite"
+      "resources/ainu.sqlite",
+      "resources/audio",
+      "resources/content"
     ]
   }
 }

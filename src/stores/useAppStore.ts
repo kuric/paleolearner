@@ -87,7 +87,7 @@ export const useAppStore = defineStore('app', () => {
       const rows = await db.select<any[]>('SELECT value FROM app_state WHERE key = ?', [
         'ui_theme',
       ]);
-      t = (rows.length && rows[0].value) ? (rows[0].value as Theme) : detectTheme();
+      t = rows.length && rows[0].value ? (rows[0].value as Theme) : detectTheme();
     } catch {
       t = detectTheme();
     }

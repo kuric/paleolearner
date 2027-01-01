@@ -33,7 +33,7 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  src: 'src/assets/map/bear-summit-sprite.png',
+  src: 'src/assets/map/bear-summit-sprite.webp',
   size: 200,
   duration: 2400,
   loop: false,

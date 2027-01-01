@@ -61,12 +61,13 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { GeneratedExercise } from 'src/services/ExerciseGenerator';
-import { useMedia } from 'src/composables/useMedia';
+import { usePhraseAudio } from 'src/composables/usePhraseAudio';
 
 const props = defineProps<{ exercise: GeneratedExercise; langCode: string }>();
 const emit = defineEmits(['completed', 'mistake']);
 const { t } = useI18n();
-const { playPackAudio } = useMedia();
+// Голос із audio_clips (mp3 у packs/<lang>/audio/), а не старий `audio/<слово>.ogg`
+const { speak } = usePhraseAudio();
 
 const answered = ref(false);
 const lastCorrect = ref(false);
@@ -85,7 +86,7 @@ function choose(opt: string) {
   lastCorrect.value = ok;
   if (ok) {
     const ainuWord = isAinuPrompt.value ? props.exercise.prompt : opt;
-    void playPackAudio(props.langCode, `audio/${ainuWord}.ogg`, true).catch(() => {});
+    void speak(ainuWord).catch(() => {});
   } else {
     emit('mistake');
   }

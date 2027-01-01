@@ -44,11 +44,14 @@ const formattedTime = computed(() => {
 });
 
 const achievementList = computed(() => {
+  const total = courseStore.totalLessonsCount;
+  const done = courseStore.completedLessonIds.size;
   const metrics: Record<string, number> = {
-    lessons: courseStore.completedLessonIds.size,
+    lessons: done,
     streak: userStore.streakDays,
     words: userStore.totalLearnedWords,
     xp: userStore.totalXp,
+    course: total > 0 && done >= total ? 1 : 0,
   };
   return ACHIEVEMENTS.map((a) => {
     const unlockedRow = userStore.achievements[a.id];

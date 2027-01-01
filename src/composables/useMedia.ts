@@ -6,7 +6,15 @@ export function useMedia() {
   async function getPackAssetUrl(langCode: string, relativePath: string): Promise<string> {
     if (!relativePath) return '';
     if (!isTauriRuntime()) {
-      // У веб-режимі повертаємо відносний шлях (для картинок/аудіо у /packs/...)
+      // У веб-режимі — відносно сторінки (публічні файли з public/ лежать у корені dist/spa),
+      // щоб працювало й при роздачі з підкаталогу (publicPath: './').
+      if (typeof document !== 'undefined' && document.baseURI) {
+        try {
+          return new URL(relativePath, document.baseURI).href;
+        } catch {
+          /* ignore */
+        }
+      }
       return `/${relativePath}`;
     }
     const base = await appDataDir();

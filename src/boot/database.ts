@@ -13,10 +13,12 @@ export interface DbLike {
 
 interface WebContent {
   lessons: LessonRow[];
+  /** content уроку: JSON-рядок або `gzip:<base64>` (див. tools/export_web_content.mjs). */
   lessonContent: Record<string, string>;
   datasets: Record<string, string>;
   texts: TextSummaryRow[];
   textContent: Record<string, string>;
+  audioPaths?: Record<string, string>;
 }
 
 function isTauri(): boolean {
@@ -301,6 +303,23 @@ function createWebLanguageDb(langCode: string): DbLike {
       if (/FROM\s+language_meta/i.test(q)) {
         return [{ code: langCode, name_uk: langCode, name_en: langCode }] as unknown as T;
       }
+      if (/FROM\s+audio_clips/i.test(q)) {
+        // Після оптимізації БД в audio_clips лише file_path; у веб-режимі
+        // повертається запис із `file_path` (застосунок сам резолвить URL).
+        const paths = content.audioPaths || {};
+        if (/WHERE\s+phrase_key\s*=\s*\?/i.test(q)) {
+          const key = String(bindings[0] ?? '')
+            .trim()
+            .replace(/\s+/g, ' ')
+            .toLowerCase();
+          const filePath = paths[key];
+          return (filePath ? [{ file_path: filePath }] : []) as unknown as T;
+        }
+        return Object.entries(paths).map(([phrase_key, file_path]) => ({
+          phrase_key,
+          file_path,
+        })) as unknown as T;
+      }
       return [] as unknown as T;
     },
     async execute(): Promise<unknown> {
@@ -323,6 +342,29 @@ async function tauriDatabase(): Promise<any> {
 async function tauriAppDataDir(): Promise<string> {
   const m = await import('@tauri-apps/api/path');
   return m.appDataDir();
+}
+
+async function resolveResource(rel: string): Promise<string> {
+  const m = await import('@tauri-apps/api/path');
+  return m.resolveResource(rel);
+}
+
+/** Рекурсивно копіює каталог у Tauri (fs API без рекурсивного copy). */
+async function copyDirRecursive(srcDir: string, destDir: string): Promise<void> {
+  const { join } = await import('@tauri-apps/api/path');
+  const fs = await tauriFs();
+  await fs.mkdir(destDir, { recursive: true });
+  const entries = await fs.readDir(srcDir);
+  for (const e of entries) {
+    const src = await join(srcDir, e.name);
+    const dest = await join(destDir, e.name);
+    if (e.isDirectory) {
+      await copyDirRecursive(src, dest);
+    } else if (e.isFile) {
+      const data = await fs.readFile(src);
+      await fs.writeFile(dest, data);
+    }
+  }
 }
 
 async function tauriFs() {
@@ -528,6 +570,26 @@ export async function getLanguageDb(langCode: string): Promise<DbLike> {
       await fs.writeFile(dbPath, new Uint8Array(buf));
     } catch (e) {
       console.warn('Не вдалося скопіювати вбудовану базу ainu.sqlite:', e);
+    }
+  }
+
+  // Важкий контент поруч із БД (OptimizeDB.md): audio/*.mp3 і content/lessons|<id>.json,
+  // content/texts/<id>.json — окремі файли, читаються на вимогу.
+  // При першому запуску копіюємо їх із ресурсів застосунку ($RESOURCE/audio,
+  // $RESOURCE/content; у dev — src-tauri/resources/... відносно cwd).
+  for (const sub of ['audio', 'content'] as const) {
+    try {
+      const destDir = await join(packDir, sub);
+      if (await fs.exists(destDir)) continue;
+      const resDir = await resolveResource(sub).catch(() => null);
+      const candidates = [resDir, `resources/${sub}`].filter(Boolean) as string[];
+      for (const srcDir of candidates) {
+        if (!(await fs.exists(srcDir))) continue;
+        await copyDirRecursive(srcDir, destDir);
+        break;
+      }
+    } catch (e) {
+      console.warn(`Не вдалося скопіювати ${sub}-файли:`, e);
     }
   }
 

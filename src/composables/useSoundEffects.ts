@@ -1,5 +1,12 @@
 // Синтезатор звукових ефектів на базі Web Audio API (0 КБ зовнішніх файлів).
 // Працює повністю офлайн на Linux, Android і у браузері.
+//
+// Окрім мелодій (playIrankarapteChime) тут є приємні короткі кліки для кнопок:
+//   • playTap()    — м'який дерев'яний "тук" (натискання кнопки);
+//   • playToggle() — легке підсвічування (перемикачі/ті, що лишають стан);
+//   • playSuccess()/playError() — відгук на правильну/неправильну відповідь.
+// Глобальний делегат у src/boot/app.ts кличе playTap() на будь-якій кнопці
+// застосунку, якщо увімкнено appStore.sfxEnabled.
 
 import { useAppStore } from 'src/stores/useAppStore';
 
@@ -55,6 +62,14 @@ function getAudioGraph(): { ctx: AudioContext; output: AudioNode } | null {
   return { ctx: sharedCtx, output: sharedOutput! };
 }
 
+function resumeIfSuspended(ctx: AudioContext) {
+  if (ctx.state === 'suspended') {
+    void ctx.resume().catch(() => {
+      /* autoplay policy може заблокувати звук до першого кліку */
+    });
+  }
+}
+
 /**
  * Щипок однієї "струни" тонкорі:
  * основний тон (triangle) + 2-га і 3-тя гармоніки (sine) через динамічний lowpass-фільтр.
@@ -107,24 +122,74 @@ function pluckString(
   }
 }
 
+/** Короткий дерев'яний "тук" — така сама фактура, як у струни, лише дуже коротка. */
+function woodTick(
+  ctx: AudioContext,
+  destination: AudioNode,
+  freq: number,
+  startAt: number,
+  duration: number,
+  velocity: number,
+) {
+  const osc = ctx.createOscillator();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(freq, startAt);
+  osc.frequency.exponentialRampToValueAtTime(freq * 0.82, startAt + duration);
+
+  const noise = ctx.createBufferSource();
+  const noiseBuf = ctx.createBuffer(
+    1,
+    Math.max(1, Math.floor(ctx.sampleRate * 0.02)),
+    ctx.sampleRate,
+  );
+  const data = noiseBuf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+  noise.buffer = noiseBuf;
+
+  const noiseGain = ctx.createGain();
+  noiseGain.gain.setValueAtTime(0.06, startAt);
+  noiseGain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.02);
+
+  const env = ctx.createGain();
+  env.gain.setValueAtTime(0.0001, startAt);
+  env.gain.linearRampToValueAtTime(velocity, startAt + 0.006);
+  env.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(Math.min(freq * 6, 2600), startAt);
+
+  osc.connect(env);
+  noise.connect(noiseGain);
+  noiseGain.connect(env);
+  env.connect(lp);
+  lp.connect(destination);
+
+  osc.start(startAt);
+  osc.stop(startAt + duration + 0.03);
+  noise.start(startAt);
+  noise.stop(startAt + 0.03);
+}
+
 export function useSoundEffects() {
   const appStore = useAppStore();
+
+  function graphIfEnabled() {
+    if (!appStore.sfxEnabled) return null;
+    const graph = getAudioGraph();
+    if (!graph) return null;
+    resumeIfSuspended(graph.ctx);
+    return graph;
+  }
 
   /**
    * Теплий 5-струнний перебір у пентатоніці (стилізація під айнський тонкорі),
    * розрахований на 3.2-секундну анімацію жесту "Irankarapte".
    */
   function playIrankarapteChime() {
-    if (!appStore.sfxEnabled) return;
-    const graph = getAudioGraph();
+    const graph = graphIfEnabled();
     if (!graph) return;
     const { ctx, output } = graph;
-
-    if (ctx.state === 'suspended') {
-      void ctx.resume().catch(() => {
-        /* autoplay policy може заблокувати звук до першого кліку */
-      });
-    }
 
     const now = ctx.currentTime + 0.02;
     // D3, A3, D4, E4, F#4 — теплий 5-струнний стрій у ре-мажорній пентатоніці
@@ -143,5 +208,84 @@ export function useSoundEffects() {
     pluckString(ctx, output, 293.66, now + 2.25, 1.4, 0.09);
   }
 
-  return { playIrankarapteChime };
+  /** Короткий м'який клік для будь-якої кнопки. */
+  function playTap() {
+    const graph = graphIfEnabled();
+    if (!graph) return;
+    const { ctx, output } = graph;
+    const now = ctx.currentTime + 0.005;
+    // D4 + трохи вище — легкий дерев'яний акцент, не гучніший за голос
+    woodTick(ctx, output, 440, now, 0.09, 0.09);
+    woodTick(ctx, output, 660, now + 0.012, 0.07, 0.05);
+  }
+
+  /** Перемикач: два напівтонові "цоки" — коли стан змінюється. */
+  function playToggle() {
+    const graph = graphIfEnabled();
+    if (!graph) return;
+    const { ctx, output } = graph;
+    const now = ctx.currentTime + 0.005;
+    woodTick(ctx, output, 523.25, now, 0.07, 0.07);
+    woodTick(ctx, output, 659.25, now + 0.05, 0.09, 0.07);
+  }
+
+  /** Правильна відповідь: дві струни у висхідній кварті. */
+  function playSuccess() {
+    const graph = graphIfEnabled();
+    if (!graph) return;
+    const { ctx, output } = graph;
+    const now = ctx.currentTime + 0.01;
+    pluckString(ctx, output, 440.0, now, 0.35, 0.12);
+    pluckString(ctx, output, 587.33, now + 0.09, 0.5, 0.12);
+  }
+
+  /** Помилка: короткий низький тон без різного скрипу. */
+  function playError() {
+    const graph = graphIfEnabled();
+    if (!graph) return;
+    const { ctx, output } = graph;
+    const now = ctx.currentTime + 0.01;
+    woodTick(ctx, output, 196.0, now, 0.2, 0.1);
+    woodTick(ctx, output, 155.56, now + 0.06, 0.24, 0.09);
+  }
+
+  return {
+    playIrankarapteChime,
+    playTap,
+    playToggle,
+    playSuccess,
+    playError,
+  };
+}
+
+/**
+ * Глобальна делегація кліків: будь-яка кнопка (q-btn / button / елемент із
+ * role=button або .q-item) отримує короткий звук натискання.
+ * Повертає функцію зняття слухача.
+ */
+export function installGlobalButtonSounds(): () => void {
+  if (typeof document === 'undefined') return () => undefined;
+  const appStore = useAppStore();
+  const handler = (ev: Event) => {
+    if (!appStore.sfxEnabled) return;
+    const target = ev.target as HTMLElement | null;
+    if (!target || !target.closest) return;
+    const btn = target.closest(
+      'button, .q-btn, [role="button"], .q-item, .q-btn-toggle, .q-tab, a.bottom-nav__item',
+    );
+    if (!btn) return;
+    // Вимкнені кнопки не звучать
+    if ((btn as HTMLButtonElement).disabled) return;
+    if (btn.getAttribute && btn.getAttribute('aria-disabled') === 'true') return;
+    // Клік по полю вводу/слайдеру — без звуку
+    if (btn.closest('.q-field, .q-slider, .q-input')) return;
+    try {
+      const { playTap } = useSoundEffects();
+      playTap();
+    } catch {
+      /* звук не критичний */
+    }
+  };
+  document.addEventListener('click', handler, true);
+  return () => document.removeEventListener('click', handler, true);
 }

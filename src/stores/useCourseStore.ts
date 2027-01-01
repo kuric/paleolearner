@@ -2,7 +2,9 @@ import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import { initUserDatabase } from 'src/boot/database';
 import { getStats, listLessonRows } from 'src/services/CourseDatabaseService';
+import { evaluateAchievements } from 'src/services/progressService';
 import type { CorpusStats, LessonRow } from 'src/types/models';
+import { useUserStore } from 'src/stores/useUserStore';
 
 export interface CourseLevelGroup {
   level: string;
@@ -84,6 +86,7 @@ export const useCourseStore = defineStore('course', () => {
    * Записує їх у user_lessons одразу (без проходження уроків) та оновлює стан карти.
    */
   async function completeAllLessons(langCode: string, stars = 3): Promise<number> {
+    const userStore = useUserStore();
     const userDb = await initUserDatabase();
     const list = lessons.value.length ? lessons.value : await listLessonRows(langCode);
     if (!lessons.value.length) lessons.value = list;
@@ -97,6 +100,20 @@ export const useCourseStore = defineStore('course', () => {
       );
     }
     await loadCourseMap(langCode);
+    // Перерахувати досягнення, як це робить finishLesson() після кожного уроку
+    try {
+      await userStore.loadUserStats(langCode);
+      await evaluateAchievements(langCode, {
+        lessons: list.length,
+        streak: userStore.streakDays,
+        words: userStore.totalLearnedWords,
+        xp: userStore.totalXp,
+        perfect: stars === 3 ? 1 : 0,
+        course: list.length > 0 ? 1 : 0,
+      });
+    } catch (e) {
+      console.warn('completeAllLessons: не вдалося перерахувати досягнення:', e);
+    }
     return list.length;
   }
 

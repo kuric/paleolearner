@@ -4,7 +4,7 @@
 
 - репозиторій релізів: https://github.com/kuric/aynuitak-releases
 - сторінка завантаження: https://kuric.github.io/aynuitak-releases/
-- репозиторій застосунку: https://github.com/kuric/paleolearner
+- репозиторій застосунку: https://github.com/kuric/aynuitak
 
 ## 1. Оновити версію
 

@@ -3,7 +3,7 @@
 Офійний список збірок та сторінка завантаження:
 
 - **Сторінка завантаження:** https://kuric.github.io/aynuitak-releases/
-- **GitHub Releases:** https://github.com/kuric/paleolearner/releases
+- **GitHub Releases:** https://github.com/kuric/aynuitak/releases
 
 ## Android
 

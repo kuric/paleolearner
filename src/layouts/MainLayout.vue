@@ -65,7 +65,7 @@ onMounted(async () => {
     if (!showGreeting.value) showMain.value = true;
   }
   void userStore.loadUserStats(lang);
-  window.addEventListener('paleoquest:lang-changed', (e: any) => {
+  window.addEventListener('aynuitak:lang-changed', (e: any) => {
     if (e?.detail) {
       appStore.setActiveLang(e.detail);
       void userStore.loadUserStats(e.detail);

@@ -2,7 +2,7 @@
 //
 // У Tauri використовується @tauri-apps/plugin-sql (той самий API: select/execute).
 // Поза Tauri (веб-режим / браузерна перевірка) дані беруться з контенту,
-// який підставляє globalThis.__PALEOQUEST_DB__ (див. src/boot/webContent.ts).
+// який підставляє globalThis.__AYNUITAK_DB__ (див. src/boot/webContent.ts).
 
 import type { LessonRow, TextSummaryRow } from 'src/types/models';
 
@@ -21,11 +21,32 @@ interface WebContent {
   audioPaths?: Record<string, string>;
 }
 
+/**
+ * Вбудований контент (браузерна збірка: `public/ainu-content.js` → globalThis.__AYNUITAK_DB__).
+ *
+ * У Tauri (APK) цей об'єкт НЕ завантажується: там контент читається з SQLite
+ * пакета (`getLanguageDb`), а важкі файли уроків/текстів — із ресурсів застосунку.
+ * Тому в застосунку мовна БД ніколи не підміняється веб-даними.
+ */
+export function isTauriRuntime(): boolean {
+  return isTauri();
+}
+
+/** Чи доступні завантажені веб-дані контенту (лише браузерний режим). */
+export function hasWebContent(): boolean {
+  return !isTauri() && !!(globalThis as any).__AYNUITAK_DB__;
+}
+
+/** Вбудований веб-контент (для фолбеків у браузерній збірці). */
+export function getWebContent(): WebContent | undefined {
+  return isTauri() ? undefined : (globalThis as any).__AYNUITAK_DB__;
+}
+
 function isTauri(): boolean {
   return typeof window !== 'undefined' && !!(window as any).__TAURI_INTERNALS__;
 }
 
-const LS_USER_DB = 'paleoquest_user_progress_v1';
+const LS_USER_DB = 'aynuitak_user_progress_v1';
 
 /** Мінімальна реалізація SQLite-подібного сховища поверх localStorage (тільки для веб-режиму). */
 function createWebUserDb(): DbLike {
@@ -269,7 +290,7 @@ function createWebUserDb(): DbLike {
 }
 
 function createWebLanguageDb(langCode: string): DbLike {
-  const content: WebContent | undefined = (globalThis as any).__PALEOQUEST_DB__;
+  const content: WebContent | undefined = getWebContent();
   return {
     async select<T = any>(query: string, bindings: unknown[] = []): Promise<T> {
       if (!content) return [] as unknown as T;
@@ -342,29 +363,6 @@ async function tauriDatabase(): Promise<any> {
 async function tauriAppDataDir(): Promise<string> {
   const m = await import('@tauri-apps/api/path');
   return m.appDataDir();
-}
-
-async function resolveResource(rel: string): Promise<string> {
-  const m = await import('@tauri-apps/api/path');
-  return m.resolveResource(rel);
-}
-
-/** Рекурсивно копіює каталог у Tauri (fs API без рекурсивного copy). */
-async function copyDirRecursive(srcDir: string, destDir: string): Promise<void> {
-  const { join } = await import('@tauri-apps/api/path');
-  const fs = await tauriFs();
-  await fs.mkdir(destDir, { recursive: true });
-  const entries = await fs.readDir(srcDir);
-  for (const e of entries) {
-    const src = await join(srcDir, e.name);
-    const dest = await join(destDir, e.name);
-    if (e.isDirectory) {
-      await copyDirRecursive(src, dest);
-    } else if (e.isFile) {
-      const data = await fs.readFile(src);
-      await fs.writeFile(dest, data);
-    }
-  }
 }
 
 async function tauriFs() {
@@ -529,11 +527,6 @@ export async function setActiveLangCode(langCode: string): Promise<void> {
   );
 }
 
-/** Перевіряє, чи увімкнено у Tauri режим (або браузерне превью). */
-export function isTauriRuntime(): boolean {
-  return isTauri();
-}
-
 export async function getLanguageDb(langCode: string): Promise<DbLike> {
   if (activeLangDbs.has(langCode)) return activeLangDbs.get(langCode)!;
   if (!isTauri()) {
@@ -573,25 +566,12 @@ export async function getLanguageDb(langCode: string): Promise<DbLike> {
     }
   }
 
-  // Важкий контент поруч із БД (OptimizeDB.md): audio/*.mp3 і content/lessons|<id>.json,
-  // content/texts/<id>.json — окремі файли, читаються на вимогу.
-  // При першому запуску копіюємо їх із ресурсів застосунку ($RESOURCE/audio,
-  // $RESOURCE/content; у dev — src-tauri/resources/... відносно cwd).
-  for (const sub of ['audio', 'content'] as const) {
-    try {
-      const destDir = await join(packDir, sub);
-      if (await fs.exists(destDir)) continue;
-      const resDir = await resolveResource(sub).catch(() => null);
-      const candidates = [resDir, `resources/${sub}`].filter(Boolean) as string[];
-      for (const srcDir of candidates) {
-        if (!(await fs.exists(srcDir))) continue;
-        await copyDirRecursive(srcDir, destDir);
-        break;
-      }
-    } catch (e) {
-      console.warn(`Не вдалося скопіювати ${sub}-файли:`, e);
-    }
-  }
+  // Важкий контент (audio/*.opus, content/lessons/<id>.json, content/texts/<id>.json)
+  // уже лежить в embedded-асетах застосунку (frontendDist = dist/spa → libaynu_itak.so),
+  // тому НІЧОГО не копіюємо в appData: JS читає його через `fetch('./audio/...')` /
+  // `fetch('./content/...')` (див. contentFiles.ts, useMedia.ts), а Rust-фолбек —
+  // через `asset_resolver().get(...)`. Дублювання в resources/audio|content прибрано
+  // з tauri.conf.json (економія ~47 МБ у APK).
 
   const db = await Database.load(`sqlite:${dbPath}`);
   activeLangDbs.set(langCode, db);

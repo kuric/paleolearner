@@ -6,7 +6,7 @@
   • новий — `gzip:<base64>` (експорт після оптимізації, див. export_web_content.mjs).
 
 Після створення БД прогоняється `tools/optimize_ainu_db.py`:
-  - аудіо -> файли `public/audio/*.mp3` і `src-tauri/resources/audio/*.mp3`
+  - аудіо -> файли `public/audio/*.mp3` і `src-tauri/resources/audio/*.mp3` (далі reencode_audio_opus.py)
     + таблиця `audio_clips.file_path`;
   - стиснення JSON (zlib), чистка null/дублікатів, VACUUM.
 """
@@ -181,7 +181,7 @@ def main() -> int:
             CREATE TABLE audio_clips (
                 phrase_key TEXT PRIMARY KEY,
                 original_text TEXT NOT NULL DEFAULT '',
-                mime_type TEXT NOT NULL DEFAULT 'audio/mpeg',
+                mime_type TEXT NOT NULL DEFAULT 'audio/opus',
                 file_path TEXT NOT NULL DEFAULT ''
             )
             """
@@ -189,7 +189,7 @@ def main() -> int:
         cur.executemany(
             "INSERT INTO audio_clips (phrase_key, original_text, mime_type, file_path) VALUES (?, ?, ?, ?)",
             [
-                (k, k, "audio/mpeg", p)
+                (k, k, "audio/opus" if p.endswith(".opus") else "audio/mpeg", p)
                 for k, p in audio_paths.items()
                 if p
             ],

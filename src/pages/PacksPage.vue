@@ -125,7 +125,7 @@ async function onImport() {
 async function activate(code: string) {
   app.setActiveLang(code);
   await setActiveLangCode(code);
-  window.dispatchEvent(new CustomEvent('paleoquest:lang-changed', { detail: code }));
+  window.dispatchEvent(new CustomEvent('aynuitak:lang-changed', { detail: code }));
 }
 
 onMounted(async () => {

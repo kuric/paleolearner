@@ -1,10 +1,10 @@
 [package]
-name = "paleo-quest"
-version = "0.0.1"
+name = "aynu-itak"
+version = "0.0.7"
 edition = "2021"
 
 [lib]
-name = "paleo_quest"
+name = "aynu_itak"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [dependencies]

@@ -8,7 +8,7 @@
 npm init quasar@latest
 # Виберіть: App with Quasar CLI -> Quasar v2 -> TypeScript -> Vite -> Pinia, Vue-i18n
 
-cd paleo-quest
+cd aynu-itak
 
 # 2. Встановлення Tauri v2 CLI та API
 npm install -D @tauri-apps/cli@latest
@@ -58,7 +58,7 @@ serde_json = "1"
 {
   "\$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Default capabilities for PaleoQuest",
+  "description": "Default capabilities for AynuItak",
   "windows": ["main"],
   "permissions": [
     "core:default",

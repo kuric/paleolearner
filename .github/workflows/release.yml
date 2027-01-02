@@ -1,0 +1,198 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: 'Підняти версію (major|minor|patch) або залишити порожнім'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+env:
+  NODE_VERSION: 20
+
+jobs:
+  # ---------------------------------------------------------------- web + checks
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+          run_install: false
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Sync version from tag
+        if: startsWith(github.ref, 'refs/tags/')
+        run: node tools/set-version.mjs "${GITHUB_REF_NAME#v}"
+
+      - name: Checks
+        run: pnpm run check
+
+      - name: Build web
+        run: pnpm run build
+
+      - name: Zip web build
+        run: |
+          node -p "const {version, name}=require('./package.json'); \`\${name}-\${version}-web.zip\`" > /tmp/name.txt
+          (cd dist/spa && zip -qr "../../$(cat /tmp/name.txt)" .)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: '*-web.zip'
+
+  # ---------------------------------------------------------------- desktop
+  desktop:
+    needs: web
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            bundles: deb
+            name: linux
+          - os: macos-latest
+            bundles: app,dmg
+            name: macos
+          - os: windows-latest
+            bundles: msi,nsis
+            name: windows
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+          run_install: false
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ''
+
+      - name: Linux deps
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Sync version from tag
+        if: startsWith(github.ref, 'refs/tags/')
+        run: node tools/set-version.mjs "${GITHUB_REF_NAME#v}"
+
+      - name: Build Tauri (${{ matrix.name }})
+        run: node node_modules/@tauri-apps/cli/tauri.js build --bundles ${{ matrix.bundles }}
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_KEY_PASSWORD }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.name }}
+          path: |
+            src-tauri/target/release/bundle/**/*
+            src-tauri/target/release/aynu-itak*
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------- android
+  android:
+    needs: web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+          run_install: false
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,x86_64-linux-android
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install NDK
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager "ndk;27.0.12077973"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.0.12077973" >> $GITHUB_ENV
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Sync version from tag
+        if: startsWith(github.ref, 'refs/tags/')
+        run: node tools/set-version.mjs "${GITHUB_REF_NAME#v}"
+
+      - name: Init Android project
+        run: bash tools/tauri-android.sh init
+
+      - name: Build APK (aarch64)
+        run: bash tools/tauri-android.sh release --target aarch64
+        env:
+          ANDROID_HOME: ${{ env.ANDROID_HOME }}
+          ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_HOME }}
+          # Ключ підпису береться з $ANDROID_KEYSTORE (див. tools/tauri-android.sh)
+          # Якщо секретів немає — release не підпишеться (буде unsigned APK).
+          ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_PATH }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: '**/*.apk'
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------- release
+  publish:
+    needs: [web, desktop, android]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Collect artifacts
+        run: |
+          mkdir -p release
+          find artifacts -type f \( -name '*.zip' -o -name '*.apk' -o -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' -o -name '*.msi' -o -name '*.exe' -o -name '*.dmg' -o -name 'aynu-itak*' \) -exec cp --parents {} release/ \;
+          cd release && find . -type f -exec sha256sum {} \; > SHA256SUMS.txt
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: AynuItak ${{ github.ref_name }}
+          tag_name: ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            release/**

@@ -170,6 +170,35 @@ sign_apk() {
   echo "Signed APK written to: $OUTPUT_APK"
 }
 
+verify_apk_assets() {
+  # Перевірка, що уроки/тексти/аудіо потрапили в embedded-асети APK (libaynu_itak.so).
+  # Без неї легко випустити APK, де контент лежить лише в assets/resources/ і не читається
+  # через fetch()/frontend asset protocol.
+  local apk_file="${1:-}"
+  if [[ -z "$apk_file" || ! -f "$apk_file" ]]; then
+    echo "Warning: APK для перевірки асетів не знайдено ($apk_file)" >&2
+    return 0
+  fi
+  node "$ROOT_DIR/tools/check-apk-assets.mjs" "$apk_file"
+}
+
+first_apk() {
+  # Перший APK з релізної папки (після copy_artifacts): свіжий файл із найбільшим mtime.
+  # Виводить шлях у stdout (значення повертається через echo — функція
+  # викликається в $(), тому НЕ друкує нічого, крім шляху).
+  local f mtime mtime_now=0
+  local newest=""
+  for f in "$RELEASE_DIR/${PKG_PREFIX}"-*.apk; do
+    [[ -f "$f" ]] || continue
+    mtime="$(stat -c %Y "$f" 2>/dev/null || echo 0)"
+    if (( mtime >= mtime_now )); then
+      mtime_now=$mtime
+      newest="$f"
+    fi
+  done
+  echo "$newest"
+}
+
 CMD="${1:-help}"
 shift || true
 strip_leading_dashdash "$@"
@@ -186,16 +215,19 @@ case "$CMD" in
     require_android_init
     run_tauri android build "${ARGS[@]}"
     copy_artifacts all
+    verify_apk_assets "$(first_apk)"
     ;;
   apk)
     require_android_init
     run_tauri android build --apk "${ARGS[@]}"
     copy_artifacts apk
+    verify_apk_assets "$(first_apk)"
     ;;
   apk-debug)
     require_android_init
     run_tauri android build --debug --apk "${ARGS[@]}"
     copy_artifacts apk-debug
+    verify_apk_assets "$(first_apk)"
     ;;
   aab)
     require_android_init
@@ -210,6 +242,7 @@ case "$CMD" in
     run_tauri android build --apk "${ARGS[@]}"
     copy_artifacts apk
     sign_apk
+    verify_apk_assets "$(first_apk)"
     ;;
   *)
     echo "Usage: $0 {init|dev|build|apk|apk-debug|aab|sign|release} [args...]" >&2

@@ -8,11 +8,11 @@
   • `lessons.content` → `content/lessons/<id>.json` (розпакований JSON,
     метадані уроку — у колонках таблиці lessons, а не в файлі);
   • `texts.content`   → `content/texts/<id>.json` (розпакований компактний JSON);
-  • `audio/*.mp3`     → уже окремі файли, у БД лише `file_path`.
+  • `audio/*.opus`    → уже окремі файли (mp3 перекодовано в opus), у БД лише `file_path`.
 
-Файли пишуться у дві копії:
-  • `public/content/...` — для веб-режиму (і dist/spa/);
-  • `src-tauri/resources/content/...` — ресурси Tauri (копіюються застосунком).
+Файли пишуться **лише** в `public/content/...` (їх копіює у `dist/spa/`
+Quasar/Vite, а Tauri вбудовує у frontendDist → `libaynu_itak.so` на Android).
+Дублювання у `src-tauri/resources/content/` прибрано (+5.5 МБ у APK).
 
 У БД колонки `lessons.content` та `texts.content` після цього чистяться
 (NULL) — контент читається лише з файлів. Словник/лексикон лишаються
@@ -31,8 +31,9 @@ import zlib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_SRC = os.path.join(ROOT, "src-tauri", "resources", "ainu.sqlite")
 OUT_DIRS = [
+    # Єдине місце: Quasar/Vite копіює public/content → dist/spa/content,
+    # а Tauri вбудовує dist/spa як embedded-асети (без дублю у bundle.resources).
     os.path.join(ROOT, "public", "content"),
-    os.path.join(ROOT, "src-tauri", "resources", "content"),
 ]
 
 

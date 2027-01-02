@@ -162,20 +162,6 @@
       </q-card>
     </q-dialog>
 
-    <!-- ТЕСТОВИЙ ШОРТКАТ: завершити всі уроки і показати сцену вершини -->
-    <div class="map-test-actions">
-      <q-btn
-        flat
-        dense
-        no-caps
-        icon="flag"
-        class="test-complete-btn"
-        :label="t('map.testCompleteAll')"
-        :loading="completingAll"
-        @click="testCompleteAll"
-      />
-    </div>
-
     <BearSummitOverlay v-model="showSummit" @finished="onSummitFinished" />
   </q-page>
 </template>
@@ -197,7 +183,6 @@ const { t, locale } = useI18n();
 const lockedDialog = ref(false);
 const bearEl = ref<HTMLImageElement | null>(null);
 const showSummit = ref(false);
-const completingAll = ref(false);
 
 function loc(uk?: string | null, en?: string | null): string {
   if (locale.value === 'uk-UA') return (uk && uk.trim()) || (en && en.trim()) || '';
@@ -340,19 +325,6 @@ const bearPos = computed<{ left: string; top: string } | null>(() => {
     top: `${pt.y}px`,
   };
 });
-
-/* ---------- Тестовий шорткат: завершити всі уроки ---------- */
-
-async function testCompleteAll() {
-  if (completingAll.value) return;
-  completingAll.value = true;
-  try {
-    await courseStore.completeAllLessons(app.activeLang);
-    showSummit.value = true;
-  } finally {
-    completingAll.value = false;
-  }
-}
 
 function onSummitFinished() {
   void scrollToBear();
@@ -612,30 +584,6 @@ watch(
   transition:
     left 0.5s cubic-bezier(0.22, 1, 0.36, 1),
     top 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Тестова кнопка завершення всіх уроків (шорткат для перевірки сцени вершини) */
-.map-test-actions {
-  display: flex;
-  justify-content: center;
-  padding: 16px 12px 96px;
-}
-
-.test-complete-btn {
-  color: var(--muted);
-  border: 1px dashed var(--line);
-  border-radius: 999px;
-  font-family: var(--font-ui);
-  font-size: 12px;
-  opacity: 0.85;
-  background: rgba(15, 23, 42, 0.55);
-  padding: 4px 12px;
-}
-
-.test-complete-btn:hover {
-  color: var(--accent);
-  border-color: var(--accent);
-  opacity: 1;
 }
 
 @keyframes pulseGlow {

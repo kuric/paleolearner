@@ -1,4 +1,4 @@
-# Оновлений план розробки: **PaleoQuest** (Двомовний UK/EN | Single-Language MVP -> Multi-Language)
+# Оновлений план розробки: **AynuItak** (Двомовний UK/EN | Single-Language MVP -> Multi-Language)
 
 ## Загальна стратегія
 
@@ -18,7 +18,7 @@
 ## Оновлена структура папок (Двомовний каркас + Фаза 1: Айну)
 
 ```text
-paleo-quest/
+aynu-itak/
 ├── src-tauri/
 │   ├── resources/
 │   │   └── ainu.sqlite              # Ваша готова двомовна база даних мови айну

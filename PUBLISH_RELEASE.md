@@ -1,9 +1,9 @@
-# Як опублікувати новий реліз PaleoQuest
+# Як опублікувати новий реліз AynuItak
 
 Сторінка завантаження показує APK-файли проєкту без службових слів (`release`, `signed`, `unsigned`) у назві:
 
-- репозиторій релізів: https://github.com/kuric/paleoquest-releases
-- сторінка завантаження: https://kuric.github.io/paleoquest-releases/
+- репозиторій релізів: https://github.com/kuric/aynuitak-releases
+- сторінка завантаження: https://kuric.github.io/aynuitak-releases/
 - репозиторій застосунку: https://github.com/kuric/paleolearner
 
 ## 1. Оновити версію
@@ -22,19 +22,19 @@
 pnpm run tauri:android:release:arm64
 ```
 
-Після завершення роботи скрипту та введення пароля від ключа у папці `release/` з'явиться підписаний файл `paleo-quest-0.0.2-release-signed.apk`.
+Після завершення роботи скрипту та введення пароля від ключа у папці `release/` з'явиться підписаний файл `aynu-itak-0.0.2-release-signed.apk`.
 
 Скопіюйте або перейменуйте його під фінальною короткою назвою для релізу без службових суфіксів:
 
 ```bash
-cp release/paleo-quest-0.0.2-release-signed.apk \
-  release/paleo-quest-0.0.2.apk
+cp release/aynu-itak-0.0.2-release-signed.apk \
+  release/aynu-itak-0.0.2.apk
 ```
 
 Фінальна назва файлу для публікації завжди повинна мати формат:
 
 ```text
-paleo-quest-<версія>.apk
+aynu-itak-<версія>.apk
 ```
 
 > **Важливо:** не завантажуйте на сторінку релізів файли зі словами `release`, `unsigned` або `signed` у назві.
@@ -42,7 +42,7 @@ paleo-quest-<версія>.apk
 ## 3. Перевірити файл
 
 ```bash
-ls -lh release/paleo-quest-0.0.2.apk
+ls -lh release/aynu-itak-0.0.2.apk
 ```
 
 Переконайтеся, що це свіжий підписаний APK із новою версією і що його назва не містить службових суфіксів.
@@ -50,8 +50,8 @@ ls -lh release/paleo-quest-0.0.2.apk
 ## 4. Додати зміни та APK до репозиторію
 
 ```bash
-git add package.json src-tauri/tauri.conf.json src-tauri/Cargo.toml release/paleo-quest-0.0.2.apk
-git commit -m "Release PaleoQuest 0.0.2"
+git add package.json src-tauri/tauri.conf.json src-tauri/Cargo.toml release/aynu-itak-0.0.2.apk
+git commit -m "Release AynuItak 0.0.2"
 git push origin main
 ```
 
@@ -64,9 +64,9 @@ gh auth status
 gh release create v0.0.2 \
   --repo kuric/paleolearner \
   --target main \
-  --title "PaleoQuest 0.0.2" \
-  --notes "PaleoQuest 0.0.2" \
-  release/paleo-quest-0.0.2.apk
+  --title "AynuItak 0.0.2" \
+  --notes "AynuItak 0.0.2" \
+  release/aynu-itak-0.0.2.apk
 ```
 
 Якщо реліз потрібно створити як чернетку (`--draft`), щоб опублікувати пізніше:
@@ -75,10 +75,10 @@ gh release create v0.0.2 \
 gh release create v0.0.2 \
   --repo kuric/paleolearner \
   --target main \
-  --title "PaleoQuest 0.0.2" \
-  --notes "PaleoQuest 0.0.2" \
+  --title "AynuItak 0.0.2" \
+  --notes "AynuItak 0.0.2" \
   --draft \
-  release/paleo-quest-0.0.2.apk
+  release/aynu-itak-0.0.2.apk
 ```
 
 Опублікувати чернетку пізніше можна через інтерфейс GitHub або командою:
@@ -89,12 +89,12 @@ gh release edit v0.0.2 --repo kuric/paleolearner --draft=false
 
 ## 6. Оновити посилання на сторінці завантаження
 
-У репозиторії `kuric/paleoquest-releases` оновіть у файлі `index.html` посилання та текст кнопки під нову версію:
+У репозиторії `kuric/aynuitak-releases` оновіть у файлі `index.html` посилання та текст кнопки під нову версію:
 
 ```html
-<a href="https://github.com/kuric/paleolearner/releases/download/v0.0.2/paleo-quest-0.0.2.apk">
+<a href="https://github.com/kuric/paleolearner/releases/download/v0.0.2/aynu-itak-0.0.2.apk">
   Завантажити APK 0.0.2
 </a>
 ```
 
-Після `git commit` і `git push` у репозиторій `paleoquest-releases` сторінка завантаження автоматично оновиться через GitHub Pages.
+Після `git commit` і `git push` у репозиторій `aynuitak-releases` сторінка завантаження автоматично оновиться через GitHub Pages.

@@ -15,7 +15,7 @@ export function usePackImporter() {
   async function importPackFromFile() {
     const selected = await open({
       multiple: false,
-      filters: [{ name: 'PaleoQuest Language Pack', extensions: ['zip'] }],
+      filters: [{ name: 'AynuItak Language Pack', extensions: ['zip'] }],
     });
 
     if (!selected || typeof selected !== 'string') return null;

@@ -2,9 +2,7 @@ import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import { initUserDatabase } from 'src/boot/database';
 import { getStats, listLessonRows } from 'src/services/CourseDatabaseService';
-import { evaluateAchievements } from 'src/services/progressService';
 import type { CorpusStats, LessonRow } from 'src/types/models';
-import { useUserStore } from 'src/stores/useUserStore';
 
 export interface CourseLevelGroup {
   level: string;
@@ -81,42 +79,6 @@ export const useCourseStore = defineStore('course', () => {
     return lessonId in completedStars.value;
   }
 
-  /**
-   * ТЕСТОВИЙ ШОРТКАТ: позначити всі уроки поточного курсу як пройдені (3 зірки).
-   * Записує їх у user_lessons одразу (без проходження уроків) та оновлює стан карти.
-   */
-  async function completeAllLessons(langCode: string, stars = 3): Promise<number> {
-    const userStore = useUserStore();
-    const userDb = await initUserDatabase();
-    const list = lessons.value.length ? lessons.value : await listLessonRows(langCode);
-    if (!lessons.value.length) lessons.value = list;
-    for (const l of list) {
-      await userDb.execute(
-        `INSERT INTO user_lessons (lang_code, lesson_id, stars, completed_at)
-         VALUES (?, ?, ?, datetime('now'))
-         ON CONFLICT(lang_code, lesson_id) DO UPDATE SET
-         stars = MAX(stars, excluded.stars), completed_at = excluded.completed_at`,
-        [langCode, l.id, stars],
-      );
-    }
-    await loadCourseMap(langCode);
-    // Перерахувати досягнення, як це робить finishLesson() після кожного уроку
-    try {
-      await userStore.loadUserStats(langCode);
-      await evaluateAchievements(langCode, {
-        lessons: list.length,
-        streak: userStore.streakDays,
-        words: userStore.totalLearnedWords,
-        xp: userStore.totalXp,
-        perfect: stars === 3 ? 1 : 0,
-        course: list.length > 0 ? 1 : 0,
-      });
-    } catch (e) {
-      console.warn('completeAllLessons: не вдалося перерахувати досягнення:', e);
-    }
-    return list.length;
-  }
-
   /** Доступ до уроку: перший урок і наступний після завершеного. */
   function isUnlocked(index: number): boolean {
     if (index <= 0) return true;
@@ -154,7 +116,6 @@ export const useCourseStore = defineStore('course', () => {
     totalStars,
     totalVocab,
     loadCourseMap,
-    completeAllLessons,
     isCompleted,
     isUnlocked,
     nextLesson,

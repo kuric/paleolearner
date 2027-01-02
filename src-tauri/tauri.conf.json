@@ -1,7 +1,7 @@
 {
-  "productName": "PaleoQuest",
-  "version": "0.0.1",
-  "identifier": "com.paleoquest.app",
+  "productName": "AynuItak",
+  "version": "0.0.7",
+  "identifier": "com.aynuitak.app",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:9000",
@@ -11,7 +11,7 @@
   "app": {
     "windows": [
       {
-        "title": "PaleoQuest",
+        "title": "AynuItak",
         "width": 420,
         "height": 800
       }
@@ -29,9 +29,7 @@
   },
   "bundle": {
     "resources": [
-      "resources/ainu.sqlite",
-      "resources/audio",
-      "resources/content"
+      "resources/ainu.sqlite"
     ]
   }
 }

@@ -171,11 +171,11 @@ import { imageForLemma } from 'src/components/lesson/assetRegistry';
 const store = useLexiconStore();
 const app = useAppStore();
 const { t, locale } = useI18n();
-// Голос із audio_clips: mp3-файли лежать у packs/<lang>/audio/, а не старі .ogg
+// Голос із audio_clips: opus-файли лежать в embedded-асетах (audio/), а не старі .ogg
 const { speak } = usePhraseAudio();
 
 const tab = ref<'lexicon' | 'dictionary'>('lexicon');
-// Аудіо в пакеті є (mp3 винесені з БД у файли) — кнопки активні
+// Аудіо в пакеті є (opus винесені з БД у файли) — кнопки активні
 const hasAudio = ref(true);
 const playing = ref(false);
 

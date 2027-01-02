@@ -100,7 +100,7 @@ const payload = {
 };
 
 mkdirSync(dirname(outFile), { recursive: true });
-writeFileSync(outFile, `globalThis.__PALEOQUEST_DB__ = ${JSON.stringify(payload)};\n`, 'utf8');
+writeFileSync(outFile, `globalThis.__AYNUITAK_DB__ = ${JSON.stringify(payload)};\n`, 'utf8');
 
 console.log(
   `Exported ${lessonRows.length} lessons, ${Object.keys(datasets).length} datasets, ${texts.length} texts, ${Object.keys(audioPaths).length} audio -> ${outFile} (${(JSON.stringify(payload).length / 1024 / 1024).toFixed(2)} MB)`,

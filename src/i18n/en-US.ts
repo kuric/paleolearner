@@ -1,5 +1,5 @@
 export default {
-  app: { title: 'PaleoQuest' },
+  app: { title: 'AynuItak' },
   nav: {
     home: 'Learn',
     map: 'Course',
@@ -69,7 +69,6 @@ export default {
     totalVocab: 'Words in course',
     corpus: 'Corpus',
     corpusStats: '{lemmas} lemmas · {tokens} tokens · {texts} texts',
-    testCompleteAll: 'Test: complete all lessons',
   },
   lesson: {
     theory: 'Theory',

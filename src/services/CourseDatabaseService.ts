@@ -6,9 +6,10 @@
 //   • у словниках скорочені ключі (t/en/uk/g/h, l/c/p/dt/uk);
 //   • тексти корпусу зберігаються компактними масивами (m/l) — розгортаються тут.
 
-import { getLanguageDb } from 'src/boot/database';
+import { getLanguageDb as getDb, getWebContent } from 'src/boot/database';
 import { decodeJson } from 'src/boot/decompress';
 import { readContentJson } from 'src/boot/contentFiles';
+import type { DbLike } from 'src/boot/database';
 import type {
   CorpusStats,
   DictionaryEntry,
@@ -33,14 +34,70 @@ const DATASET_FALLBACK_IDS: Record<string, string[]> = {
   'ainu-stats': ['stats'],
 };
 
+/**
+ * Веб-режим: підміняємо мовну БД вбудованим контентом, щоб карта й уроки працювали
+ * навіть якщо скрипт контенту не встиг завантажитися на старті.
+ */
+async function getLanguageDb(langCode: string): Promise<DbLike> {
+  const web = getWebContent();
+  if (!web) return getDb(langCode);
+  return {
+    async select<T = any>(query: string, bindings: unknown[] = []): Promise<T> {
+      const q = query.replace(/\s+/g, ' ').trim();
+      if (/FROM\s+lessons/i.test(q)) {
+        let rows = web.lessons.map((r) => ({
+          ...r,
+          content: web.lessonContent?.[r.id] || '',
+        }));
+        if (/WHERE\s+id\s*=\s*\?/i.test(q)) rows = rows.filter((r) => r.id === bindings[0]);
+        if (/WHERE\s+lesson_number\s*=\s*\?/i.test(q)) {
+          rows = rows.filter((r) => r.lesson_number === Number(bindings[0]));
+        }
+        rows.sort((a, b) => a.lesson_number - b.lesson_number);
+        return rows as unknown as T;
+      }
+      if (/FROM\s+datasets/i.test(q)) {
+        let ids = Object.keys(web.datasets || {}).map((id) => ({ id, content: web.datasets[id] }));
+        if (/WHERE\s+id\s*=\s*\?/i.test(q)) ids = ids.filter((r) => r.id === bindings[0]);
+        return ids as unknown as T;
+      }
+      if (/FROM\s+texts/i.test(q)) {
+        let rows = web.texts.map((r) => ({ ...r, content: web.textContent?.[r.id] || '' }));
+        if (/WHERE\s+id\s*=\s*\?/i.test(q)) rows = rows.filter((r) => r.id === bindings[0]);
+        return rows as unknown as T;
+      }
+      const db = await getDb(langCode);
+      return db.select<T>(query, bindings);
+    },
+    async execute(query: string, bindings: unknown[] = []) {
+      const db = await getDb(langCode);
+      return db.execute(query, bindings);
+    },
+  };
+}
+
 export async function getDataset<T = any>(langCode: string, datasetId: string): Promise<T | null> {
-  const db = await getLanguageDb(langCode);
-  // Шукаємо датасет за точним id, потім за відомим синонімом (для пакетів нових мов).
-  let rows = await db.select<any[]>('SELECT id, content FROM datasets WHERE id = ?', [datasetId]);
-  if (!rows.length) {
-    for (const alt of DATASET_FALLBACK_IDS[datasetId] || []) {
-      rows = await db.select<any[]>('SELECT id, content FROM datasets WHERE id = ?', [alt]);
-      if (rows.length) break;
+  let rows: any[] = [];
+  // Веб-режим: датасети лежать у вбудованому контенті (gzip:<base64> у public/ainu-content.js)
+  const web = getWebContent();
+  if (web) {
+    const candidates = [datasetId, ...(DATASET_FALLBACK_IDS[datasetId] || [])];
+    for (const id of candidates) {
+      const raw = web.datasets?.[id];
+      if (raw) {
+        rows = [{ id, content: raw }];
+        break;
+      }
+    }
+  } else {
+    const db = await getLanguageDb(langCode);
+    // Шукаємо датасет за точним id, потім за відомим синонімом (для пакетів нових мов).
+    rows = await db.select<any[]>('SELECT id, content FROM datasets WHERE id = ?', [datasetId]);
+    if (!rows.length) {
+      for (const alt of DATASET_FALLBACK_IDS[datasetId] || []) {
+        rows = await db.select<any[]>('SELECT id, content FROM datasets WHERE id = ?', [alt]);
+        if (rows.length) break;
+      }
     }
   }
   if (!rows.length) return null;
@@ -98,16 +155,26 @@ export async function getStats(langCode: string): Promise<CorpusStats | null> {
 }
 
 export async function listLessonRows(langCode: string): Promise<LessonRow[]> {
-  const db = await getLanguageDb(langCode);
-  const rows = await db.select<any[]>(
-    'SELECT id, lesson_number, level, title, ainu_title, summary FROM lessons ORDER BY lesson_number ASC',
-  );
+  // Веб-режим: метадані уроків лежать у вбудованому контенті (public/ainu-content.js).
+  // Якщо його немає (ніколи не завантажився) — фолбек на веб-БД без метаданих
+  // українською, щоб карта все одно показала 36 уроків.
+  const web = getWebContent();
+  const db = web ? null : await getLanguageDb(langCode);
+  const rows: LessonRow[] = web
+    ? web.lessons
+    : ((await db!.select<LessonRow[]>(
+        'SELECT id, lesson_number, level, title, ainu_title, summary FROM lessons ORDER BY lesson_number ASC',
+      )) as LessonRow[]);
+  if (!rows.length) return [];
+
   // Карта уроків: метадані з колонок таблиці + легкі поля (titleUk/summaryUk/…),
-  // які лежать у файлі уроку (content/lessons/<id>.json), читаємо файл на вимогу.
+  // які лежать у файлі уроку (content/lessons/<id>.json або вбудований веб-контент),
+  // читаємо на вимогу.
   return Promise.all(
     rows.map(async (r) => {
-      const file = await readContentJson<Record<string, any>>('lessons', r.id);
-      const c = file ?? {};
+      const c = web
+        ? await decodeJson<Record<string, any>>(web.lessonContent?.[r.id] ?? null, {})
+        : ((await readContentJson<Record<string, any>>('lessons', r.id)) ?? {});
       return {
         id: r.id,
         lesson_number: r.lesson_number,
@@ -159,10 +226,17 @@ export async function getLessonContent(
 
   // Контент уроку — з окремого файлу (lazy loading, OptimizeDB.md).
   // Якщо файлу немає (стара БД / доки експорт не виконано) — беремо з БД.
-  let content: Record<string, any> | null = await readContentJson<Record<string, any>>(
-    'lessons',
-    row.id,
-  );
+  const web = getWebContent();
+  let content: Record<string, any> | null = null;
+  if (web) {
+    content = await decodeJson<Record<string, any> | null>(
+      web.lessonContent?.[row.id] ?? null,
+      null,
+    );
+  }
+  if (!content) {
+    content = await readContentJson<Record<string, any>>('lessons', row.id);
+  }
   if (!content) {
     const dbRows = await db.select<any[]>('SELECT content FROM lessons WHERE id = ?', [row.id]);
     const raw = dbRows[0]?.content;
@@ -323,8 +397,11 @@ export async function getTextContent(
   langCode: string,
   textId: string,
 ): Promise<TextContent | null> {
-  // Текст — з окремого файлу content/texts/<id>.json (lazy loading).
-  let raw: any = await readContentJson<any>('texts', textId);
+  // Веб-режим: текст лежить у вбудованому контенті (див. listLessonRows).
+  const web = getWebContent();
+  let raw: any = web
+    ? await decodeJson<any>(web.textContent?.[textId] ?? null, null)
+    : await readContentJson<any>('texts', textId);
   if (!raw) {
     // Фолбек: якщо файлу немає — стара БД із content у колонці
     const db = await getLanguageDb(langCode);

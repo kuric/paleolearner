@@ -1,7 +1,10 @@
 {
-  "name": "paleo-quest",
-  "version": "0.0.6",
+  "name": "aynu-itak",
+  "version": "0.0.9",
   "private": true,
+  "description": "AynuItak — an offline-first language learning app for the Aynu language (and other indigenous languages): lessons, vocabulary, corpus texts and audio pronunciation, built with Quasar (Vue 3) + Tauri v2.",
+  "author": "Oleksandr Andrieiev",
+  "license": "MIT",
   "scripts": {
     "dev": "quasar dev",
     "build": "quasar build",
@@ -27,7 +30,16 @@
     "android:build:apk:release": "bash tools/tauri-android.sh release --target aarch64",
     "db:build": "python3 tools/build_ainu_db.py",
     "db:optimize": "python3 tools/optimize_ainu_db.py",
-    "db:export:web": "node tools/export_web_content.mjs"
+    "db:export:web": "node tools/export_web_content.mjs",
+    "content:check": "python3 tools/check_content_files.py",
+    "apk:check-assets": "node tools/check-apk-assets.mjs",
+    "version:show": "node tools/set-version.mjs --show",
+    "version:set": "node tools/set-version.mjs",
+    "version:bump": "node tools/set-version.mjs --bump",
+    "release": "bash tools/release.sh",
+    "release:web": "bash tools/release.sh web",
+    "release:desktop": "bash tools/release.sh desktop",
+    "release:android": "bash tools/release.sh android"
   },
   "dependencies": {
     "@quasar/extras": "^2.1.0",

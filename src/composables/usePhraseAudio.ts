@@ -73,8 +73,9 @@ export function usePhraseAudio() {
           return;
         }
 
-        // У Tauri — конвертований file:// URL у appData/packs/<lang>/audio/*.mp3,
-        // у веб-режимі — відносний шлях /audio/*.mp3 (із public/).
+        // Аудіо в embedded-асетах: у браузері — ./audio/*.opus (із public/),
+        // у Tauri — http://tauri.localhost/audio/*.opus (той самий frontend asset
+        // protocol; фолбек — appData/packs/<lang>/... для імпортованих пакетів).
         url = await getPackAssetUrl(lang, filePath);
         if (!url) {
           console.warn('Не вдалося сформувати URL аудіо для фрази:', phrase);

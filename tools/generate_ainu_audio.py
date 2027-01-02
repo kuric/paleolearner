@@ -3,7 +3,9 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import sqlite3
+import subprocess
 import sys
 import tempfile
 import unicodedata
@@ -208,13 +210,49 @@ async def synthesize_phrase(katakana_or_phrase: str, out_path: str):
     await communicate.save(out_path)
 
 
+def encode_mp3_to_opus(mp3_bytes: bytes) -> bytes | None:
+    """edge-tts віддає mp3 — стискаємо його в opus (24 kbps, voip) через ffmpeg.
+
+    Opus дає ~60% менше розміру за порівнятної якості для коротких фраз; якщо
+    ffmpeg не знайдено, повертає None (тоді пишемо mp3-блоб як раніше).
+    """
+    if not shutil.which("ffmpeg"):
+        return None
+    with tempfile.TemporaryDirectory() as td:
+        src = os.path.join(td, "in.mp3")
+        dst = os.path.join(td, "out.opus")
+        with open(src, "wb") as f:
+            f.write(mp3_bytes)
+        try:
+            subprocess.run(
+                [
+                    "ffmpeg", "-v", "error", "-y", "-i", src,
+                    "-c:a", "libopus", "-b:a", "24k", "-application", "voip",
+                    "-vbr", "on", dst,
+                ],
+                check=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            if os.path.exists(dst) and os.path.getsize(dst) > 0:
+                with open(dst, "rb") as f:
+                    return f.read()
+        except Exception:
+            return None
+    return None
+
+
 async def _process_one(
     phrase: str,
     kana_ready: str | None,
     tmpdir: str,
     sem: asyncio.Semaphore,
-) -> tuple[str, bytes | None]:
-    """Синтезує одну фразу під обмеженим паралелізмом; повертає (phrase, mp3-байт)."""
+) -> tuple[str, bytes | None, str]:
+    """Синтезує одну фразу під обмеженим паралелізмом.
+
+    Повертає (phrase, аудіо-байт, mime_type). Якщо доступний ffmpeg, mp3 одразу
+    перекодовується у opus (24 kbps, ~60% менше).
+    """
     async with sem:
         tmp_mp3 = os.path.join(tmpdir, f"{hashlib.md5(phrase.encode()).hexdigest()}.mp3")
         try:
@@ -222,10 +260,14 @@ async def _process_one(
             if not os.path.exists(tmp_mp3) or os.path.getsize(tmp_mp3) == 0:
                 raise RuntimeError("Отримано порожній аудіофайл")
             with open(tmp_mp3, "rb") as af:
-                return phrase, af.read()
+                mp3_bytes = af.read()
+            opus_bytes = encode_mp3_to_opus(mp3_bytes)
+            if opus_bytes is not None:
+                return phrase, opus_bytes, "audio/opus"
+            return phrase, mp3_bytes, "audio/mpeg"
         except Exception as e:
             print(f"Помилка для '{phrase}': {e}")
-            return phrase, None
+            return phrase, None, "audio/mpeg"
 
 
 async def main():
@@ -283,14 +325,14 @@ async def main():
                 )
             )
         for i, fut in enumerate(asyncio.as_completed(tasks), 1):
-            phrase, blob = await fut
+            phrase, blob, mime = await fut
             if blob is None:
                 errors += 1
             else:
                 for conn in conns:
                     conn.execute(
                         "INSERT OR REPLACE INTO audio_clips (phrase_key, original_text, mime_type, audio_blob) VALUES (?, ?, ?, ?)",
-                        (phrase, phrase, "audio/mpeg", blob),
+                        (phrase, phrase, mime, blob),
                     )
                 done += 1
                 if done % 10 == 0 or i == len(pending):

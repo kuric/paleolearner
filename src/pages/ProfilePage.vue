@@ -16,7 +16,21 @@ const { t, locale } = useI18n();
 
 const fileInputRef = useTemplateRef<HTMLInputElement>('fileInput');
 const showEditDialog = shallowRef(false);
+/** Версія збірки — читається з public/version.json (пише tools/set-version.mjs). */
+const appVersion = shallowRef(import.meta.env.VITE_APP_VERSION || '0.0.0');
 const draftName = shallowRef('');
+// Динамічно тягнемо версію з version.json (не критично, якщо файла немає)
+void (async () => {
+  try {
+    const res = await fetch(`${import.meta.env.BASE_URL || './'}version.json`);
+    if (res.ok) {
+      const data = await res.json();
+      if (data?.version) appVersion.value = String(data.version);
+    }
+  } catch {
+    /* ignore */
+  }
+})();
 const draftAvatar = shallowRef('');
 const savingProfile = shallowRef(false);
 
@@ -395,6 +409,11 @@ watch(
         </q-card-actions>
       </q-card>
     </q-dialog>
+
+    <!-- Версія збірки (public/version.json — оновлюється tools/set-version.mjs) -->
+    <div class="text-center text-caption text-dim q-mt-lg q-pb-sm" data-testid="app-version">
+      v{{ appVersion }}
+    </div>
   </q-page>
 </template>
 

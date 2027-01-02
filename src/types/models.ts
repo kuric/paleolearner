@@ -1,4 +1,4 @@
-// Типи даних застосунку PaleoQuest.
+// Типи даних застосунку AynuItak.
 // Контент мови лежить у таблицях `lessons`, `datasets`, `texts` (JSON у полі `content`).
 
 export interface LessonSectionExample {

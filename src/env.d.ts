@@ -26,6 +26,7 @@ declare module '*.svg' {
 }
 
 interface ImportMeta {
+  env: Record<string, any>;
   glob<T = unknown>(
     pattern: string | string[],
     options?: {

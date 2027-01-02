@@ -7,6 +7,7 @@
      `public/audio/<sha1>.mp3` (веб-режим / dist) і
      `src-tauri/resources/audio/<sha1>.mp3` (Tauri-ресурс).
      У таблиці лишається тільки `file_path` (відносний шлях).
+     Далі `tools/reencode_audio_opus.py` перекодовує mp3->opus (~60% менше).
 
   2. Датасети (`datasets.content`):
        - прибирає null-поля з кожного запису;

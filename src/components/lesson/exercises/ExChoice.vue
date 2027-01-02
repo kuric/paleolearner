@@ -66,7 +66,7 @@ import { usePhraseAudio } from 'src/composables/usePhraseAudio';
 const props = defineProps<{ exercise: GeneratedExercise; langCode: string }>();
 const emit = defineEmits(['completed', 'mistake']);
 const { t } = useI18n();
-// Голос із audio_clips (mp3 у packs/<lang>/audio/), а не старий `audio/<слово>.ogg`
+// Голос із audio_clips (opus в embedded-асетах `audio/`), а не старий `audio/<слово>.ogg`
 const { speak } = usePhraseAudio();
 
 const answered = ref(false);

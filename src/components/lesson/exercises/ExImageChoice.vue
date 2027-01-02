@@ -85,7 +85,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits(['completed', 'mistake']);
 const { t } = useI18n();
-// Голос із audio_clips (mp3-файли, які вже лежать у packs/<lang>/audio/),
+// Голос із audio_clips (opus-файли в embedded-асетах `audio/`),
 // а не застарілий шлях `audio/<слово>.ogg` (таких файлів у пакеті немає —
 // звідси й була NotSupportedError: «no supported source was found»).
 const { speak } = usePhraseAudio();

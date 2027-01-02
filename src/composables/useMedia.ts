@@ -1,22 +1,37 @@
-import { convertFileSrc } from '@tauri-apps/api/core';
 import { appDataDir, join } from '@tauri-apps/api/path';
+import { convertFileSrc } from '@tauri-apps/api/core';
 import { isTauriRuntime } from 'src/boot/database';
 
 export function useMedia() {
   async function getPackAssetUrl(langCode: string, relativePath: string): Promise<string> {
     if (!relativePath) return '';
-    if (!isTauriRuntime()) {
-      // У веб-режимі — відносно сторінки (публічні файли з public/ лежать у корені dist/spa),
-      // щоб працювало й при роздачі з підкаталогу (publicPath: './').
-      if (typeof document !== 'undefined' && document.baseURI) {
-        try {
+    // Аудіо (audio/*.opus) — в embedded-асетах (frontendDist = dist/spa): у браузері це
+    // `./audio/...`, у Tauri Android/iOS — `http://tauri.localhost/audio/...` через той
+    // самий frontend asset protocol. Резолвимо відносно document.baseURI однаково для
+    // всіх платформ; appData/packs/<lang>/... тримаємо фолбеком (імпорт пакетів).
+    const resolved = (() => {
+      try {
+        if (typeof document !== 'undefined' && document.baseURI) {
           return new URL(relativePath, document.baseURI).href;
-        } catch {
-          /* ignore */
         }
+      } catch {
+        /* ignore */
       }
-      return `/${relativePath}`;
+      return relativePath;
+    })();
+
+    if (!isTauriRuntime()) {
+      return resolved.startsWith('/') || resolved.includes('://') ? resolved : `/${relativePath}`;
     }
+
+    // Tauri: спершу embedded-асет (HEAD → ok), інакше — пакет у appData.
+    try {
+      const res = await fetch(resolved, { method: 'HEAD' });
+      if (res.ok) return resolved;
+    } catch {
+      /* ignore */
+    }
+
     const base = await appDataDir();
     const fullPath = await join(base, 'packs', langCode, relativePath);
     return convertFileSrc(fullPath);

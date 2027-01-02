@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#111a17" />
+    <meta
+      name="description"
+      content="Завантажте Aynu Itak — застосунок для вивчення айнської мови."
+    />
+    <title>Aynu Itak — завантажити застосунок</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        background: #111a17;
+        color: #f5f2e8;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        overflow-x: hidden;
+        background:
+          radial-gradient(ellipse at 18% 18%, rgba(86, 145, 119, 0.22), transparent 34rem),
+          radial-gradient(ellipse at 88% 82%, rgba(205, 155, 89, 0.13), transparent 28rem),
+          #111a17;
+      }
+
+      body::before {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        background-image: radial-gradient(rgba(244, 238, 220, 0.19) 0.7px, transparent 0.7px);
+        background-size: 7px 7px;
+        content: "";
+        opacity: 0.13;
+        pointer-events: none;
+      }
+
+      main {
+        width: min(100% - 2rem, 68rem);
+        padding: 2rem 0;
+        animation: enter 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      }
+
+      .topbar,
+      .hero,
+      .footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .topbar {
+        margin-bottom: clamp(3rem, 9vh, 6.5rem);
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.7rem;
+        color: #f5f2e8;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.15rem;
+        text-decoration: none;
+      }
+
+      .brand-mark {
+        width: 2rem;
+        height: 2rem;
+      }
+
+      .repo-link,
+      .footer a {
+        color: #b6c4b8;
+        font-size: 0.88rem;
+        text-decoration-color: rgba(182, 196, 184, 0.38);
+        text-underline-offset: 0.25em;
+      }
+
+      .repo-link:hover,
+      .footer a:hover {
+        color: #f5f2e8;
+      }
+
+      .hero {
+        align-items: center;
+        gap: clamp(2rem, 7vw, 6rem);
+      }
+
+      .copy {
+        flex: 1 1 55%;
+        max-width: 38rem;
+      }
+
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        margin: 0 0 1.25rem;
+        color: #a8c68b;
+        font-size: 0.75rem;
+        font-weight: 750;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .eyebrow::before {
+        width: 1.6rem;
+        height: 1px;
+        background: currentColor;
+        content: "";
+      }
+
+      h1 {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(3.2rem, 9vw, 6.5rem);
+        font-weight: 500;
+        letter-spacing: -0.055em;
+        line-height: 0.98;
+      }
+
+      h1 span {
+        display: block;
+        color: #a8c68b;
+        font-style: italic;
+      }
+
+      .description {
+        max-width: 29rem;
+        margin: 1.7rem 0 2rem;
+        color: #b6c1b9;
+        font-size: clamp(1rem, 2vw, 1.12rem);
+        line-height: 1.75;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1rem 1.3rem;
+      }
+
+      .download {
+        display: inline-flex;
+        min-height: 3.5rem;
+        align-items: center;
+        justify-content: center;
+        gap: 0.7rem;
+        padding: 0.9rem 1.3rem;
+        border: 1px solid #c9d8a4;
+        border-radius: 0.55rem;
+        background: #c9d8a4;
+        color: #172019;
+        font-size: 0.95rem;
+        font-weight: 800;
+        text-decoration: none;
+        transition:
+          background 160ms ease,
+          transform 160ms ease,
+          box-shadow 160ms ease;
+      }
+
+      .download:hover,
+      .download:focus-visible {
+        transform: translateY(-2px);
+        background: #d7e4b7;
+        box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.24);
+      }
+
+      .download:focus-visible,
+      a:focus-visible {
+        outline: 2px solid #f5f2e8;
+        outline-offset: 4px;
+      }
+
+      .download svg {
+        width: 1.15rem;
+        height: 1.15rem;
+      }
+
+      .all-releases {
+        color: #d4d8c8;
+        font-size: 0.9rem;
+        text-decoration-color: rgba(212, 216, 200, 0.4);
+        text-underline-offset: 0.3em;
+      }
+
+      .all-releases:hover {
+        color: #fff;
+      }
+
+      .release-note {
+        min-height: 1.4rem;
+        margin: 0.85rem 0 0;
+        color: #7f9085;
+        font-size: 0.8rem;
+      }
+
+      .art {
+        position: relative;
+        display: grid;
+        width: min(36vw, 22rem);
+        min-width: 15rem;
+        aspect-ratio: 1;
+        flex: 0 1 22rem;
+        place-items: center;
+      }
+
+      .orbit {
+        position: absolute;
+        width: 88%;
+        aspect-ratio: 1;
+        border: 1px solid rgba(201, 216, 164, 0.2);
+        border-radius: 50%;
+      }
+
+      .orbit::before,
+      .orbit::after {
+        position: absolute;
+        width: 0.55rem;
+        height: 0.55rem;
+        border-radius: 50%;
+        background: #d2a768;
+        content: "";
+      }
+
+      .orbit::before {
+        top: 12%;
+        left: 18%;
+      }
+
+      .orbit::after {
+        right: 7%;
+        bottom: 28%;
+        width: 0.35rem;
+        height: 0.35rem;
+        background: #a8c68b;
+      }
+
+      .seal {
+        display: grid;
+        width: 70%;
+        aspect-ratio: 1;
+        place-items: center;
+        border: 1px solid rgba(245, 242, 232, 0.15);
+        border-radius: 50%;
+        background:
+          radial-gradient(circle at 34% 28%, rgba(190, 211, 159, 0.17), transparent 55%),
+          linear-gradient(145deg, #263d32, #17241e 72%);
+        box-shadow:
+          0 2rem 5rem rgba(0, 0, 0, 0.35),
+          inset 0 1px rgba(255, 255, 255, 0.09);
+      }
+
+      .seal svg {
+        width: 64%;
+        height: 64%;
+        filter: drop-shadow(0 0.5rem 1rem rgba(0, 0, 0, 0.24));
+      }
+
+      .footer {
+        margin-top: clamp(3rem, 9vh, 6rem);
+        padding-top: 1.2rem;
+        border-top: 1px solid rgba(245, 242, 232, 0.1);
+        color: #708077;
+        font-size: 0.8rem;
+      }
+
+      @keyframes enter {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 650px) {
+        main {
+          padding: 1.25rem 0;
+        }
+
+        .topbar {
+          margin-bottom: 3rem;
+        }
+
+        .hero {
+          flex-direction: column-reverse;
+          align-items: stretch;
+          gap: 1rem;
+        }
+
+        .art {
+          width: 11rem;
+          min-width: 0;
+          flex-basis: auto;
+          align-self: center;
+        }
+
+        .copy {
+          text-align: center;
+        }
+
+        .eyebrow,
+        .actions {
+          justify-content: center;
+        }
+
+        .description {
+          margin-right: auto;
+          margin-left: auto;
+        }
+
+        .footer {
+          gap: 1rem;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Aynu Itak — головна">
+          <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <path d="M20 3.5 35 12v16L20 36.5 5 28V12L20 3.5Z" stroke="#A8C68B" stroke-width="1.7" />
+            <path d="M20 4v32M5.5 12.5l29 15M34.5 12.5l-29 15" stroke="#A8C68B" stroke-opacity=".55" />
+            <circle cx="20" cy="20" r="4" fill="#D2A768" />
+          </svg>
+          <span>Aynu Itak</span>
+        </a>
+        <a class="repo-link" href="https://github.com/kuric/aynuitak">Про проєкт ↗</a>
+      </header>
+
+      <section class="hero" aria-labelledby="title">
+        <div class="copy">
+          <p class="eyebrow">Мова оживає у словах</p>
+          <h1 id="title">Відкрийте <span>Aynu Itak</span></h1>
+          <p class="description">
+            Застосунок для вивчення айнської мови: слова, уроки й тексти — щоб
+            досліджувати мову у власному темпі.
+          </p>
+          <div class="actions">
+            <a
+              class="download"
+              id="download-link"
+              href="https://github.com/kuric/aynuitak/releases/latest"
+            >
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3.75v11.5m0 0 4.25-4.25M12 15.25l-4.25-4.25M4.75 16.5v2.75h14.5V16.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span id="download-label">Завантажити застосунок</span>
+            </a>
+            <a class="all-releases" href="https://github.com/kuric/aynuitak/releases">
+              Усі релізи
+            </a>
+          </div>
+          <p class="release-note" id="release-note" aria-live="polite">
+            Android · APK · <a href="https://github.com/kuric/aynuitak/releases/latest" style="color: inherit">остання версія</a>
+          </p>
+        </div>
+
+        <div class="art" aria-hidden="true">
+          <div class="orbit"></div>
+          <div class="seal">
+            <svg viewBox="0 0 200 200" fill="none">
+              <path d="M100 20 165 57.5v75L100 170l-65-37.5v-75L100 20Z" stroke="#A8C68B" stroke-width="3" />
+              <path d="M100 21v148M36 58l128 74M164 58 36 132" stroke="#A8C68B" stroke-opacity=".55" stroke-width="2" />
+              <circle cx="100" cy="95" r="19" fill="#D2A768" />
+              <circle cx="100" cy="95" r="8" fill="#263D32" />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>Зроблено з турботою про мову</span>
+        <a href="https://github.com/kuric/aynuitak/releases">Переглянути релізи ↗</a>
+      </footer>
+    </main>
+    <script>
+      const releaseApi = "https://api.github.com/repos/kuric/aynuitak/releases/latest";
+      const downloadLink = document.querySelector("#download-link");
+      const downloadLabel = document.querySelector("#download-label");
+      const releaseNote = document.querySelector("#release-note");
+
+      fetch(releaseApi, { headers: { Accept: "application/vnd.github+json" } })
+        .then((response) => {
+          if (!response.ok) throw new Error("Latest release is unavailable");
+          return response.json();
+        })
+        .then((release) => {
+          const apk = release.assets.find((asset) => asset.name.endsWith(".apk"));
+          if (!apk) throw new Error("No APK in latest release");
+
+          downloadLink.href = apk.browser_download_url;
+          downloadLabel.textContent = `Завантажити APK ${release.tag_name}`;
+          releaseNote.textContent = `Android · APK · ${release.tag_name}`;
+        })
+        .catch(() => {
+          releaseNote.textContent = "Android · APK · останню версію можна знайти в релізах";
+        });
+    </script>
+  </body>
+</html>

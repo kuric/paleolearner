@@ -1,6 +1,6 @@
 {
   "name": "aynu-itak",
-  "version": "0.0.9",
+  "version": "1.0.0",
   "private": true,
   "description": "AynuItak — an offline-first language learning app for the Aynu language (and other indigenous languages): lessons, vocabulary, corpus texts and audio pronunciation, built with Quasar (Vue 3) + Tauri v2.",
   "author": "Oleksandr Andrieiev",

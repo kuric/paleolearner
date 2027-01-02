@@ -3,335 +3,335 @@
     "lemma": "yay",
     "count": 250,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "reflexive prefix (self, oneself)",
     "gloss": "REFL-",
-    "uk": "REFL-"
+    "uk": "зворотний префікс (сам, себе)"
   },
   {
     "lemma": "na",
     "count": 245,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "suggestive particle (let's, come on)",
     "gloss": "SGST",
-    "uk": "SGST"
+    "uk": "спонукальна частка (давай, нумо)"
   },
   {
     "lemma": "rusuy",
     "count": 154,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "to want, to wish, to desire (desiderative)",
     "gloss": "DESID",
-    "uk": "DESID"
+    "uk": "хотіти, бажати (дезидератив)"
   },
   {
     "lemma": "si",
     "count": 109,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "reflexive prefix (self, oneself)",
     "gloss": "REFL-",
-    "uk": "REFL-"
+    "uk": "зворотний префікс (сам, себе)"
   },
   {
     "lemma": "V1",
     "count": 68,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "referential marker 1 (proper name / term)",
     "gloss": "RFN1",
-    "uk": "RFN1"
+    "uk": "референційний маркер 1 (власна назва / термін)"
   },
   {
     "lemma": "iskar",
     "count": 64,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "Ishikari (river / region in Hokkaido)",
     "gloss": "iskar",
-    "uk": "iskar"
+    "uk": "Ісікарі (річка / місцевість на Хоккайдо)"
   },
   {
     "lemma": "rok",
     "count": 51,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "to sit, to stay, to exist (plural)",
     "gloss": "ITR.PL",
-    "uk": "ITR.PL"
+    "uk": "сидіти / перебувати (множина)"
   },
   {
     "lemma": "hawe",
     "count": 45,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "it is said, reportedly (reportative evidential); voice",
     "gloss": "REP.EV",
-    "uk": "REP.EV"
+    "uk": "кажуть, мовляв (переказний евіденціал); голос"
   },
   {
     "lemma": "rewsi",
     "count": 45,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "to lodge, to stay overnight",
     "gloss": "lodge",
-    "uk": " colocado"
+    "uk": "зупинятися на нічліг, ночувати"
   },
   {
     "lemma": "ci",
     "count": 44,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "resultative prefix (completed state)",
     "gloss": "RES-",
-    "uk": "RES-"
+    "uk": "результативний префікс (завершена дія)"
   },
   {
     "lemma": "y",
     "count": 43,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "epenthetic consonant (inserted glide)",
     "gloss": "EP-",
-    "uk": "EP-"
+    "uk": "епентетичний звук (вставний приголосний)"
   },
   {
     "lemma": "siri",
     "count": 42,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "it looks like, apparently (visual evidential)",
     "gloss": "VIS.EV",
-    "uk": "VIS.EV"
+    "uk": "виглядає так, видно (візуальний евіденціал)"
   },
   {
     "lemma": "w",
     "count": 42,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "epenthetic consonant (inserted glide)",
     "gloss": "EP-",
-    "uk": "EP-"
+    "uk": "епентетичний звук (вставний приголосний)"
   },
   {
     "lemma": "yan",
     "count": 36,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "polite imperative particle (plural)",
     "gloss": "IMP.POL",
-    "uk": "IMP.POL"
+    "uk": "ввічливий наказовий спосіб (множина)"
   },
   {
     "lemma": "iteki",
     "count": 33,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "do not (prohibitive particle)",
     "gloss": "PROH ー",
-    "uk": "PROH ー"
+    "uk": "не (заборонна частка, прохібітив)"
   },
   {
     "lemma": "inne",
     "count": 32,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "you (2nd person plural marker)",
     "gloss": "2PL.A=",
-    "uk": "2PL.A="
+    "uk": "ви (маркер 2-ї особи множини)"
   },
   {
     "lemma": "ehe",
     "count": 24,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "possessive suffix",
     "gloss": "POSS",
-    "uk": "POSS"
+    "uk": "посесивний суфікс (приналежність)"
   },
   {
     "lemma": "yupet",
     "count": 24,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "Yubetsu (river / locality)",
     "gloss": "Yupet",
-    "uk": "Yupet"
+    "uk": "Юбецу (річка / місцевість)"
   },
   {
     "lemma": "humi",
     "count": 23,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "it sounds, it feels (non-visual evidential)",
     "gloss": "NONVIS.EV",
-    "uk": "NONVIS.EV"
+    "uk": "чути, відчувається (невізуальний евіденціал)"
   },
   {
     "lemma": "Kusur",
     "count": 14,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "Kushiro (region in Hokkaido)",
     "gloss": "Kusur",
-    "uk": "Kusur"
+    "uk": "Кусіро (місцевість на Хоккайдо)"
   },
   {
     "lemma": "mintuci",
     "count": 14,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "mintuci (water spirit / mythical creature in Ainu folklore)",
     "gloss": "Mintuci",
-    "uk": "Mintuci"
+    "uk": "мінтучі (водяний дух / лісовик у міфології айнів)"
   },
   {
     "lemma": "aan",
     "count": 12,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "oh! look! (admirative particle — surprise / realization)",
     "gloss": "ADM",
-    "uk": "ADM"
+    "uk": "о! бач! (адміратив — подив / усвідомлення)"
   },
   {
     "lemma": "Kuttarusi",
     "count": 12,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "Kuttarushi (toponym / proper name)",
     "gloss": "Kuttarusi",
-    "uk": "Kuttarusi"
+    "uk": "Куттарусі (топонім / власна назва)"
   },
   {
     "lemma": "Tokapci",
     "count": 9,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "Tokachi (river / region in Hokkaido)",
     "gloss": "Tokapci",
-    "uk": "Tokapci"
+    "uk": "Токачі (річка / регіон на Хоккайдо)"
   },
   {
     "lemma": "V2",
     "count": 9,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "referential marker 2",
     "gloss": "RFN2",
-    "uk": "RFN2"
+    "uk": "референційний маркер 2"
   },
   {
     "lemma": "anan",
     "count": 7,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "oh! look! (admirative particle — surprise / realization)",
     "gloss": "ADM",
-    "uk": "ADM"
+    "uk": "о! бач! (адміратив — подив / усвідомлення)"
   },
   {
     "lemma": "Cenpak",
     "count": 7,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "Chenpak (proper name / personal name)",
     "gloss": "Cenpak",
-    "uk": "Cenpak"
+    "uk": "Ченпак (власна назва / ім'я)"
   },
   {
     "lemma": "hoynasir",
     "count": 7,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "Hoynashir (toponym / place name)",
     "gloss": "Hoynasir",
-    "uk": "Hoynasir"
+    "uk": "Хойнасір (топонім / назва)"
   },
   {
     "lemma": "okikurmi",
     "count": 7,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "Okikurumi (cultural hero / demigod in Ainu mythology)",
     "gloss": "Okikurumi",
-    "uk": "Okikurumi"
+    "uk": "Окікурумі (культурний герой / напівбог у міфології айнів)"
   },
   {
     "lemma": "Osorkot",
     "count": 6,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "Osorokotan (village / locality)",
     "gloss": "Osorkot",
-    "uk": "Osorkot"
+    "uk": "Осорокотан (селище / місцевість)"
   },
   {
     "lemma": "samayunkur",
     "count": 6,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "Samayunkur (character in Ainu epic poetry)",
     "gloss": "Samayunkur",
-    "uk": "Samayunkur"
+    "uk": "Самаюнкуру (персонаж айнського епосу)"
   },
   {
     "lemma": "V3",
     "count": 6,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "referential marker 3",
     "gloss": "RFN3",
-    "uk": "RFN3"
+    "uk": "референційний маркер 3"
   },
   {
     "lemma": "ikuresuye",
     "count": 5,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "Ikuresuye (proper name / personal name)",
     "gloss": "Ikuresuye",
-    "uk": "Ikuresuye"
+    "uk": "Ікуресує (власна назва / ім'я)"
   },
   {
     "lemma": "yehe",
     "count": 5,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "possessive suffix",
     "gloss": "POSS",
-    "uk": "POSS"
+    "uk": "посесивний суфікс (приналежність)"
   },
   {
     "lemma": "cicikew",
     "count": 4,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "chichikew (dialectal / folklore lexical item)",
     "gloss": "cicikew",
-    "uk": "cicikew"
+    "uk": "чічікеу (діалектна / фольклорна форма)"
   },
   {
     "lemma": "hot",
     "count": 4,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "twenty (base of the vigesimal numeral system)",
     "gloss": "20",
-    "uk": "20"
+    "uk": "двадцять (основа двадцяткової системи лічби)"
   },
   {
     "lemma": "ipokas",
     "count": 4,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "ugly, unsightly, repulsive",
     "gloss": "urgly",
-    "uk": " brzydki"
+    "uk": "потворний, бридкий, негарний"
   },
   {
     "lemma": "kemkacikappo",
     "count": 4,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "kemkachikappo (bird name / folklore motif)",
     "gloss": "kemkacikappo",
-    "uk": "kemkacikappo"
+    "uk": "кемкачікаппо (назва птаха / фольклорний образ)"
   },
   {
     "lemma": "konna",
     "count": 4,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "rhythmic / onomatopoeic marker",
     "gloss": "RTM",
-    "uk": "RTM"
+    "uk": "звуконаслідувальний / ритмічний маркер"
   },
   {
     "lemma": "kayki",
     "count": 2,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "also, even, too (emphatic particle)",
     "gloss": "EMPH",
-    "uk": "EMPH"
+    "uk": "також, навіть (підсилювальна частка)"
   },
   {
     "lemma": "Penanpe",
     "count": 2,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "Penanpe (folktale character — upstream dweller)",
     "gloss": "Penanpe",
-    "uk": "Penanpe"
+    "uk": "Пенанпе (персонаж казок — мешканець верхів'я річки)"
   },
   {
     "lemma": "…",
     "count": 1,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "…",
     "gloss": null,
     "uk": "…"
   },
@@ -339,208 +339,208 @@
     "lemma": "anramasu",
     "count": 1,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "to be interesting, pleasant, fascinating",
     "gloss": null,
-    "uk": "anramasu"
+    "uk": "бути цікавим, приємним, захопливим"
   },
   {
     "lemma": "ateyatenna",
     "count": 1,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "ateyatenna (folklore expression / exclamation)",
     "gloss": null,
-    "uk": "ateyatenna"
+    "uk": "атеятенна (фольклорна лексема / вигук)"
   },
   {
     "lemma": "atki",
     "count": 1,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "intransitive verb marker",
     "gloss": "INTR",
-    "uk": "INTR"
+    "uk": "показник неперехідного дієслова"
   },
   {
     "lemma": "eham",
     "count": 1,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "to get stuck, to block; to lodge",
     "gloss": "lodge",
-    "uk": " colocado"
+    "uk": "застрягати; перегороджувати; зупинятися на нічліг"
   },
   {
     "lemma": "emomnatara",
     "count": 1,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "to be calm, peaceful, motionless",
     "gloss": null,
-    "uk": "emomnatara"
+    "uk": "бути спокійним, умиротвореним, нерухомим"
   },
   {
     "lemma": "enucisike",
     "count": 1,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "secretly, stealthily, on the sly",
     "gloss": null,
-    "uk": "enucisike"
+    "uk": "таємно, нишком, потайки"
   },
   {
     "lemma": "eok",
     "count": 1,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "to bump into, to get caught on something",
     "gloss": null,
-    "uk": "eok"
+    "uk": "натикатися, зачіпатися за щось"
   },
   {
     "lemma": "kewpispare",
     "count": 1,
     "pos": null,
-    "dictTranslation": null,
+    "dictTranslation": "kewpispare (folklore lexical item)",
     "gloss": null,
-    "uk": "kewpispare"
+    "uk": "кеупіспаре (фольклорна лексема)"
   },
   {
     "lemma": "KOMARU",
     "count": 1,
     "pos": null,
-    "dictTranslation": null,
-    "gloss": null,
-    "uk": "KOMARU"
-  },
-  {
-    "lemma": "koyankoyan",
-    "count": 1,
-    "pos": null,
-    "dictTranslation": null,
-    "gloss": null,
-    "uk": "koyankoyan"
-  },
-  {
-    "lemma": "ocakaipe",
-    "count": 1,
-    "pos": null,
-    "dictTranslation": null,
-    "gloss": "ocakaipe",
-    "uk": "ocakaipe"
-  },
-  {
-    "lemma": "okita",
-    "count": 1,
-    "pos": null,
-    "dictTranslation": null,
-    "gloss": null,
-    "uk": "okita"
-  },
-  {
-    "lemma": "osorkot",
-    "count": 1,
-    "pos": null,
-    "dictTranslation": null,
-    "gloss": "osorkot",
-    "uk": "osorkot"
-  },
-  {
-    "lemma": "Pananpe",
-    "count": 1,
-    "pos": null,
-    "dictTranslation": null,
-    "gloss": "Pananpe",
-    "uk": "Pananpe"
-  },
-  {
-    "lemma": "Ponyaunpe",
-    "count": 1,
-    "pos": null,
-    "dictTranslation": null,
-    "gloss": "Ponyaunpe",
-    "uk": "Ponyaunpe"
-  },
-  {
-    "lemma": "rapapse",
-    "count": 1,
-    "pos": null,
-    "dictTranslation": null,
-    "gloss": null,
-    "uk": "rapapse"
-  },
-  {
-    "lemma": "rokoka",
-    "count": 1,
-    "pos": null,
-    "dictTranslation": null,
-    "gloss": "ADM.PL",
-    "uk": "ADM.PL"
-  },
-  {
-    "lemma": "Sinutapka",
-    "count": 1,
-    "pos": null,
-    "dictTranslation": null,
-    "gloss": "Sinutapka",
-    "uk": "Sinutapka"
-  },
-  {
-    "lemma": "SITARA",
-    "count": 1,
-    "pos": null,
-    "dictTranslation": null,
-    "gloss": null,
-    "uk": "SITARA"
-  },
-  {
-    "lemma": "tuyka",
-    "count": 1,
-    "pos": null,
-    "dictTranslation": null,
-    "gloss": null,
-    "uk": "tuyka"
-  },
-  {
-    "lemma": "uko",
-    "count": 1,
-    "pos": null,
-    "dictTranslation": null,
-    "gloss": "REC",
-    "uk": "REC"
-  },
-  {
-    "lemma": "Urayusnay",
-    "count": 1,
-    "pos": null,
-    "dictTranslation": null,
-    "gloss": "Urayusnay",
-    "uk": "Urayusnay"
-  },
-  {
-    "lemma": "V1:apemerumeru",
-    "count": 1,
-    "pos": null,
-    "dictTranslation": null,
-    "gloss": "RFN1",
-    "uk": "RFN1"
-  },
-  {
-    "lemma": "V3:apemerumeru",
-    "count": 1,
-    "pos": null,
-    "dictTranslation": null,
-    "gloss": "RFN3",
-    "uk": "RFN3"
-  },
-  {
-    "lemma": "yayerap",
-    "count": 1,
-    "pos": null,
-    "dictTranslation": null,
-    "gloss": "COMP",
-    "uk": "COMP"
-  },
-  {
-    "lemma": "yor",
-    "count": 1,
-    "pos": null,
-    "dictTranslation": null,
-    "gloss": "EP-place",
-    "uk": "EP-place"
-  }
+"dictTranslation": "to be troubled, to be in difficulty (Japanese loanword 困る)",
+"gloss": null,
+"uk": "бути в скруті, хвилюватися (японське запозичення 困る)"
+},
+{
+"lemma": "koyankoyan",
+"count": 1,
+"pos": null,
+"dictTranslation": "koyankoyan (onomatopoeia / ideophone)",
+"gloss": null,
+"uk": "коянкоян (звуконаслідування / ідеофон)"
+},
+{
+"lemma": "ocakaipe",
+"count": 1,
+"pos": null,
+"dictTranslation": "ochakaipe (proper name / term)",
+"gloss": "ocakaipe",
+"uk": "очакайпе (власна назва / термін)"
+},
+{
+"lemma": "okita",
+"count": 1,
+"pos": null,
+"dictTranslation": "okita (proper name / locality)",
+"gloss": null,
+"uk": "окіта (власна назва / місцевість)"
+},
+{
+"lemma": "osorkot",
+"count": 1,
+"pos": null,
+"dictTranslation": "Osorokotan (village / locality)",
+"gloss": "osorkot",
+"uk": "Осорокотан (селище / місцевість)"
+},
+{
+"lemma": "Pananpe",
+"count": 1,
+"pos": null,
+"dictTranslation": "Pananpe (folktale character — downstream dweller)",
+"gloss": "Pananpe",
+"uk": "Пананпе (персонаж казок — мешканець пониззя річки)"
+},
+{
+"lemma": "Ponyaunpe",
+"count": 1,
+"pos": null,
+"dictTranslation": "Ponyaunpe (young hero of the yukar epic)",
+"gloss": "Ponyaunpe",
+"uk": "Поньяунпе (юний герой епосу юкар)"
+},
+{
+"lemma": "rapapse",
+"count": 1,
+"pos": null,
+"dictTranslation": "to flutter wings, to flap",
+"gloss": null,
+"uk": "тріпотіти крилами, пурхати"
+},
+{
+"lemma": "rokoka",
+"count": 1,
+"pos": null,
+"dictTranslation": "oh! look! (plural admirative particle)",
+"gloss": "ADM.PL",
+"uk": "о! бач! (адміратив множини)"
+},
+{
+"lemma": "Sinutapka",
+"count": 1,
+"pos": null,
+"dictTranslation": "Shinutapka (homeland of the hero Ponyaunpe in epic tales)",
+"gloss": "Sinutapka",
+"uk": "Сінутапка (батьківщина героя Поньяунпе в епосі)"
+},
+{
+"lemma": "SITARA",
+"count": 1,
+"pos": null,
+"dictTranslation": "then, if so (Japanese loanword したら)",
+"gloss": null,
+"uk": "тоді, якщо так (японське запозичення したら)"
+},
+{
+"lemma": "tuyka",
+"count": 1,
+"pos": null,
+"dictTranslation": "surface, top (locative noun)",
+"gloss": null,
+"uk": "поверхня, верх (просторова основа)"
+},
+{
+"lemma": "uko",
+"count": 1,
+"pos": null,
+"dictTranslation": "mutually, each other (reciprocal prefix)",
+"gloss": "REC",
+"uk": "взаємно, один одного (реципрок)"
+},
+{
+"lemma": "Urayusnay",
+"count": 1,
+"pos": null,
+"dictTranslation": "Urayushnay (toponym / river name)",
+"gloss": "Urayusnay",
+"uk": "Ураюснай (топонім / назва річки)"
+},
+{
+"lemma": "V1:apemerumeru",
+"count": 1,
+"pos": null,
+"dictTranslation": "to sparkle, to shimmer, to glimmer (referential form 1)",
+"gloss": "RFN1",
+"uk": "іскритися, мерехтіти (референційна форма 1)"
+},
+{
+"lemma": "V3:apemerumeru",
+"count": 1,
+"pos": null,
+"dictTranslation": "to sparkle, to shimmer, to glimmer (referential form 3)",
+"gloss": "RFN3",
+"uk": "іскритися, мерехтіти (референційна форма 3)"
+},
+{
+"lemma": "yayerap",
+"count": 1,
+"pos": null,
+"dictTranslation": "complementizer (that, in order to)",
+"gloss": "COMP",
+"uk": "комплементайзер (сполучник «що / щоб»)"
+},
+{
+"lemma": "yor",
+"count": 1,
+"pos": null,
+"dictTranslation": "place (with epenthetic y-)",
+"gloss": "EP-place",
+"uk": "місце (з епентетичним y)"
+}
 ]

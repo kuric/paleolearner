@@ -80,41 +80,67 @@
         {{ t('review.noResults') }}
       </div>
 
-      <div v-else class="column q-gutter-y-sm q-pb-md">
-        <div
-          v-for="term in store.filteredEntries"
-          :key="term.key"
-          class="glass-card q-pa-md row items-center justify-between no-wrap card-hover"
-        >
-          <img
-            v-if="wordImage(term.lemma)"
-            :src="wordImage(term.lemma)!"
-            :alt="term.lemma"
-            loading="lazy"
-            class="word-thumb q-mr-sm"
-          />
-          <div class="q-pr-sm" style="min-width: 0; flex: 1 1 auto; overflow-wrap: anywhere">
-            <div class="row items-baseline q-gutter-x-xs">
-              <span class="text-weight-bold text-body1" style="overflow-wrap: anywhere">{{
-                term.lemma
-              }}</span>
-              <span v-if="term.pos" class="text-caption text-gold">{{ term.pos }}</span>
+      <div v-else class="q-pb-md">
+        <div ref="lexScrollRef" class="virtual-list">
+          <div :style="lexTotalStyle">
+            <div
+              v-for="v in lexVirtualItems"
+              :key="String(v.key)"
+              :ref="(el) => lexVirtualizer.measureElement(el as Element | null)"
+              :data-index="v.index"
+              :style="{ transform: `translateY(${v.start}px)` }"
+              class="virtual-row"
+            >
+              <div class="glass-card q-pa-md row items-center justify-between no-wrap card-hover">
+                <img
+                  v-if="wordImage(store.filteredEntries[v.index].lemma)"
+                  :src="wordImage(store.filteredEntries[v.index].lemma)!"
+                  :alt="store.filteredEntries[v.index].lemma"
+                  loading="lazy"
+                  class="word-thumb q-mr-sm"
+                />
+                <div class="q-pr-sm" style="min-width: 0; flex: 1 1 auto; overflow-wrap: anywhere">
+                  <div class="row items-baseline q-gutter-x-xs">
+                    <span class="text-weight-bold text-body1" style="overflow-wrap: anywhere">{{
+                      store.filteredEntries[v.index].lemma
+                    }}</span>
+                    <span v-if="store.filteredEntries[v.index].pos" class="text-caption text-gold">
+                      {{ store.filteredEntries[v.index].pos }}
+                    </span>
+                  </div>
+                  <div class="text-body2 text-muted">
+                    {{ store.filteredEntries[v.index].translation }}
+                  </div>
+                  <div
+                    v-if="store.filteredEntries[v.index].altTranslation"
+                    class="text-caption text-dim"
+                  >
+                    {{ store.filteredEntries[v.index].altTranslation }}
+                  </div>
+                  <div v-if="store.filteredEntries[v.index].gloss" class="text-caption text-gold">
+                    gloss: {{ store.filteredEntries[v.index].gloss }}
+                  </div>
+                </div>
+                <div class="row no-wrap q-gutter-x-xs">
+                  <q-btn
+                    round
+                    flat
+                    icon="volume_up"
+                    :disable="!hasAudio"
+                    @click="playSingle(store.filteredEntries[v.index].key)"
+                  />
+                  <q-btn
+                    round
+                    flat
+                    :icon="
+                      store.filteredEntries[v.index].isBookmarked ? 'bookmark' : 'bookmark_border'
+                    "
+                    :color="store.filteredEntries[v.index].isBookmarked ? 'gold' : 'grey'"
+                    @click="store.toggleBookmark(store.filteredEntries[v.index].key)"
+                  />
+                </div>
+              </div>
             </div>
-            <div class="text-body2 text-muted">{{ term.translation }}</div>
-            <div v-if="term.altTranslation" class="text-caption text-dim">
-              {{ term.altTranslation }}
-            </div>
-            <div v-if="term.gloss" class="text-caption text-gold">gloss: {{ term.gloss }}</div>
-          </div>
-          <div class="row no-wrap q-gutter-x-xs">
-            <q-btn round flat icon="volume_up" :disable="!hasAudio" @click="playSingle(term.key)" />
-            <q-btn
-              round
-              flat
-              :icon="term.isBookmarked ? 'bookmark' : 'bookmark_border'"
-              :color="term.isBookmarked ? 'gold' : 'grey'"
-              @click="store.toggleBookmark(term.key)"
-            />
           </div>
         </div>
       </div>
@@ -124,36 +150,56 @@
       <div v-if="!filteredDictionary.length" class="text-center text-muted q-pa-lg">
         {{ t('review.noResults') }}
       </div>
-      <div v-else class="column q-gutter-y-sm q-pb-md">
-        <div
-          v-for="(entry, i) in filteredDictionary"
-          :key="i"
-          class="glass-card q-pa-md row items-center no-wrap"
-        >
-          <img
-            v-if="wordImage(entry.transliteration)"
-            :src="wordImage(entry.transliteration)!"
-            :alt="entry.transliteration"
-            loading="lazy"
-            class="word-thumb q-mr-sm"
-          />
-          <div style="min-width: 0; flex: 1 1 auto">
-            <div class="row items-baseline q-gutter-x-xs">
-              <span class="text-weight-bold">{{ entry.transliteration }}</span>
-              <span v-if="entry.grammar" class="text-caption text-gold">{{ entry.grammar }}</span>
+      <div v-else class="q-pb-md">
+        <div ref="dictScrollRef" class="virtual-list">
+          <div :style="dictTotalStyle">
+            <div
+              v-for="v in dictVirtualItems"
+              :key="String(v.key)"
+              :ref="(el) => dictVirtualizer.measureElement(el as Element | null)"
+              :data-index="v.index"
+              :style="{ transform: `translateY(${v.start}px)` }"
+              class="virtual-row"
+            >
+              <div class="glass-card q-pa-md row items-center no-wrap">
+                <img
+                  v-if="wordImage(filteredDictionary[v.index].transliteration)"
+                  :src="wordImage(filteredDictionary[v.index].transliteration)!"
+                  :alt="filteredDictionary[v.index].transliteration"
+                  loading="lazy"
+                  class="word-thumb q-mr-sm"
+                />
+                <div style="min-width: 0; flex: 1 1 auto">
+                  <div class="row items-baseline q-gutter-x-xs">
+                    <span class="text-weight-bold">
+                      {{ filteredDictionary[v.index].transliteration }}
+                    </span>
+                    <span v-if="filteredDictionary[v.index].grammar" class="text-caption text-gold">
+                      {{ filteredDictionary[v.index].grammar }}
+                    </span>
+                  </div>
+                  <div class="text-body2 text-muted">
+                    {{
+                      loc(
+                        filteredDictionary[v.index].ukrainian,
+                        filteredDictionary[v.index].translation,
+                      )
+                    }}
+                  </div>
+                  <div v-if="filteredDictionary[v.index].ipa" class="text-caption text-dim">
+                    IPA: {{ filteredDictionary[v.index].ipa }}
+                  </div>
+                </div>
+                <q-btn
+                  round
+                  flat
+                  icon="volume_up"
+                  :disable="!hasAudio"
+                  @click="playSingle(filteredDictionary[v.index].transliteration)"
+                />
+              </div>
             </div>
-            <div class="text-body2 text-muted">
-              {{ loc(entry.ukrainian, entry.translation) }}
-            </div>
-            <div v-if="entry.ipa" class="text-caption text-dim">IPA: {{ entry.ipa }}</div>
           </div>
-          <q-btn
-            round
-            flat
-            icon="volume_up"
-            :disable="!hasAudio"
-            @click="playSingle(entry.transliteration)"
-          />
         </div>
       </div>
     </template>
@@ -163,6 +209,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useVirtualizer } from '@tanstack/vue-virtual';
 import { useLexiconStore } from 'src/stores/useLexiconStore';
 import { useAppStore } from 'src/stores/useAppStore';
 import { usePhraseAudio } from 'src/composables/usePhraseAudio';
@@ -179,15 +226,25 @@ const tab = ref<'lexicon' | 'dictionary'>('lexicon');
 const hasAudio = ref(true);
 const playing = ref(false);
 
-function loc(uk?: string | null, en?: string | null): string {
-  if (locale.value === 'uk-UA') return (uk && uk.trim()) || en || uk || '';
-  return (en && en.trim()) || uk || en || '';
-}
+// Віртуальні списки (@tanstack/vue-virtual): 3525+ записів словника без
+// рендера всіх DOM-вузлів — швидкий скрол на мобільних і менше RAM.
+const lexScrollRef = ref<HTMLElement | null>(null);
+const dictScrollRef = ref<HTMLElement | null>(null);
 
-function wordImage(lemma: string): string | null {
-  return imageForLemma(lemma);
-}
+// Приблизна висота рядка (картка + gap). TanStack сам перемірює рядки
+// через measureElement + ResizeObserver, тож estimate — лише стартове значення.
+const ROW_H_LEX = 96;
+const ROW_H_DICT = 88;
 
+const lexVirtualizer = useVirtualizer(
+  computed(() => ({
+    count: store.filteredEntries.length,
+    getScrollElement: () => lexScrollRef.value,
+    estimateSize: () => ROW_H_LEX,
+    getItemKey: (index: number) => store.filteredEntries[index].key,
+    overscan: 8,
+  })),
+);
 const filteredDictionary = computed(() => {
   const q = store.searchQuery.trim().toLowerCase();
   if (!q) return store.dictionary;
@@ -197,6 +254,29 @@ const filteredDictionary = computed(() => {
       .some((f) => String(f).toLowerCase().includes(q)),
   );
 });
+const dictVirtualizer = useVirtualizer(
+  computed(() => ({
+    count: filteredDictionary.value.length,
+    getScrollElement: () => dictScrollRef.value,
+    estimateSize: () => ROW_H_DICT,
+    getItemKey: (index: number) => index,
+    overscan: 8,
+  })),
+);
+
+const lexVirtualItems = computed(() => lexVirtualizer.value.getVirtualItems());
+const dictVirtualItems = computed(() => dictVirtualizer.value.getVirtualItems());
+const lexTotalStyle = computed(() => ({ height: `${lexVirtualizer.value.getTotalSize()}px` }));
+const dictTotalStyle = computed(() => ({ height: `${dictVirtualizer.value.getTotalSize()}px` }));
+
+function loc(uk?: string | null, en?: string | null): string {
+  if (locale.value === 'uk-UA') return (uk && uk.trim()) || en || uk || '';
+  return (en && en.trim()) || uk || en || '';
+}
+
+function wordImage(lemma: string): string | null {
+  return imageForLemma(lemma);
+}
 
 function playSingle(lemma: string) {
   if (!hasAudio.value) return;
@@ -226,6 +306,19 @@ watch(
     if (lang && store.loadedLang !== lang) await store.loadLexicon(lang);
   },
 );
+
+// Після зміни фільтра / таба — скрол наверх (інакше залишається стара позиція).
+watch(
+  () => store.searchQuery,
+  () => {
+    lexVirtualizer.value.scrollToOffset(0);
+    dictVirtualizer.value.scrollToOffset(0);
+  },
+);
+watch(tab, () => {
+  lexVirtualizer.value.scrollToOffset(0);
+  dictVirtualizer.value.scrollToOffset(0);
+});
 </script>
 
 <style scoped>
@@ -235,5 +328,20 @@ watch(
   flex: 0 0 44px;
   object-fit: contain;
   border-radius: 10px;
+}
+.virtual-list {
+  position: relative;
+  height: 60vh;
+  overflow-y: auto;
+  contain: strict;
+}
+.virtual-row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding-bottom: 8px;
+  box-sizing: border-box;
+  will-change: transform;
 }
 </style>

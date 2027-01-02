@@ -11,6 +11,9 @@ importers:
       '@quasar/extras':
         specifier: ^2.1.0
         version: 2.1.0
+      '@tanstack/vue-virtual':
+        specifier: ^3.14.7
+        version: 3.14.7(vue@3.5.48(typescript@5.9.3))
       '@tauri-apps/api':
         specifier: ^2.0.0
         version: 2.13.0
@@ -800,6 +803,14 @@ packages:
 
   '@rolldown/pluginutils@1.1.2':
     resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
+
+  '@tanstack/virtual-core@3.22.5':
+    resolution: {integrity: sha512-S29PH98XNywoUuA0nTIu17KFoxWEfz6LqerMTIoSW8UPzWlgZcIixgUd1EgaOpVXOrL3epcOSX75TplSlMal+w==}
+
+  '@tanstack/vue-virtual@3.14.7':
+    resolution: {integrity: sha512-7clJi4D/YK6zdyP7UVGBWsi+DfULsS7S4rLPWBP4UJHqfBcyf445EKf7ItGVjW+zJpPw8X5zuVgNJUyI3tWCiA==}
+    peerDependencies:
+      vue: ^2.7.0 || ^3.0.0
 
   '@tauri-apps/api@2.13.0':
     resolution: {integrity: sha512-O0uLpOZcFxbHMtkSv8sE6WNTuoUu4pOHtKQn0R6GPAFNJaOgaFa+LrR3emw1jRWA9ebVC8PZUS3Q2p881yFNrA==}
@@ -3354,6 +3365,13 @@ snapshots:
     optional: true
 
   '@rolldown/pluginutils@1.1.2': {}
+
+  '@tanstack/virtual-core@3.22.5': {}
+
+  '@tanstack/vue-virtual@3.14.7(vue@3.5.48(typescript@5.9.3))':
+    dependencies:
+      '@tanstack/virtual-core': 3.22.5
+      vue: 3.5.48(typescript@5.9.3)
 
   '@tauri-apps/api@2.13.0': {}
 

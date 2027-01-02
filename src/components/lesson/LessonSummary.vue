@@ -27,22 +27,37 @@
         <q-icon name="auto_stories" color="accent" />
         {{ t('lesson.learnedWords') }} ({{ learnedWords.length }})
       </div>
-      <div v-for="(w, i) in learnedWords" :key="i" class="summary-word">
-        <div class="row items-center no-wrap" style="min-width: 0">
-          <img
-            v-if="wordImage(w.ainu)"
-            :src="wordImage(w.ainu)!"
-            :alt="w.ainu"
-            loading="lazy"
-            class="summary-word__thumb q-mr-sm"
-          />
-          <div>
-            <div class="summary-word__ainu">{{ w.ainu }}</div>
-            <div v-if="w.kana" class="text-caption text-dim">{{ w.kana }}</div>
+      <div ref="wordsScrollRef" class="virtual-list summary-words">
+        <div :style="wordsTotalStyle">
+          <div
+            v-for="v in wordVirtualItems"
+            :key="String(v.key)"
+            :ref="(el) => wordsVirtualizer.measureElement(el as Element | null)"
+            :data-index="v.index"
+            :style="{ transform: `translateY(${v.start}px)` }"
+            class="virtual-row"
+          >
+            <div class="summary-word">
+              <div class="row items-center no-wrap" style="min-width: 0">
+                <img
+                  v-if="wordImage(learnedWords[v.index].ainu)"
+                  :src="wordImage(learnedWords[v.index].ainu)!"
+                  :alt="learnedWords[v.index].ainu"
+                  loading="lazy"
+                  class="summary-word__thumb q-mr-sm"
+                />
+                <div>
+                  <div class="summary-word__ainu">{{ learnedWords[v.index].ainu }}</div>
+                  <div v-if="learnedWords[v.index].kana" class="text-caption text-dim">
+                    {{ learnedWords[v.index].kana }}
+                  </div>
+                </div>
+              </div>
+              <div class="summary-word__tr text-right" style="max-width: 55%">
+                {{ learnedWords[v.index].translation }}
+              </div>
+            </div>
           </div>
-        </div>
-        <div class="summary-word__tr text-right" style="max-width: 55%">
-          {{ w.translation }}
         </div>
       </div>
     </div>
@@ -60,10 +75,12 @@
 </template>
 
 <script setup lang="ts">
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useVirtualizer } from '@tanstack/vue-virtual';
 import { imageForLemma } from 'src/components/lesson/assetRegistry';
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     stars: number;
     xp?: number;
@@ -73,6 +90,23 @@ withDefaults(
 );
 defineEmits(['done', 'restart']);
 const { t } = useI18n();
+
+// Віртуальний список вивчених слів (в уроці — десятки термінів).
+const wordsScrollRef = ref<HTMLElement | null>(null);
+const WORD_H = 58;
+const wordsVirtualizer = useVirtualizer(
+  computed(() => ({
+    count: props.learnedWords.length,
+    getScrollElement: () => wordsScrollRef.value,
+    estimateSize: () => WORD_H,
+    getItemKey: (index: number) => index,
+    overscan: 6,
+  })),
+);
+const wordVirtualItems = computed(() => wordsVirtualizer.value.getVirtualItems());
+const wordsTotalStyle = computed(() => ({
+  height: `${wordsVirtualizer.value.getTotalSize()}px`,
+}));
 
 function wordImage(lemma: string): string | null {
   return imageForLemma(lemma);
@@ -86,5 +120,21 @@ function wordImage(lemma: string): string | null {
   flex: 0 0 36px;
   object-fit: contain;
   border-radius: 8px;
+}
+.virtual-list {
+  position: relative;
+  overflow-y: auto;
+  contain: strict;
+}
+.summary-words {
+  max-height: 40vh;
+}
+.virtual-row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  box-sizing: border-box;
+  will-change: transform;
 }
 </style>

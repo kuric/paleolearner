@@ -38,93 +38,137 @@
       </ul>
     </div>
 
-    <!-- Секції теорії -->
-    <div v-for="sec in lesson.sections || []" :key="sec.id" class="glass-card q-pa-md">
-      <div class="text-subtitle1 text-weight-bold q-mb-sm">
-        {{ loc(sec.headingUk, sec.heading) }}
-      </div>
-      <p
-        v-for="(p, i) in paragraphsOf(sec)"
-        :key="i"
-        class="text-body2"
-        style="white-space: pre-line"
-      >
-        {{ p }}
-      </p>
-
-      <!-- Таблиця -->
-      <div v-if="sec.table" class="q-my-md">
+    <!-- Секції теорії (віртуалізовані: довгі секції з таблицями/прикладами) -->
+    <div
+      v-if="lesson.sections?.length"
+      ref="sectionsScrollRef"
+      class="virtual-list theory-sections"
+    >
+      <div :style="sectionsTotalStyle">
         <div
-          v-if="sec.table.caption || sec.table.captionUk"
-          class="text-caption text-muted q-mb-xs"
+          v-for="v in sectionVirtualItems"
+          :key="String(v.key)"
+          :ref="(el) => sectionsVirtualizer.measureElement(el as Element | null)"
+          :data-index="v.index"
+          :style="{ transform: `translateY(${v.start}px)` }"
+          class="virtual-row"
         >
-          {{ loc(sec.table.captionUk, sec.table.caption) }}
-        </div>
-        <div class="theory-table-wrap">
-          <table class="theory-table full-width">
-            <thead>
-              <tr>
-                <th v-for="(h, i) in headersOf(sec)" :key="i">{{ h }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(row, ri) in rowsOf(sec)" :key="ri">
-                <td v-for="(cell, ci) in row" :key="ci">{{ cell }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+          <div class="glass-card q-pa-md">
+            <div class="text-subtitle1 text-weight-bold q-mb-sm">
+              {{ loc(lesson.sections![v.index].headingUk, lesson.sections![v.index].heading) }}
+            </div>
+            <p
+              v-for="(p, i) in paragraphsOf(lesson.sections![v.index])"
+              :key="i"
+              class="text-body2"
+              style="white-space: pre-line"
+            >
+              {{ p }}
+            </p>
 
-      <!-- Приклади -->
-      <div v-if="sec.examples?.length" class="q-mt-md">
-        <div class="text-caption text-muted q-mb-xs">
-          {{ t('lesson.examples') }}
-        </div>
-        <div
-          v-for="(ex, i) in sec.examples"
-          :key="i"
-          class="glass-card q-pa-sm q-mb-xs"
-          style="background: var(--surface-2)"
-        >
-          <div>
-            <span class="text-weight-bold">{{ ex.ainu }}</span>
-            <span v-if="ex.kana" class="text-muted q-ml-sm">{{ ex.kana }}</span>
-            <span v-if="ex.gloss" class="text-gold q-ml-sm">— {{ ex.gloss }}</span>
-          </div>
-          <div class="text-body2">{{ loc(ex.englishUk, ex.english) }}</div>
-          <div v-if="ex.note || ex.noteUk" class="text-caption text-muted q-mt-xs">
-            {{ loc(ex.noteUk, ex.note) }}
+            <!-- Таблиця -->
+            <div v-if="lesson.sections![v.index].table" class="q-my-md">
+              <div
+                v-if="
+                  lesson.sections![v.index].table!.caption ||
+                  lesson.sections![v.index].table!.captionUk
+                "
+                class="text-caption text-muted q-mb-xs"
+              >
+                {{
+                  loc(
+                    lesson.sections![v.index].table!.captionUk,
+                    lesson.sections![v.index].table!.caption,
+                  )
+                }}
+              </div>
+              <div class="theory-table-wrap">
+                <table class="theory-table full-width">
+                  <thead>
+                    <tr>
+                      <th v-for="(h, i) in headersOf(lesson.sections![v.index])" :key="i">
+                        {{ h }}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="(row, ri) in rowsOf(lesson.sections![v.index])" :key="ri">
+                      <td v-for="(cell, ci) in row" :key="ci">{{ cell }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Приклади -->
+            <div v-if="lesson.sections![v.index].examples?.length" class="q-mt-md">
+              <div class="text-caption text-muted q-mb-xs">
+                {{ t('lesson.examples') }}
+              </div>
+              <div
+                v-for="(ex, i) in lesson.sections![v.index].examples"
+                :key="i"
+                class="glass-card q-pa-sm q-mb-xs"
+                style="background: var(--surface-2)"
+              >
+                <div>
+                  <span class="text-weight-bold">{{ ex.ainu }}</span>
+                  <span v-if="ex.kana" class="text-muted q-ml-sm">{{ ex.kana }}</span>
+                  <span v-if="ex.gloss" class="text-gold q-ml-sm">— {{ ex.gloss }}</span>
+                </div>
+                <div class="text-body2">{{ loc(ex.englishUk, ex.english) }}</div>
+                <div v-if="ex.note || ex.noteUk" class="text-caption text-muted q-mt-xs">
+                  {{ loc(ex.noteUk, ex.note) }}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Ключові слова -->
+    <!-- Ключові слова (віртуалізований стек карток) -->
     <div v-if="lesson.vocabulary?.length" class="glass-card q-pa-md">
       <div class="text-subtitle1 text-weight-bold q-mb-sm">
         <q-icon name="translate" color="accent" /> {{ t('lesson.keyWords') }}
       </div>
-      <div class="row q-col-gutter-sm">
-        <div v-for="(v, i) in lesson.vocabulary" :key="i" class="col-12 col-sm-6">
+      <div ref="vocabScrollRef" class="virtual-list theory-vocab">
+        <div :style="vocabTotalStyle">
           <div
-            class="glass-card q-pa-sm row items-center no-wrap"
-            style="background: var(--surface-2)"
+            v-for="v in vocabVirtualItems"
+            :key="String(v.key)"
+            :ref="(el) => vocabVirtualizer.measureElement(el as Element | null)"
+            :data-index="v.index"
+            :style="{ transform: `translateY(${v.start}px)` }"
+            class="virtual-row"
           >
-            <img
-              v-if="wordImage(v.ainu)"
-              :src="wordImage(v.ainu)!"
-              :alt="v.ainu"
-              loading="lazy"
-              class="theory-word-thumb q-mr-sm"
-            />
-            <div style="min-width: 0; flex: 1 1 auto">
-              <div class="row items-baseline q-gutter-x-xs">
-                <span class="text-weight-bold">{{ v.ainu }}</span>
-                <span v-if="v.kana" class="text-caption text-muted">{{ v.kana }}</span>
-                <span v-if="v.pos" class="text-caption text-gold">{{ v.pos }}</span>
+            <div
+              class="glass-card q-pa-sm row items-center no-wrap"
+              style="background: var(--surface-2)"
+            >
+              <img
+                v-if="wordImage(lesson.vocabulary[v.index].ainu)"
+                :src="wordImage(lesson.vocabulary[v.index].ainu)!"
+                :alt="lesson.vocabulary[v.index].ainu"
+                loading="lazy"
+                class="theory-word-thumb q-mr-sm"
+              />
+              <div style="min-width: 0; flex: 1 1 auto">
+                <div class="row items-baseline q-gutter-x-xs">
+                  <span class="text-weight-bold">{{ lesson.vocabulary[v.index].ainu }}</span>
+                  <span v-if="lesson.vocabulary[v.index].kana" class="text-caption text-muted">
+                    {{ lesson.vocabulary[v.index].kana }}
+                  </span>
+                  <span v-if="lesson.vocabulary[v.index].pos" class="text-caption text-gold">
+                    {{ lesson.vocabulary[v.index].pos }}
+                  </span>
+                </div>
+                <div class="text-body2">
+                  {{
+                    loc(lesson.vocabulary[v.index].meaningUk, lesson.vocabulary[v.index].meaning)
+                  }}
+                </div>
               </div>
-              <div class="text-body2">{{ loc(v.meaningUk, v.meaning) }}</div>
             </div>
           </div>
         </div>
@@ -148,13 +192,58 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useVirtualizer } from '@tanstack/vue-virtual';
 import type { LessonContent, LessonSection } from 'src/types/models';
 import { imageForLemma } from 'src/components/lesson/assetRegistry';
 
 const props = defineProps<{ lesson: LessonContent | null }>();
 const { t, locale } = useI18n();
+
+// Віртуалізований список секцій теорії: секції з таблицями/прикладами бувають
+// дуже високими (сотні px), тож рендеримо лише видимі — швидший перший рендер
+// довгих уроків на мобільних.
+const sectionsScrollRef = ref<HTMLElement | null>(null);
+const SECTION_H = 240;
+const sectionsVirtualizer = useVirtualizer(
+  computed(() => ({
+    count: props.lesson?.sections?.length ?? 0,
+    getScrollElement: () => sectionsScrollRef.value,
+    estimateSize: () => SECTION_H,
+    getItemKey: (index: number) => props.lesson?.sections?.[index]?.id ?? index,
+    overscan: 4,
+  })),
+);
+const sectionVirtualItems = computed(() => sectionsVirtualizer.value.getVirtualItems());
+const sectionsTotalStyle = computed(() => ({
+  height: `${sectionsVirtualizer.value.getTotalSize()}px`,
+}));
+
+// Віртуальний список ключових слів уроку (окремий від секцій).
+const vocabScrollRef = ref<HTMLElement | null>(null);
+const VOCAB_H = 66;
+const vocabVirtualizer = useVirtualizer(
+  computed(() => ({
+    count: props.lesson?.vocabulary?.length ?? 0,
+    getScrollElement: () => vocabScrollRef.value,
+    estimateSize: () => VOCAB_H,
+    getItemKey: (index: number) => props.lesson?.vocabulary?.[index]?.ainu ?? index,
+    overscan: 4,
+  })),
+);
+const vocabVirtualItems = computed(() => vocabVirtualizer.value.getVirtualItems());
+const vocabTotalStyle = computed(() => ({
+  height: `${vocabVirtualizer.value.getTotalSize()}px`,
+}));
+
+watch(
+  () => props.lesson?.id,
+  () => {
+    sectionsVirtualizer.value.scrollToOffset(0);
+    vocabVirtualizer.value.scrollToOffset(0);
+  },
+);
 
 function loc(uk?: string | null, en?: string | null): string {
   if (locale.value === 'uk-UA') return (uk && uk.trim()) || en || uk || '';
@@ -216,5 +305,25 @@ function rowsOf(sec: LessonSection): string[][] {
   flex: 0 0 40px;
   object-fit: contain;
   border-radius: 10px;
+}
+.virtual-list {
+  position: relative;
+  overflow-y: auto;
+  contain: strict;
+}
+.theory-sections {
+  max-height: 70vh;
+}
+.theory-vocab {
+  max-height: 40vh;
+}
+.virtual-row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding-bottom: 14px;
+  box-sizing: border-box;
+  will-change: transform;
 }
 </style>

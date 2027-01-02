@@ -32,37 +32,53 @@
     <div v-if="!packs.length" class="text-center text-muted q-pa-md">
       {{ t('packs.noPacks') }}
     </div>
-    <div v-else class="column q-gutter-y-sm">
-      <div
-        v-for="pack in packs"
-        :key="pack.lang_code"
-        class="glass-card q-pa-md row items-center justify-between"
-      >
-        <div>
-          <div class="text-weight-bold">
-            {{ loc(pack.name_uk, pack.name_en) }}
-            <q-badge v-if="pack.lang_code === app.activeLang" color="positive" class="q-ml-sm">
-              {{ t('packs.active') }}
-            </q-badge>
+    <div v-else class="q-pb-md">
+      <div ref="packsScrollRef" class="virtual-list">
+        <div :style="packsTotalStyle">
+          <div
+            v-for="v in packVirtualItems"
+            :key="String(v.key)"
+            :ref="(el) => packsVirtualizer.measureElement(el as Element | null)"
+            :data-index="v.index"
+            :style="{ transform: `translateY(${v.start}px)` }"
+            class="virtual-row"
+          >
+            <div class="glass-card q-pa-md row items-center justify-between">
+              <div>
+                <div class="text-weight-bold">
+                  {{ loc(packs[v.index].name_uk, packs[v.index].name_en) }}
+                  <q-badge
+                    v-if="packs[v.index].lang_code === app.activeLang"
+                    color="positive"
+                    class="q-ml-sm"
+                  >
+                    {{ t('packs.active') }}
+                  </q-badge>
+                </div>
+                <div class="text-caption text-muted">
+                  {{ packs[v.index].lang_code }} · {{ packs[v.index].db_filename }}
+                </div>
+              </div>
+              <q-btn
+                v-if="packs[v.index].lang_code !== app.activeLang"
+                flat
+                dense
+                color="accent"
+                :label="t('packs.activate')"
+                @click="activate(packs[v.index].lang_code)"
+              />
+            </div>
           </div>
-          <div class="text-caption text-muted">{{ pack.lang_code }} · {{ pack.db_filename }}</div>
         </div>
-        <q-btn
-          v-if="pack.lang_code !== app.activeLang"
-          flat
-          dense
-          color="accent"
-          :label="t('packs.activate')"
-          @click="activate(pack.lang_code)"
-        />
       </div>
     </div>
   </q-page>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useVirtualizer } from '@tanstack/vue-virtual';
 import {
   getActiveLangCode,
   initUserDatabase,
@@ -80,6 +96,23 @@ const packs = ref<any[]>([]);
 const importing = ref(false);
 const importedCode = ref('');
 const importError = ref('');
+
+// Віртуальний список мовних пакетів.
+const packsScrollRef = ref<HTMLElement | null>(null);
+const PACK_H = 76;
+const packsVirtualizer = useVirtualizer(
+  computed(() => ({
+    count: packs.value.length,
+    getScrollElement: () => packsScrollRef.value,
+    estimateSize: () => PACK_H,
+    getItemKey: (index: number) => packs.value[index]?.lang_code ?? index,
+    overscan: 6,
+  })),
+);
+const packVirtualItems = computed(() => packsVirtualizer.value.getVirtualItems());
+const packsTotalStyle = computed(() => ({
+  height: `${packsVirtualizer.value.getTotalSize()}px`,
+}));
 
 function loc(uk?: string, en?: string): string {
   if (locale.value === 'uk-UA') return (uk && uk.trim()) || en || uk || '';

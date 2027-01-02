@@ -31,28 +31,47 @@
       <div v-else-if="!store.filteredSummaries.length" class="text-center text-muted q-pa-lg">
         {{ t('texts.noTexts') }}
       </div>
-      <div v-else class="column q-gutter-y-sm q-pb-md">
-        <div
-          v-for="item in store.filteredSummaries"
-          :key="item.id"
-          class="glass-card q-pa-md cursor-pointer card-hover row items-center justify-between"
-          @click="openText(item.id)"
-        >
-          <div style="min-width: 0">
-            <div class="text-weight-bold text-body1">
-              {{ loc(item.nameUa, item.nameEn || item.title) }}
-            </div>
-            <div class="text-caption text-muted">
-              {{ item.id }}
-              <template v-if="item.wordCount">
-                · {{ item.wordCount }} {{ t('texts.words') }}</template
+      <div v-else class="q-pb-md">
+        <div ref="summariesScrollRef" class="virtual-list">
+          <div :style="summariesTotalStyle">
+            <div
+              v-for="v in summaryVirtualItems"
+              :key="String(v.key)"
+              :ref="(el) => summariesVirtualizer.measureElement(el as Element | null)"
+              :data-index="v.index"
+              :style="{ transform: `translateY(${v.start}px)` }"
+              class="virtual-row"
+            >
+              <div
+                class="glass-card q-pa-md cursor-pointer card-hover row items-center justify-between"
+                @click="openText(store.filteredSummaries[v.index].id)"
               >
-              <template v-if="item.lineCount">
-                · {{ item.lineCount }} {{ t('texts.lines') }}</template
-              >
+                <div style="min-width: 0">
+                  <div class="text-weight-bold text-body1">
+                    {{
+                      loc(
+                        store.filteredSummaries[v.index].nameUa,
+                        store.filteredSummaries[v.index].nameEn ||
+                          store.filteredSummaries[v.index].title,
+                      )
+                    }}
+                  </div>
+                  <div class="text-caption text-muted">
+                    {{ store.filteredSummaries[v.index].id }}
+                    <template v-if="store.filteredSummaries[v.index].wordCount">
+                      · {{ store.filteredSummaries[v.index].wordCount }}
+                      {{ t('texts.words') }}</template
+                    >
+                    <template v-if="store.filteredSummaries[v.index].lineCount">
+                      · {{ store.filteredSummaries[v.index].lineCount }}
+                      {{ t('texts.lines') }}</template
+                    >
+                  </div>
+                </div>
+                <q-icon name="chevron_right" color="accent" />
+              </div>
             </div>
           </div>
-          <q-icon name="chevron_right" color="accent" />
         </div>
       </div>
     </template>
@@ -93,29 +112,47 @@
         <q-spinner color="accent" size="40px" />
       </div>
 
-      <div v-else class="column q-gutter-y-md q-pb-md">
-        <div v-for="line in store.activeText.lines" :key="line.id" class="glass-card q-pa-md">
-          <!-- Токени -->
-          <div class="text-body1" style="line-height: 2">
-            <template v-for="(tok, i) in line.tokens" :key="i">
-              <span
-                class="token-chip"
-                :class="{
-                  'token-bound': tok.bound,
-                  'token-selected':
-                    store.selectedToken &&
-                    store.selectedToken.lineId === line.id &&
-                    store.selectedToken.surface === tok.surface &&
-                    store.selectedToken.lemma === tok.lemma,
-                }"
-                @click="store.selectToken(tok, line.id)"
-                >{{ tok.surface }}</span>{{ ' ' }}
-            </template>
-          </div>
+      <div v-else class="q-pb-md">
+        <div ref="linesScrollRef" class="virtual-list">
+          <div :style="linesTotalStyle">
+            <div
+              v-for="v in lineVirtualItems"
+              :key="String(v.key)"
+              :ref="(el) => linesVirtualizer.measureElement(el as Element | null)"
+              :data-index="v.index"
+              :style="{ transform: `translateY(${v.start}px)` }"
+              class="virtual-row"
+            >
+              <div class="glass-card q-pa-md">
+                <!-- Токени -->
+                <div class="text-body1" style="line-height: 2">
+                  <template v-for="(tok, i) in store.activeText.lines[v.index].tokens" :key="i">
+                    <span
+                      class="token-chip"
+                      :class="{
+                        'token-bound': tok.bound,
+                        'token-selected':
+                          store.selectedToken &&
+                          store.selectedToken.lineId === store.activeText.lines[v.index].id &&
+                          store.selectedToken.surface === tok.surface &&
+                          store.selectedToken.lemma === tok.lemma,
+                      }"
+                      @click="store.selectToken(tok, store.activeText.lines[v.index].id)"
+                      >{{ tok.surface }}</span>{{ ' ' }}
+                  </template>
+                </div>
 
-          <!-- Переклад рядка -->
-          <div v-if="showTranslation" class="text-body2 text-gold q-mt-xs">
-            {{ loc(line.translationUkrainian, line.translation) }}
+                <!-- Переклад рядка -->
+                <div v-if="showTranslation" class="text-body2 text-gold q-mt-xs">
+                  {{
+                    loc(
+                      store.activeText.lines[v.index].translationUkrainian,
+                      store.activeText.lines[v.index].translation,
+                    )
+                  }}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -161,8 +198,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useVirtualizer } from '@tanstack/vue-virtual';
 import { useTextsStore } from 'src/stores/useTextsStore';
 import { useLexiconStore } from 'src/stores/useLexiconStore';
 import { useAppStore } from 'src/stores/useAppStore';
@@ -174,6 +212,45 @@ const { t, locale } = useI18n();
 
 const showTranslation = ref(false);
 const tokenDialog = ref(false);
+
+// Віртуальний список текстів (сумарі): стабільна швидкість навіть якщо
+// пакет мови матиме сотні текстів.
+const summariesScrollRef = ref<HTMLElement | null>(null);
+const SUMMARY_H = 92;
+const summariesVirtualizer = useVirtualizer(
+  computed(() => ({
+    count: store.filteredSummaries.length,
+    getScrollElement: () => summariesScrollRef.value,
+    estimateSize: () => SUMMARY_H,
+    getItemKey: (index: number) => store.filteredSummaries[index].id,
+    overscan: 6,
+  })),
+);
+const summaryVirtualItems = computed(() => summariesVirtualizer.value.getVirtualItems());
+const summariesTotalStyle = computed(() => ({
+  height: `${summariesVirtualizer.value.getTotalSize()}px`,
+}));
+
+// Віртуальний список ліній тексту (@tanstack/vue-virtual): окремий текст
+// має до ~476 ліній — рендеримо тільки видимі, швидше і менше RAM.
+// TanStack сам перемірює рядки (measureElement + ResizeObserver), тож LINE_H —
+// лише стартова оцінка.
+const linesScrollRef = ref<HTMLElement | null>(null);
+const LINE_H = 110;
+const linesVirtualizer = useVirtualizer(
+  computed(() => ({
+    count: store.activeText?.lines.length ?? 0,
+    getScrollElement: () => linesScrollRef.value,
+    estimateSize: () => LINE_H,
+    getItemKey: (index: number) => store.activeText?.lines[index]?.id ?? index,
+    overscan: 6,
+  })),
+);
+
+const lineVirtualItems = computed(() => linesVirtualizer.value.getVirtualItems());
+const linesTotalStyle = computed(() => ({
+  height: `${linesVirtualizer.value.getTotalSize()}px`,
+}));
 
 function loc(uk?: string | null, en?: string | null): string {
   if (locale.value === 'uk-UA') return (uk && uk.trim()) || en || uk || '';
@@ -195,7 +272,17 @@ const dictEntry = computed(() => {
 async function openText(id: string) {
   showTranslation.value = false;
   await store.loadText(app.activeLang, id);
+  await nextTick();
+  linesVirtualizer.value.scrollToOffset(0);
 }
+
+// При згортанні тексту / зміні мови — скрол наверх.
+watch(
+  () => store.activeText?.id,
+  () => {
+    linesVirtualizer.value.scrollToOffset(0);
+  },
+);
 
 onMounted(async () => {
   await store.loadTexts(app.activeLang);
@@ -218,4 +305,30 @@ watch(
     if (tok) tokenDialog.value = true;
   },
 );
+
+// При зміні пошуку — скрол списку текстів наверх.
+watch(
+  () => store.searchQuery,
+  () => {
+    summariesVirtualizer.value.scrollToOffset(0);
+  },
+);
 </script>
+
+<style scoped>
+.virtual-list {
+  position: relative;
+  height: 60vh;
+  overflow-y: auto;
+  contain: strict;
+}
+.virtual-row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding-bottom: 10px;
+  box-sizing: border-box;
+  will-change: transform;
+}
+</style>
